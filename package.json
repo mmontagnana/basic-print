@@ -89,7 +89,8 @@
     "compile": "tsc -p .",
     "watch": "tsc -p . -w",
     "test": "tsc -p . && node --test out/test/*.test.js",
-    "vscode:prepublish": "tsc -p ."
+    "vscode:prepublish": "tsc -p .",
+    "preview": "tsc -p . && node tools/preview.js"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

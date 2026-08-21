@@ -78,6 +78,17 @@ page — edit it and the next print picks it up, no reload needed.
 `highlight.css` the syntax colours. The highlight theme leans on italics and
 weight as well as hue, so code stays readable on a monochrome printer.
 
+## Working on the stylesheets
+
+```sh
+npm run preview
+```
+
+Builds `preview.html` from captured renderer output and opens it, so the print
+styles can be worked on in a browser without launching a development window.
+The alert rewrite, the line splitter and the stylesheets in it are the real
+ones; only the renderer's output is canned.
+
 ## Tests
 
 ```sh
