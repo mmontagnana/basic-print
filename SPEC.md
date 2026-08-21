@@ -1,0 +1,359 @@
+# SPEC — Minimal print extension for VS Code (Markdown + source code)
+
+## Purpose
+
+A personal VS Code extension that prints two things:
+
+1. **Markdown**, rendered the way the built-in preview renders it — including
+   GitHub alerts (`> [!TIP]`, `> [!NOTE]`, `> [!IMPORTANT]`, `> [!WARNING]`,
+   `> [!CAUTION]`).
+2. **Source code**, with syntax highlighting and line numbers that match the
+   line numbers shown in the editor.
+
+Either the whole document or the current selection.
+
+The goal is to fully replace `pdconsec.vscode-print` for this user, which will be
+uninstalled once this works. Print does not support GitHub alerts because it uses
+its own markdown-it pipeline; this extension takes the opposite approach and
+reuses VS Code's own renderer.
+
+**Alerts are not VS Code's doing.** Verified on 1.134: the renderer leaves
+`> [!TIP]` as literal text inside an ordinary blockquote, and the string
+`markdown-alert` appears nowhere in any built-in extension. The alert boxes in
+this user's preview come from Markdown All in One, which bundles
+`markdown-it-github-alerts` and contributes it as a markdown-it plugin. Those
+contributed plugins do reach `markdown.api.render`, so alerts arrive for free
+while that extension is installed — but the printout would lose them silently
+the day it is not. This extension therefore produces the alert markup itself
+(see *Alerts*, below) rather than depending on another extension.
+
+Target platform: macOS only. Single user. Not intended for the Marketplace.
+
+## Architecture
+
+Three steps, for both document kinds:
+
+1. Produce an HTML fragment.
+2. Wrap it in a standalone HTML document with a print stylesheet and a `<base>` tag.
+3. Write it to a temp file and open it in an external browser, where the user
+   presses Cmd+P.
+
+There is **no** embedded web server and **no** webview. Printing from a webview
+is not possible in VS Code — `window.print()` does not open a print dialog — so
+an external browser is the only route to a print dialog.
+
+Steps 2 and 3 are shared. Only step 1 differs between Markdown and code.
+
+## Step 1 — Rendering
+
+Both paths go through the command exposed by the built-in
+`vscode.markdown-language-features` extension:
+
+```ts
+const html = await vscode.commands.executeCommand<string>(
+  'markdown.api.render',
+  input,              // vscode.TextDocument, or a raw string
+);
+```
+
+### Verified on VS Code 1.134
+
+A throwaway probe answered the open questions; re-run it if a VS Code upgrade
+makes printing look wrong, since this command is not part of the documented
+stable API.
+
+- The call resolves to a string of HTML. `markdown.api.reloadPlugins` exists
+  alongside it.
+- `vscode.markdown-language-features` is **not active** by default: activate it
+  before calling, or the command is not registered.
+- **A fenced block with a language tag comes back syntax-highlighted** — the
+  load-bearing point. Output shape:
+  `<pre><code data-line="0" class="code-line language-typescript" dir="auto">`
+  with `<span class="hljs-*">` children and no inner wrapper element.
+- Spans do cross newlines and do nest (`hljs-subst` inside `hljs-string`), so
+  the splitter is needed exactly as described below.
+- An unknown language degrades to escaped plain text, no error.
+- Alerts do **not** come out of the box — see *Purpose*.
+- KaTeX is rendered natively by the built-in `markdown-math`, but it emits both
+  MathML and an HTML fallback: without `katex.min.css` a browser shows the
+  formula twice. The stylesheet hides `.katex-html` and lets the native MathML
+  stand. The user does not use math, so this is a safeguard, not a feature.
+- Every render is prefixed with an empty `<span id="markdown-mermaid">` from the
+  built-in mermaid extension, and carries `data-line` / `class="code-line"` /
+  `dir="auto"` attributes throughout. Harmless; the header span is hidden in CSS.
+
+### Alerts
+
+`> [!NOTE]` and its four siblings arrive as
+`<blockquote ...><p ...>[!NOTE]\ntext</p></blockquote>`. A pure function
+rewrites that into the markup GitHub and `markdown-it-github-alerts` both use —
+`<div class="markdown-alert markdown-alert-note">` with a
+`<p class="markdown-alert-title">` — so the print stylesheet has one shape to
+target. It is a no-op when Markdown All in One is installed, because no
+blockquote survives for it to match. Implement it in `alerts.ts`, pure and
+unit-tested: all five kinds, marker alone in its own paragraph, ordinary
+blockquote untouched, already-transformed markup untouched, alerts and quotes
+nested inside each other.
+
+The returned HTML is a **body fragment only**. None of the preview's own styling
+comes with it. That is intentional: screen styling is not print styling.
+
+### Markdown path
+
+Pass the `TextDocument` directly, or — when printing a selection — the selected
+text as a string.
+
+### Code path
+
+Wrap the source in a fenced block and render that:
+
+````
+```<info-string>
+<source text>
+```
+````
+
+Two things to get right:
+
+- **Fence length.** If the source contains a line of three or more backticks
+  (common in Markdown-adjacent files, or in code that embeds Markdown), a
+  three-backtick fence terminates early. Scan the source for the longest run of
+  backticks and use a fence one longer.
+- **Language mapping.** VS Code's `document.languageId` does not always match the
+  info string the highlighter expects. Build a small lookup table for the
+  mismatches — `shellscript` → `bash`, `typescriptreact` → `tsx`,
+  `javascriptreact` → `jsx`, `jsonc` → `json`, `dockerfile` → `docker`,
+  `plaintext` → no info string. Pass the `languageId` through unchanged when it
+  is not in the table. An unknown language must degrade to unhighlighted
+  monospace text, never to an error.
+
+## Line numbers
+
+This is the hardest part of the extension and the main reason Print is worth
+replacing rather than merely supplementing. Requirement: a line numbered 1145 in
+the printout is line 1145 in the editor, so the user can hit Cmd+G and land on
+it. This holds for selections too — a selection starting at editor line 200 is
+numbered from 200, not from 1.
+
+Only source code gets line numbers. Markdown never does.
+
+### The problem
+
+The highlighted HTML from the renderer is one continuous run in which
+`<span class="hljs-*">` elements freely cross newlines — a block comment or a
+multi-line string produces a single span covering several lines. Splitting the
+HTML naively on `\n` therefore produces broken markup.
+
+### The approach
+
+Write a dedicated function that splits highlighted HTML into one HTML string per
+source line, closing any open tags at the end of each line and re-opening them at
+the start of the next. Keep a stack of currently open tags while walking the
+input. This is the standard solution to this problem; implement it as a pure
+function with no VS Code dependencies, and **unit-test it** against at least:
+
+- a multi-line block comment,
+- a multi-line template literal containing `<` and `&`,
+- nested spans,
+- a file with no highlighting at all,
+- CRLF line endings,
+- a trailing newline, and no trailing newline.
+
+### The layout
+
+Emit a two-column HTML table, one row per source line: a right-aligned
+`<td class="ln">` holding the number, and a `<td class="code">` holding that
+line's HTML. A table is used rather than CSS counters because it keeps the number
+aligned with the *first* visual row when a long line wraps, and because table
+rows break cleanly across pages.
+
+Set the gutter with `user-select: none` — irrelevant for paper, but the HTML gets
+opened in a browser and copy-pasting numbers is annoying.
+
+Wide lines must wrap, never be clipped at the page edge.
+
+## Step 2 — Wrapping
+
+Build a complete HTML document:
+
+- `<!DOCTYPE html>` + `<html>` / `<head>` / `<body>`.
+- `<meta charset="utf-8">`.
+- `<base href="file:///<absolute-path-to-the-document-folder>/">` — required, or
+  relative image paths in Markdown will not resolve from the temp location.
+  Percent-encode the path; folder names may contain spaces.
+- `<title>` set to the document's basename.
+- A `<style>` block with the print stylesheet contents, inlined rather than
+  linked (avoids a second file and a second base-path problem).
+- A second `<style>` block with the highlighting theme, for code documents only.
+- The rendered fragment inside `<body>`.
+
+Optionally prepend a heading with the file path, controlled by a setting. When
+printing a selection, the heading should note the line range.
+
+## Step 3 — Opening
+
+Write to `path.join(os.tmpdir(), <basename>-<timestamp>.html)`.
+
+Then open it:
+
+- If `basicprint.browserPath` is empty: `vscode.env.openExternal(...)` on a
+  `vscode.Uri.file(...)` of the temp file.
+- If it is set: `child_process.execFile('open', ['-a', browserPath, tempFile])`.
+
+The `browserPath` setting exists because the user's default browser is Safari,
+and Safari handles printing poorly — it mangles `file:` URLs and will not use
+non-system local fonts. Chromium-based browsers and Firefox print correctly.
+Document this in the setting's description.
+
+Do not delete the temp file immediately; the browser may still be loading it.
+Delete temp files older than one hour on extension activation instead.
+
+## Contributions (`package.json`)
+
+Commands:
+
+| id                     | title              |
+| ---------------------- | ------------------ |
+| `basicprint.print`        | `Print`            |
+| `basicprint.printSelection` | `Print Selection` |
+
+A single toolbar button is enough: `basicprint.print` should print the selection
+when a multi-line selection exists in the active editor, and the whole document
+otherwise. This mirrors Print's behaviour, which the user is accustomed to.
+`basicprint.printSelection` exists so the action can be bound to a key and placed in
+the context menu explicitly.
+
+Menus:
+
+- `editor/title` — with an icon, so it appears next to the tabs. No `when`
+  clause restricting the language: this extension now handles all text documents.
+  The icon is a pair of shipped SVGs, light and dark: VS Code 1.134 has no
+  `printer` or `print` codicon, and `$(printer)` renders as an empty square.
+- `editor/context` — group `9_cutcopypaste`, just after Paste. Both commands are
+  contributed with complementary `when` clauses — `basicprint.print` when
+  `!editorHasSelection`, `basicprint.printSelection` when `editorHasSelection` —
+  so exactly one of them is always in the menu and neither is ambiguous.
+
+Configuration:
+
+| key | type | default | description |
+| --- | ---- | ------- | ----------- |
+| `basicprint.stylesheetPath` | string | `""` | Absolute path to a CSS file used for printing Markdown. Empty means the bundled default. |
+| `basicprint.browserPath` | string | `""` | macOS application name or path used to open the print preview. Empty means the system default browser. |
+| `basicprint.lineNumbers` | boolean | `true` | Show line numbers when printing source code. |
+| `basicprint.fontSize` | number | `9` | Point size for printed source code. |
+| `basicprint.filePathHeading` | boolean | `true` | Print the file path as a heading at the top of the document. |
+
+`activationEvents`: rely on `onCommand` inference; do not use `*`.
+
+## Non-goals
+
+Explicitly out of scope. Do not implement these, and do not add dependencies to
+support them:
+
+- Printing folders, multi-file jobs, or file-explorer context menus, and
+  therefore no include/exclude glob lists and no binary-file detection.
+- Diagram rendering (Mermaid, PlantUML, Kroki).
+- An embedded web server or session management.
+- Remote / SSH / Codespaces workspace support.
+- Windows and Linux support.
+- Matching the editor's colour theme. Printing is on white paper; the
+  highlighting theme is a light theme, always.
+- Marketplace packaging metadata, telemetry, or analytics.
+
+KaTeX is not a goal. The renderer produces it natively, but not for free: two
+lines of CSS suppress the duplicate HTML fallback and let the native MathML
+render. Nothing beyond that — no stylesheet, no fonts.
+
+## Constraints
+
+- TypeScript, scaffolded with `yo code` (TypeScript + esbuild).
+- **Zero runtime dependencies.** Node built-ins (`fs`, `os`, `path`,
+  `child_process`) and the `vscode` API only. If a dependency seems necessary,
+  stop and explain why before adding it. A dev dependency for the unit tests is
+  fine.
+- Keep it small and flat. Roughly: `extension.ts` (commands and wiring),
+  `render.ts` (the two step-1 paths), `lines.ts` (the splitter, pure and tested),
+  `alerts.ts` (the alert rewrite, pure and tested), `html.ts` (step 2),
+  `open.ts` (step 3). No class hierarchy, no service layer, no abstraction over
+  the browser launcher.
+- Comment the non-obvious parts only — the `<base>` tag, the
+  `markdown.api.render` fragility, the tag re-opening in the splitter, the fence
+  length. Do not comment the obvious.
+
+## Stylesheets
+
+Ship `media/print.css`:
+
+- `@page { size: A4; margin: 2cm; }`.
+- The five alert types: left border in the conventional colour, tinted
+  background, bold title. Target `.markdown-alert`, `.markdown-alert-note`,
+  `-tip`, `-important`, `-warning`, `-caution`, `.markdown-alert-title`.
+- `break-inside: avoid` on `.markdown-alert`, short `pre`, `tr`, figures — on
+  `tr`, never on `table`, which must break between rows (criterion 3), and the
+  line-number table is one long table.
+- `break-after: avoid` on `h1`–`h4`, so a heading never ends a page.
+- `orphans: 3; widows: 3;` on `p`.
+- `white-space: pre-wrap; word-break: break-word;` on `pre code` and on
+  `td.code`, so long lines wrap instead of being clipped.
+- `-webkit-print-color-adjust: exact; print-color-adjust: exact;` so alert
+  background tints actually print.
+- The line-number table: fixed narrow gutter, right-aligned, grey, no borders,
+  `user-select: none`.
+
+Ship `media/highlight.css`: a **light** theme for the `hljs-*` classes, written
+for this extension rather than copied, so there is no `NOTICE` to keep. Colour
+alone is not enough on a monochrome printer: comments are italic, keywords and
+function names bold, so the distinctions survive greyscale.
+
+Ship `media/code.css`: the line-number table. It must override the table rules
+in `print.css`, which are meant for content tables and would otherwise put a
+border under every line of code and zebra-stripe every second one.
+
+## Acceptance criteria
+
+Build test files exercising all of these and confirm each in the browser's print
+preview:
+
+**Markdown**
+
+1. All five GitHub alert types render as styled boxes, not plain blockquotes,
+   and none is split across a page break.
+2. An image referenced by a relative path (`images/foo.png`) loads.
+3. A table longer than a page breaks between rows.
+4. A heading immediately before a page break moves to the next page with its
+   paragraph.
+5. Accented Italian text renders correctly — confirms the charset declaration.
+
+**Code**
+
+6. A TypeScript file prints highlighted, with line numbers matching the editor.
+7. A file containing a multi-line block comment and a multi-line template
+   literal prints with unbroken markup and correct highlighting across the line
+   boundaries.
+8. A line wider than the page wraps, and its number stays aligned with the
+   first visual row.
+9. A selection starting at editor line 200 prints numbered from 200.
+10. A file in an unrecognised language prints as plain monospace, without error.
+11. A file containing a line of three backticks prints in full, without the
+    block terminating early.
+
+## Development workflow
+
+- `F5` launches the Extension Development Host. Test there, not in the main
+  window.
+- `npx @vscode/vsce package` produces the `.vsix`.
+- Install with `code --install-extension <file>.vsix`.
+- Uninstall `pdconsec.vscode-print` only after criteria 1–11 all pass. Until
+  then, keep both installed and disable `print.editorTitleMenuButtonPrint` to
+  avoid two print buttons in the toolbar.
+
+## Repository hygiene
+
+Personal project. Before the first commit, set the repo-local git identity to
+the personal name and email rather than inheriting the global work identity:
+
+```
+git config user.name "..."
+git config user.email "..."
+```

@@ -1,0 +1,99 @@
+{
+  "name": "basic-vscode-print",
+  "displayName": "Basic Print",
+  "description": "Print Markdown and source code, using VS Code's own Markdown renderer.",
+  "version": "0.1.0",
+  "private": true,
+  "publisher": "local",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "basicprint.print",
+        "title": "Print",
+        "category": "Basic Print",
+        "icon": {
+          "light": "media/printer-light.svg",
+          "dark": "media/printer-dark.svg"
+        }
+      },
+      {
+        "command": "basicprint.printSelection",
+        "title": "Print Selection",
+        "category": "Basic Print",
+        "icon": {
+          "light": "media/printer-light.svg",
+          "dark": "media/printer-dark.svg"
+        }
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "basicprint.print",
+          "group": "navigation@100"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "basicprint.print",
+          "when": "!editorHasSelection",
+          "group": "9_cutcopypaste@100"
+        },
+        {
+          "command": "basicprint.printSelection",
+          "when": "editorHasSelection",
+          "group": "9_cutcopypaste@100"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Basic Print",
+      "properties": {
+        "basicprint.stylesheetPath": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "Absolute path to a CSS file used for printing Markdown. Empty means the bundled default. A custom sheet should style `.basicprint-header` if the file path heading is enabled."
+        },
+        "basicprint.browserPath": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "macOS application name or path used to open the print preview, e.g. `Google Chrome`. Empty means the system default browser. Safari prints `file:` URLs poorly and ignores non-system local fonts; Chromium-based browsers and Firefox print correctly."
+        },
+        "basicprint.lineNumbers": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show line numbers when printing source code. Numbers match the editor, selections included."
+        },
+        "basicprint.fontSize": {
+          "type": "number",
+          "default": 9,
+          "description": "Point size for printed source code."
+        },
+        "basicprint.filePathHeading": {
+          "type": "boolean",
+          "default": true,
+          "description": "Print the file path as a heading at the top of the document."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p .",
+    "watch": "tsc -p . -w",
+    "test": "tsc -p . && node --test out/test/*.test.js",
+    "vscode:prepublish": "tsc -p ."
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/vscode": "^1.90.0",
+    "typescript": "^5.6.0"
+  }
+}

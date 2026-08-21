@@ -1,0 +1,107 @@
+import { test } from 'node:test';
+import * as assert from 'node:assert/strict';
+import { splitHighlightedLines, extractCodeInner, fenceFor } from '../lines';
+
+/** Verbatim output of markdown.api.render for a TypeScript fence (VS Code 1.134). */
+const REAL_OUTPUT = `<pre><code data-line="0" class="code-line language-typescript" dir="auto"><span class="hljs-comment">/**
+ * Commento su
+ * piu righe.
+ */</span>
+<span class="hljs-keyword">const</span> tpl = <span class="hljs-string">\`riga uno &lt;a&gt; &amp; b
+riga due <span class="hljs-subst">\${x &gt; <span class="hljs-number">1</span> ? <span class="hljs-string">&quot;si&quot;</span> : <span class="hljs-string">&quot;no&quot;</span>}</span>
+riga tre\`</span>;
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">f</span>(<span class="hljs-params">a: <span class="hljs-built_in">string</span></span>) { <span class="hljs-keyword">return</span> a; }
+</code></pre>`;
+
+/** Every tag opened in a line must be closed in that same line. */
+const VOID = new Set(['br', 'img', 'hr', 'input', 'wbr']);
+
+function assertBalanced(line: string, context: string) {
+	const stack: string[] = [];
+	for (const m of line.matchAll(/<\/([A-Za-z][\w-]*)\s*>|<([A-Za-z][\w-]*)[^>]*>/g)) {
+		if (m[1]) {
+			assert.equal(stack.pop(), m[1], `unbalanced close in ${context}: ${line}`);
+		} else if (!VOID.has(m[2].toLowerCase())) {
+			stack.push(m[2]);
+		}
+	}
+	assert.deepEqual(stack, [], `unclosed tags in ${context}: ${line}`);
+}
+
+const textOf = (html: string) => html.replace(/<[^>]*>/g, '');
+
+test('splits a real highlighted block into one line per source line', () => {
+	const lines = splitHighlightedLines(extractCodeInner(REAL_OUTPUT));
+	assert.equal(lines.length, 8);
+	lines.forEach((line, i) => assertBalanced(line, `line ${i + 1}`));
+});
+
+test('keeps text intact across the split', () => {
+	const inner = extractCodeInner(REAL_OUTPUT);
+	const lines = splitHighlightedLines(inner);
+	assert.equal(lines.map(textOf).join('\n'), textOf(inner).replace(/\n$/, ''));
+});
+
+test('re-opens a span that crosses a line boundary', () => {
+	const lines = splitHighlightedLines(extractCodeInner(REAL_OUTPUT));
+	// The block comment spans four lines: each one carries its own span.
+	for (let i = 0; i < 4; i++) {
+		assert.match(lines[i], /^<span class="hljs-comment">/, `comment line ${i + 1}`);
+		assert.match(lines[i], /<\/span>$/, `comment line ${i + 1}`);
+	}
+});
+
+test('re-opens nested spans in order, outermost first', () => {
+	const lines = splitHighlightedLines(extractCodeInner(REAL_OUTPUT));
+	// Line 6 sits inside hljs-string and inside the hljs-subst of line 6's start.
+	assert.match(lines[6], /^<span class="hljs-string">/);
+	assert.equal(lines[5].startsWith('<span class="hljs-string">'), true);
+});
+
+test('preserves escaped entities in a template literal', () => {
+	const lines = splitHighlightedLines(extractCodeInner(REAL_OUTPUT));
+	assert.match(lines[4], /&lt;a&gt; &amp; b/);
+	assert.doesNotMatch(lines.join('\n'), /<a>/);
+});
+
+test('handles a block with no highlighting at all', () => {
+	const lines = splitHighlightedLines('qualunque cosa &lt;&amp;&gt;\nseconda riga\n');
+	assert.deepEqual(lines, ['qualunque cosa &lt;&amp;&gt;', 'seconda riga']);
+});
+
+test('treats CRLF as a single break', () => {
+	const lines = splitHighlightedLines('<span class="hljs-comment">uno\r\ndue</span>\r\n');
+	assert.equal(lines.length, 2);
+	assert.equal(lines[0], '<span class="hljs-comment">uno</span>');
+	assert.equal(lines[1], '<span class="hljs-comment">due</span>');
+});
+
+test('a trailing newline does not add a line', () => {
+	assert.deepEqual(splitHighlightedLines('a\nb\n'), ['a', 'b']);
+	assert.deepEqual(splitHighlightedLines('a\nb'), ['a', 'b']);
+});
+
+test('an intentional blank line survives', () => {
+	assert.deepEqual(splitHighlightedLines('a\n\nb\n'), ['a', '', 'b']);
+});
+
+test('empty input is one empty line', () => {
+	assert.deepEqual(splitHighlightedLines(''), ['']);
+});
+
+test('void elements do not stay on the stack', () => {
+	const lines = splitHighlightedLines('<span class="x">uno<br>\ndue</span>\n');
+	lines.forEach((line, i) => assertBalanced(line, `line ${i + 1}`));
+});
+
+test('extractCodeInner takes the code element contents', () => {
+	assert.equal(extractCodeInner('<pre><code class="a">x &lt; y</code></pre>'), 'x &lt; y');
+	assert.equal(extractCodeInner('nothing here'), 'nothing here');
+});
+
+test('fenceFor outgrows the longest backtick run', () => {
+	assert.equal(fenceFor('const a = 1;'), '```');
+	assert.equal(fenceFor('```\nnested\n```'), '````');
+	assert.equal(fenceFor('````ts\nx\n````'), '`````');
+	assert.equal(fenceFor('inline `code` here'), '```');
+});

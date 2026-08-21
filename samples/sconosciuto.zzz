@@ -1,0 +1,6 @@
+PROCEDURA prova
+    SCRIVI "linguaggio che nessun evidenziatore conosce"
+    SE valore > 10 ALLORA
+        RESTITUISCI valore & " <ok>"
+    FINE SE
+FINE PROCEDURA

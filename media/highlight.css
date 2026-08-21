@@ -1,0 +1,77 @@
+/* --------------------------------------------------------------------------
+   Tema chiaro per l'evidenziatore (classi hljs-*), tarato per la carta.
+
+   Palette GitHub light. Il peso e il corsivo non sono decorativi: su una
+   stampante in bianco e nero le tinte collassano tutte sullo stesso grigio,
+   quindi commenti (corsivo), parole chiave e nomi di funzione (neretto)
+   restano distinguibili anche senza colore.
+   -------------------------------------------------------------------------- */
+.hljs-comment,
+.hljs-quote {
+  color: #6a737d;
+  font-style: italic;
+}
+
+.hljs-doctag,
+.hljs-keyword,
+.hljs-formula,
+.hljs-literal,
+.hljs-selector-tag {
+  color: #cf222e;
+  font-weight: 600;
+}
+
+.hljs-string,
+.hljs-regexp,
+.hljs-addition,
+.hljs-attribute,
+.hljs-meta .hljs-string {
+  color: #0a3069;
+}
+
+.hljs-number,
+.hljs-variable,
+.hljs-template-variable,
+.hljs-attr,
+.hljs-selector-attr,
+.hljs-selector-pseudo,
+.hljs-symbol,
+.hljs-bullet,
+.hljs-link {
+  color: #0550ae;
+}
+
+.hljs-title,
+.hljs-title.function_,
+.hljs-section,
+.hljs-name,
+.hljs-selector-id,
+.hljs-selector-class {
+  color: #6639ba;
+  font-weight: 600;
+}
+
+.hljs-built_in,
+.hljs-type,
+.hljs-class .hljs-title,
+.hljs-title.class_,
+.hljs-params {
+  color: #953800;
+}
+
+.hljs-meta,
+.hljs-punctuation,
+.hljs-operator {
+  color: #57606a;
+}
+
+.hljs-subst {
+  color: #1f2328;
+}
+
+.hljs-deletion {
+  color: #82071e;
+}
+
+.hljs-emphasis { font-style: italic; }
+.hljs-strong { font-weight: 700; }

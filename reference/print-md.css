@@ -1,0 +1,372 @@
+/* ==========================================================================
+   github-print.css
+   Stile GitHub-like per la stampa di Markdown con l'estensione Print
+   (pdconsec.vscode-print).
+
+   Uso:
+   "print.markdown.stylesheets": ["absolute/Users/marcom/.config/md/markdown.css"]
+
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Variabili — cambia qui, non nel resto del file
+   -------------------------------------------------------------------------- */
+:root {
+  /* Tipografia */
+  --md-font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans",
+                  Helvetica, Arial, sans-serif;
+  --md-font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas,
+                  "Liberation Mono", monospace;
+  --md-size-base: 12pt;         /* corpo del testo su carta */
+  --md-size-code: 10pt;         /* codice: sempre un filo più piccolo */
+  --md-line-height: 1.6;
+
+  /* Colori (palette GitHub light) */
+  --md-fg: #1f2328;            /* testo */
+  --md-fg-muted: #59636e;      /* citazioni, didascalie */
+  --md-border: #d1d9e0;        /* righelli e bordi tabella */
+  --md-surface: #f6f8fa;       /* sfondo blocchi di codice, righe alterne */
+  --md-inline-code-bg: #eff1f3;
+  --md-accent: #0969da;        /* link */
+  --md-quote-bar: #cf222e;     /* barra sinistra blockquote */
+
+  /* Alert GitHub */
+  --md-alert-note: #0969da;
+  --md-alert-tip: #1a7f37;
+  --md-alert-important: #8250df;
+  --md-alert-warning: #9a6700;
+  --md-alert-caution: #cf222e;
+
+  /* Layout */
+  --md-radius: 8px;
+  --md-rule: 1px solid var(--md-border);
+  --md-rule-thick: 2px solid var(--md-fg-muted);
+}
+
+/* --------------------------------------------------------------------------
+   2. Pagina
+   -------------------------------------------------------------------------- */
+@page {
+  size: A4;
+  margin: 18mm 16mm 20mm 16mm;
+}
+
+/* Senza questo Chrome/Edge NON stampano gli sfondi (codice, tabelle). */
+html, body {
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+body {
+  font-family: var(--md-font-body);
+  font-size: var(--md-size-base);
+  line-height: var(--md-line-height);
+  color: var(--md-fg);
+  background: #ffffff;
+  margin: 0;
+  padding: 0;
+  orphans: 3;   /* mai 1-2 righe isolate a fine pagina */
+  widows: 3;    /* né a inizio pagina */
+  -webkit-font-smoothing: antialiased;
+}
+
+/* --------------------------------------------------------------------------
+   3. Titoli
+   -------------------------------------------------------------------------- */
+h1, h2, h3, h4, h5, h6 {
+  font-weight: 600;
+  line-height: 1.25;
+  margin: 1.5em 0 0.6em;
+  break-after: avoid;          /* un titolo non resta solo a fine pagina */
+  page-break-after: avoid;
+  break-inside: avoid;
+}
+
+h1 { font-size: 1.75em; padding-bottom: 0.3em; border-bottom: var(--md-rule); }
+h2 { font-size: 1.35em; padding-bottom: 0.3em; border-bottom: var(--md-rule); }
+h3 { font-size: 1.15em; }
+h4 { font-size: 1em; }
+h5 { font-size: 0.9em; }
+h6 { font-size: 0.9em; color: var(--md-fg-muted); }
+
+/* Il primo titolo non deve spingere giù la pagina */
+body > :first-child,
+h1:first-child, h2:first-child { margin-top: 0; }
+
+/* --------------------------------------------------------------------------
+   4. Testo, link, elenchi
+   -------------------------------------------------------------------------- */
+p { margin: 0 0 0.85em; }
+
+a {
+  color: var(--md-accent);
+  text-decoration: none;
+}
+a:hover { text-decoration: underline; }
+
+/* Opzionale: stampa l'URL accanto ai link esterni. Togli il commento se serve.
+a[href^="http"]::after {
+  content: " (" attr(href) ")";
+  font-size: 0.8em;
+  color: var(--md-fg-muted);
+  word-break: break-all;
+}
+*/
+
+strong { font-weight: 600; }
+em { font-style: italic; }
+del { color: var(--md-fg-muted); }
+
+ul, ol { margin: 0 0 0.85em; padding-left: 1.9em; }
+li { margin: 0.2em 0; }
+li > ul, li > ol { margin: 0.2em 0; }
+li p { margin: 0.3em 0; }
+
+/* Checkbox delle task list */
+ul.contains-task-list,
+ul:has(> li > input[type="checkbox"]) { list-style: none; padding-left: 1.2em; }
+li > input[type="checkbox"] { margin: 0 0.4em 0 -1.2em; vertical-align: middle; }
+
+dl dt { font-weight: 600; margin-top: 0.6em; }
+dl dd { margin: 0 0 0.4em 1.5em; }
+
+hr {
+  height: 2px;
+  border: 0;
+  background: var(--md-border);
+  margin: 1.8em 0;
+}
+
+/* --------------------------------------------------------------------------
+   5. Codice
+   -------------------------------------------------------------------------- */
+code, kbd, samp, tt {
+  font-family: var(--md-font-mono);
+  font-size: var(--md-size-code);
+}
+
+/* Codice inline */
+code {
+  background: var(--md-inline-code-bg);
+  padding: 0.15em 0.4em;
+  border-radius: var(--md-radius);
+  white-space: break-spaces;
+}
+
+kbd {
+  background: var(--md-surface);
+  border: var(--md-rule);
+  border-bottom-width: 2px;
+  border-radius: var(--md-radius);
+  padding: 0.1em 0.45em;
+}
+
+/* Blocchi recintati */
+pre {
+  background: var(--md-surface);
+  border: var(--md-rule);
+  border-radius: var(--md-radius);
+  padding: 0.8em 1em;
+  margin: 0 0 1em;
+  font-family: var(--md-font-mono);
+  font-size: var(--md-size-code);
+  line-height: 1.45;
+  overflow: visible;           /* su carta non esiste lo scroll */
+  white-space: pre-wrap;       /* manda a capo invece di troncare */
+  word-wrap: break-word;
+  break-inside: avoid;         /* tieni insieme i blocchi corti */
+  page-break-inside: avoid;
+}
+
+/* Dentro pre il codice non ripete sfondo, padding e bordo.
+   `.hljs` è la classe applicata dall'evidenziatore di Print. */
+pre code,
+pre code.hljs,
+pre .hljs {
+  background: transparent !important;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  white-space: inherit;
+  font-size: inherit;
+}
+
+/* I blocchi molto lunghi devono poter spezzare, altrimenti sparisce tutto */
+pre:has(code) { break-inside: auto; }
+pre { max-height: none; }
+
+/* --------------------------------------------------------------------------
+   6. Citazioni e callout
+   -------------------------------------------------------------------------- */
+blockquote {
+  margin: 0 0 1em;
+  padding: 0.5em 0 0.5em 1em;
+  color: var(--md-fg-muted);
+  border-left: 0.25em solid var(--md-quote-bar);
+  border-radius: var(--md-radius);
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+blockquote > :last-child { margin-bottom: 0; }
+
+/* Alert GitHub / callout Obsidian resi come blockquote con prima riga marcata */
+blockquote p:first-child strong:first-child { color: var(--md-fg); }
+
+/* --------------------------------------------------------------------------
+   6b. Alert GitHub — > [!NOTE], [!TIP], [!IMPORTANT], [!WARNING], [!CAUTION]
+
+   STATO (ago 2026): Print NON supporta la sintassi nativa. Verificato nel DOM
+   del print job: `> [!note]` produce un <blockquote> normale e il marcatore
+   resta come testo. Richiesta upstream aperta e ferma:
+   https://github.com/PDConSec/vsc-print/issues/405  (aperta 7 ott 2025)
+
+   Finché resta così, per avere un alert scrivi l'HTML nel .md — servono le
+   righe vuote, altrimenti il Markdown interno non viene interpretato:
+
+     <div class="markdown-alert markdown-alert-warning">
+     <p class="markdown-alert-title">Attenzione</p>
+
+     Testo con **markdown** che funziona.
+
+     </div>
+
+   Le classi sono quelle di markdown-it-github-alerts, lo stesso plugin che
+   Print adotterebbe: se la issue viene chiusa, questo CSS funziona da solo
+   e i div a mano si possono togliere.
+   -------------------------------------------------------------------------- */
+.markdown-alert {
+  margin: 0 0 1em;
+  padding: 0.5em 0 0.5em 1em;
+  color: var(--md-fg);              /* non smorzato come i blockquote */
+  border-left: 0.25em solid var(--md-border);
+  border-radius: var(--md-radius);
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+.markdown-alert > :last-child { margin-bottom: 0; }
+
+.markdown-alert-title {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  font-weight: 600;
+  margin-bottom: 0.3em;
+}
+.markdown-alert-title svg { fill: currentColor; }
+
+/* Un colore per tipo: barra e titolo insieme */
+.markdown-alert-note      { border-left-color: var(--md-alert-note); }
+.markdown-alert-note      .markdown-alert-title { color: var(--md-alert-note); }
+.markdown-alert-tip       { border-left-color: var(--md-alert-tip); }
+.markdown-alert-tip       .markdown-alert-title { color: var(--md-alert-tip); }
+.markdown-alert-important { border-left-color: var(--md-alert-important); }
+.markdown-alert-important .markdown-alert-title { color: var(--md-alert-important); }
+.markdown-alert-warning   { border-left-color: var(--md-alert-warning); }
+.markdown-alert-warning   .markdown-alert-title { color: var(--md-alert-warning); }
+.markdown-alert-caution   { border-left-color: var(--md-alert-caution); }
+.markdown-alert-caution   .markdown-alert-title { color: var(--md-alert-caution); }
+
+/* --------------------------------------------------------------------------
+   7. Tabelle
+   -------------------------------------------------------------------------- */
+table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 0 0 1.2em;
+  font-size: 0.85em;
+  break-inside: auto;
+}
+
+th, td {
+  border-bottom: var(--md-rule);
+  padding: 0.4em;
+  text-align: left;
+  vertical-align: top;
+}
+
+thead th {
+  border-bottom: var(--md-rule-thick);
+  font-weight: 600;
+  background: var(--md-surface);
+}
+
+td code, th code {
+  background: transparent;
+  padding: 0;
+  border-radius: 0;
+}
+
+tbody tr:nth-child(2n) { background: var(--md-surface); }
+
+/* Ripeti l'intestazione su ogni pagina e non spezzare le righe */
+thead { display: table-header-group; }
+tfoot { display: table-footer-group; }
+tr { break-inside: avoid; page-break-inside: avoid; }
+
+/* --------------------------------------------------------------------------
+   8. Immagini, diagrammi, figure
+   -------------------------------------------------------------------------- */
+img, svg {
+  max-width: 100%;
+  height: auto;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+/* Mermaid, PlantUML & C. rese da Print come SVG */
+.mermaid, .kroki, figure {
+  margin: 1em 0;
+  text-align: center;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+figcaption {
+  font-size: 0.85em;
+  color: var(--md-fg-muted);
+  margin-top: 0.4em;
+}
+
+/* --------------------------------------------------------------------------
+   9. Note a piè di pagina e dettagli
+   -------------------------------------------------------------------------- */
+.footnotes {
+  font-size: 0.85em;
+  color: var(--md-fg-muted);
+  border-top: var(--md-rule);
+  margin-top: 2em;
+  padding-top: 0.8em;
+}
+
+details { margin: 0 0 1em; }
+details > summary { font-weight: 600; cursor: default; }
+details[open] > summary { margin-bottom: 0.5em; }
+
+/* KaTeX: evita che le formule display vengano tagliate */
+.katex-display { break-inside: avoid; page-break-inside: avoid; }
+
+/* --------------------------------------------------------------------------
+   10. Ritocchi validi solo in stampa
+   -------------------------------------------------------------------------- */
+@media print {
+  a { color: var(--md-fg); }          /* inchiostro nero: il blu diventa grigio */
+  a[href^="#"] { color: inherit; }
+
+  /* Interruzione di pagina manuale: <div class="page-break"></div> nel .md */
+  .page-break { break-before: page; page-break-before: always; }
+
+  /* Ogni H1 su pagina nuova — togli il commento se stampi documenti lunghi. */
+  h1 { break-before: page; page-break-before: always; }
+  h1:first-of-type { break-before: auto; page-break-before: auto; }
+}
+
+/* --------------------------------------------------------------------------
+   11. Solo anteprima a schermo — su carta ci pensa @page
+   -------------------------------------------------------------------------- */
+@media screen {
+  body {
+    max-width: 60em;
+    margin: 0 auto;
+    padding: 2.5em 2.5em 4em;
+  }
+}

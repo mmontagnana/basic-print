@@ -1,0 +1,60 @@
+/* --------------------------------------------------------------------------
+   Codice sorgente con numeri di riga.
+
+   Sovrascrive lo stile delle tabelle di print.css, che è pensato per le
+   tabelle di contenuto (bordi, righe alterne) e qui darebbe una riga zebrata
+   ogni due righe di codice.
+   -------------------------------------------------------------------------- */
+table.basicprint-code {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0;
+  font-family: var(--md-font-mono);
+  font-size: var(--md-size-code);
+  line-height: 1.45;
+  break-inside: auto;
+}
+
+table.basicprint-code tbody tr,
+table.basicprint-code tbody tr:nth-child(2n) {
+  background: transparent;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+table.basicprint-code td {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  vertical-align: top;
+}
+
+/* Il numero resta allineato alla prima riga visiva di una riga che va a capo. */
+table.basicprint-code td.ln {
+  width: 3.2em;
+  min-width: 3.2em;
+  padding-right: 0.9em;
+  text-align: right;
+  color: var(--md-fg-muted);
+  white-space: nowrap;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+table.basicprint-code td.code {
+  width: 100%;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+/* Senza numeri di riga: un solo blocco. */
+pre.basicprint-plain {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font-size: var(--md-size-code);
+  white-space: pre-wrap;
+  word-break: break-word;
+  break-inside: auto;
+}
