@@ -10,9 +10,16 @@ const TITLES: Record<string, string> = {
 // would have to be embedded in every printed page. `currentColor` makes each
 // one take the colour its alert title already has, and `em` sizing keeps it
 // proportional when the print stylesheet changes the body size.
+// The shapes sit in a <g fill="none">, not on the <svg> itself: print
+// stylesheets set `fill: currentColor` on the icon, and a CSS rule beats a
+// presentation attribute on the same element -- which fills the outlines in
+// solid and hides everything drawn inside them. An attribute on the child wins
+// over the inherited value, so the group holds.
 const ICON_OPEN = '<svg class="markdown-alert-icon" xmlns="http://www.w3.org/2000/svg"'
-	+ ' width="1em" height="1em" viewBox="0 0 16 16" aria-hidden="true"'
-	+ ' fill="none" stroke="currentColor" stroke-width="1.3"'
+	// 1.2em, not 1em: the shapes stop short of the viewBox edge, so a box the
+	// size of the text drew visibly smaller than GitHub's own icons.
+	+ ' width="1.2em" height="1.2em" viewBox="0 0 16 16" aria-hidden="true">'
+	+ '<g fill="none" stroke="currentColor" stroke-width="1.3"'
 	+ ' stroke-linecap="round" stroke-linejoin="round">';
 
 /** The exclamation mark shared by three of the five shapes. */
@@ -31,7 +38,7 @@ const SHAPES: Record<string, string> = {
 };
 
 function iconFor(kind: string): string {
-	return `${ICON_OPEN}${SHAPES[kind]}</svg>`;
+	return `${ICON_OPEN}${SHAPES[kind]}</g></svg>`;
 }
 
 const CLOSE = '</blockquote>';

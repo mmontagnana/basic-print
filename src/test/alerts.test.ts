@@ -85,7 +85,9 @@ test('each kind gets its own icon, in the title colour', () => {
 		const html = transformAlerts(`<blockquote>\n<p>[!${kind}]\nTesto.</p>\n</blockquote>`);
 		const svg = /<svg[\s\S]*?<\/svg>/.exec(html);
 		assert.ok(svg, `nessuna icona per ${kind}`);
-		assert.match(svg[0], /stroke="currentColor"/, kind);
+		// fill="none" must sit on the group, or the stylesheet's `fill:
+		// currentColor` on the svg turns the outline into a solid blob.
+		assert.match(svg[0], /<g fill="none" stroke="currentColor"/, kind);
 		assert.match(svg[0], /viewBox="0 0 16 16"/, kind);
 		assert.match(svg[0], /aria-hidden="true"/, kind);
 		shapes.add(svg[0]);
