@@ -1,0 +1,97 @@
+# Basic Print
+
+Prints Markdown and source code from VS Code, on macOS.
+
+Markdown is rendered by **VS Code's own Markdown engine**, so the printout
+matches the preview: same tables, same footnotes, same anything a Markdown
+extension has taught the editor to render. Source code is printed with syntax
+highlighting and, crucially, with **line numbers that match the editor** — a
+line numbered 1145 on paper is line 1145 in the file, `Cmd+G` away. Selections
+keep their real numbers too: a selection starting at line 200 prints from 200.
+
+Personal project, one user, not on the Marketplace. It exists to replace
+`pdconsec.vscode-print`, which cannot print GitHub alerts.
+
+## How it works
+
+There is no embedded web server and no webview — a webview cannot open a print
+dialog. Three steps instead:
+
+1. The document is rendered to an HTML fragment by the built-in
+   `markdown.api.render`. Source code takes the same path, wrapped in a fenced
+   block, and the highlighted result is split into one row per line.
+2. The fragment is wrapped in a standalone HTML document with the print
+   stylesheet inlined and a `<base>` tag, so relative images still resolve.
+3. The file is written to the temp directory and opened in a browser, where
+   `Cmd+P` does the rest.
+
+### GitHub alerts
+
+`> [!NOTE]`, `> [!TIP]`, `> [!IMPORTANT]`, `> [!WARNING]` and `> [!CAUTION]`
+print as proper callouts, icon included.
+
+VS Code has no alert support of its own — the boxes in its preview come from
+Markdown All in One, which contributes the plugin. Rather than depend on that,
+this extension produces the markup itself, and steps aside when the plugin has
+already done the job.
+
+## Install
+
+```sh
+npm install
+npm run compile
+```
+
+Then `F5` for a development window, or build and install a package:
+
+```sh
+npx @vscode/vsce package
+code --install-extension basic-vscode-print-0.1.0.vsix
+```
+
+## Commands
+
+| Command | What it prints |
+| --- | --- |
+| `Basic Print: Print` | The whole document, or the selection if it spans several lines |
+| `Basic Print: Print Selection` | The selection |
+
+`Print` is the toolbar button next to the tabs. The context menu, next to
+Paste, shows whichever of the two fits: `Print Selection` when something is
+selected, `Print` when nothing is.
+
+## Settings
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `basicprint.browserPath` | `""` | Application used for the print preview. Empty means the default browser — **set this**: Safari mangles `file:` URLs and refuses local fonts. `Microsoft Edge` and Firefox print correctly. |
+| `basicprint.stylesheetPath` | `""` | A CSS file to use for Markdown instead of the bundled one. |
+| `basicprint.lineNumbers` | `true` | Line numbers when printing source code. |
+| `basicprint.fontSize` | `9` | Point size for printed source code. |
+| `basicprint.filePathHeading` | `true` | Print the file path at the top. |
+
+## Stylesheets
+
+Everything visual lives in [`media/`](media) and is inlined into the printed
+page — edit it and the next print picks it up, no reload needed.
+`print.css` covers Markdown and page layout, `code.css` the line-number table,
+`highlight.css` the syntax colours. The highlight theme leans on italics and
+weight as well as hue, so code stays readable on a monochrome printer.
+
+## Tests
+
+```sh
+npm test
+```
+
+Covers the two pieces with real edge cases: the line splitter (highlight spans
+that cross newlines, nested spans, CRLF, no trailing newline) and the alert
+rewrite. The fixtures are verbatim renderer output, not invented markup.
+
+## Not supported
+
+macOS only. No printing of folders or multiple files, no Mermaid or PlantUML
+diagrams, no remote or SSH workspaces, no theme matching — paper is white, so
+the highlight theme is always light.
+
+[`SPEC.md`](SPEC.md) has the full design and the reasoning behind it.

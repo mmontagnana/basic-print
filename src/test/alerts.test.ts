@@ -11,7 +11,7 @@ Nota.</p>
 test('rewrites a rendered blockquote into alert markup', () => {
 	const html = transformAlerts(RENDERED);
 	assert.match(html, /<div class="markdown-alert markdown-alert-note">/);
-	assert.match(html, /<p class="markdown-alert-title">Note<\/p>/);
+	assert.match(html, /<p class="markdown-alert-title"><svg[^>]*>.*<\/svg>Note<\/p>/);
 	assert.match(html, /<p data-line="2" class="code-line" dir="auto">Nota\.<\/p>/);
 	assert.doesNotMatch(html, /blockquote/);
 	assert.doesNotMatch(html, /\[!NOTE\]/);
@@ -27,7 +27,7 @@ test('handles all five kinds', () => {
 
 test('drops the paragraph when the marker stands alone', () => {
 	const html = transformAlerts('<blockquote>\n<p>[!TIP]</p>\n<p>Corpo.</p>\n</blockquote>');
-	assert.match(html, /<p class="markdown-alert-title">Tip<\/p>/);
+	assert.match(html, /<p class="markdown-alert-title"><svg[^>]*>.*<\/svg>Tip<\/p>/);
 	assert.match(html, /<p>Corpo\.<\/p>/);
 	assert.doesNotMatch(html, /<p><\/p>/);
 });
@@ -54,7 +54,7 @@ test('transforms several alerts in one document', () => {
 	const html = transformAlerts(
 		'<h1>T</h1>\n<blockquote>\n<p>[!NOTE]\nUno.</p>\n</blockquote>\n<p>mezzo</p>\n'
 		+ '<blockquote>\n<p>[!CAUTION]\nDue.</p>\n</blockquote>');
-	assert.equal((html.match(/markdown-alert-/g) ?? []).length, 4);
+	assert.equal((html.match(/<div class="markdown-alert markdown-alert-/g) ?? []).length, 2);
 	assert.match(html, /<p>mezzo<\/p>/);
 	assert.doesNotMatch(html, /blockquote/);
 });
@@ -77,4 +77,24 @@ test('handles an alert nested inside a quote', () => {
 test('ignores an unknown marker', () => {
 	const quote = '<blockquote>\n<p>[!ATTENZIONE]\nTesto.</p>\n</blockquote>';
 	assert.equal(transformAlerts(quote), quote);
+});
+
+test('each kind gets its own icon, in the title colour', () => {
+	const shapes = new Set<string>();
+	for (const kind of ['NOTE', 'TIP', 'IMPORTANT', 'WARNING', 'CAUTION']) {
+		const html = transformAlerts(`<blockquote>\n<p>[!${kind}]\nTesto.</p>\n</blockquote>`);
+		const svg = /<svg[\s\S]*?<\/svg>/.exec(html);
+		assert.ok(svg, `nessuna icona per ${kind}`);
+		assert.match(svg[0], /stroke="currentColor"/, kind);
+		assert.match(svg[0], /viewBox="0 0 16 16"/, kind);
+		assert.match(svg[0], /aria-hidden="true"/, kind);
+		shapes.add(svg[0]);
+	}
+	assert.equal(shapes.size, 5, 'due tipi condividono la stessa icona');
+});
+
+test('the icon does not disturb the body of the alert', () => {
+	const html = transformAlerts('<blockquote>\n<p>[!NOTE]\nCorpo.</p>\n</blockquote>');
+	assert.equal((html.match(/<svg/g) ?? []).length, 1);
+	assert.match(html, /<\/svg>Note<\/p>\n<p>Corpo\.<\/p>/);
 });
