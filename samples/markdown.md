@@ -3,7 +3,7 @@
 Testo con accenti italiani: perché, città, così, è già, più, però. Se questi
 caratteri appaiono corretti, la dichiarazione del charset funziona (criterio 5).
 
-> Questo è un blockquote "normale"
+> Questo è un blockquote "normale". Si utilizza per una citazione, o qualcosa da evidenziare ma non come un callout definito dalle estensioni GitHub.
 
 > [!NOTE]
 > Una nota. Deve apparire come riquadro colorato, non come citazione grigia.

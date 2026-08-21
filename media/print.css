@@ -33,7 +33,6 @@
   --md-surface: #f6f8fa;       /* sfondo blocchi di codice, righe alterne */
   --md-inline-code-bg: #eff1f3;
   --md-accent: #0969da;        /* link */
-  --md-quote-bar: #cf222e;     /* barra sinistra blockquote */
 
   /* Alert GitHub */
   --md-alert-note: #0969da;
@@ -43,7 +42,8 @@
   --md-alert-caution: #cf222e;
 
   /* Layout */
-  --md-radius: 8px;
+  --md-radius: 8px;            /* blocchi di codice, tabelle */
+  --md-radius-box: 4px;        /* citazioni e callout: barra da 0.25em, curva stretta */
   --md-rule: 1px solid var(--md-border);
   --md-rule-thick: 2px solid var(--md-fg-muted);
 }
@@ -206,10 +206,11 @@ pre { max-height: none; }
    -------------------------------------------------------------------------- */
 blockquote {
   margin: 0 0 1em;
-  padding: 0.5em 0 0.5em 1em;
+  padding: 0.6em 0.9em 0.6em 1em;
   color: var(--md-fg-muted);
-  border-left: 0.25em solid var(--md-quote-bar);
-  border-radius: var(--md-radius);
+  border: var(--md-rule);
+  border-left: 0.25em solid var(--md-border);
+  border-radius: var(--md-radius-box);
   break-inside: avoid;
   page-break-inside: avoid;
 }
@@ -233,10 +234,12 @@ blockquote p:first-child strong:first-child { color: var(--md-fg); }
    -------------------------------------------------------------------------- */
 .markdown-alert {
   margin: 0 0 1em;
-  padding: 0.5em 0 0.5em 1em;
+  padding: 0.6em 0.9em 0.6em 1em;
   color: var(--md-fg);              /* non smorzato come i blockquote */
+  border: var(--md-rule);           /* prima la forma abbreviata: il border-left
+                                       qui sotto deve poterla sovrascrivere */
   border-left: 0.25em solid var(--md-border);
-  border-radius: var(--md-radius);
+  border-radius: var(--md-radius-box);
   break-inside: avoid;
   page-break-inside: avoid;
 }
