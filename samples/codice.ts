@@ -13,15 +13,18 @@ const html = `<section class="saluto">
   <p>Riga con ${1 + 1 > 2 ? 'vero' : 'falso'} dentro un'interpolazione</p>
 </section>`;
 
-// Criterio 11: una riga di tre backtick dentro il sorgente. Se la recinzione
-// non viene allungata, la stampa si interrompe qui.
-const documentazione = `
-Esempio di blocco recintato:
+/* Criterio 11: una riga di tre backtick a inizio riga. Se la recinzione non
+   viene allungata, la stampa si interrompe qui.
+
+   Stanno in un commento a blocco e non in un template literal perche li
+   dentro una virgoletta inversa chiuderebbe la stringa, e il file non
+   sarebbe TypeScript valido:
+
 ```
 codice dentro il markdown
 ```
-Fine dell'esempio.
-`;
+
+   Fine dell'esempio. */
 
 // Criterio 8: riga piu larga della pagina, deve andare a capo e il suo numero
 // deve restare allineato alla prima riga visiva.
