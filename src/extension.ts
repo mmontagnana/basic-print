@@ -42,7 +42,8 @@ async function printDocument(
 	const source = range ? doc.getText(range) : doc.getText();
 	// Markdown needs the highlighting theme too: its fenced blocks come back
 	// from the renderer already carrying hljs spans.
-	const styles = [readStylesheet(context, config, isMarkdown), readMedia(context, 'highlight.css')];
+	const styles = [readStylesheet(context, config, isMarkdown), readMedia(context, 'highlight.css'),
+		`:root { --md-tab-size: ${tabSizeOf(editor)}; }`];
 	let body: string;
 
 	if (isMarkdown) {
@@ -65,6 +66,16 @@ async function printDocument(
 		body,
 	});
 	await openForPrinting(html, path.basename(doc.uri.path), config.get<string>('browserPath', ''));
+}
+
+/**
+ * A browser renders a tab as eight columns; the editor rarely does. Taken from
+ * the editor rather than from the setting, so a file whose indentation was
+ * detected rather than configured still prints the way it looks on screen.
+ */
+function tabSizeOf(editor: vscode.TextEditor): number {
+	const size = Number(editor.options.tabSize);
+	return Number.isFinite(size) && size > 0 ? Math.round(size) : 4;
 }
 
 function baseHrefFor(doc: vscode.TextDocument): string {

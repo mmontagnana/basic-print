@@ -38,9 +38,18 @@ const ALERTS = ['NOTE', 'TIP', 'IMPORTANT', 'WARNING', 'CAUTION'].map(kind =>
 	+ `Testo dell'alert ${kind.toLowerCase()}, con <strong>grassetto</strong> e accenti: perché città.</p>\n`
 	+ '</blockquote>').join('\n');
 
+// The captured fixture happens to contain no tabs, and tabs are the thing a
+// browser renders at eight columns unless told otherwise.
+const TABBED = [
+	'<span class="hljs-keyword">if</span> (indentato) {',
+	'\t<span class="hljs-keyword">return</span> <span class="hljs-number">1</span>; <span class="hljs-comment">// una tabulazione</span>',
+	'\t\t<span class="hljs-comment">// due tabulazioni</span>',
+	'}',
+];
+
 const FIRST_LINE = 200;
 const lines = splitHighlightedLines(extractCodeInner(RENDERED_CODE));
-const rows = lines.map((line, i) =>
+const rows = lines.concat(TABBED).map((line, i) =>
 	`<tr><td class="ln">${FIRST_LINE + i}</td><td class="code">${line === '' ? '&#8203;' : line}</td></tr>`);
 
 const media = name => fs.readFileSync(path.join(root, 'media', name), 'utf8');
@@ -48,7 +57,7 @@ const media = name => fs.readFileSync(path.join(root, 'media', name), 'utf8');
 fs.writeFileSync(out, buildDocument({
 	title: 'Anteprima stampa',
 	baseHref: `file://${root}/`,
-	styles: [media('print.css'), media('code.css'), media('highlight.css'), ':root { --md-size-code: 9pt; }'],
+	styles: [media('print.css'), media('code.css'), media('highlight.css'), ':root { --md-size-code: 9pt; --md-tab-size: 4; }'],
 	heading: `samples/codice.ts  ·  righe ${FIRST_LINE}–${FIRST_LINE + rows.length - 1}`,
 	body: transformAlerts(`${QUOTE}\n${ALERTS}`)
 		+ `\n<h2>Codice numerato da ${FIRST_LINE}</h2>\n`

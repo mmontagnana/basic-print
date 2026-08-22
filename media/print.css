@@ -44,6 +44,7 @@
   /* Layout */
   --md-radius: 8px;            /* blocchi di codice, tabelle */
   --md-radius-box: 4px;        /* citazioni e callout: barra da 0.25em, curva stretta */
+  --md-tab-size: 4;            /* sovrascritto con il Tab Size dell'editor */
   --md-rule: 1px solid var(--md-border);
   --md-rule-thick: 2px solid var(--md-fg-muted);
 }
@@ -179,6 +180,8 @@ pre {
   overflow: visible;           /* su carta non esiste lo scroll */
   white-space: pre-wrap;       /* manda a capo invece di troncare */
   word-wrap: break-word;
+  tab-size: var(--md-tab-size);
+  -moz-tab-size: var(--md-tab-size);
   break-inside: avoid;         /* tieni insieme i blocchi corti */
   page-break-inside: avoid;
 }

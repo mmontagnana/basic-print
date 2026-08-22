@@ -46,7 +46,7 @@ Then `F5` for a development window, or build and install a package:
 
 ```sh
 npx @vscode/vsce package
-code --install-extension basic-vscode-print-0.1.0.vsix
+code --install-extension basic-vscode-print-*.vsix --force
 ```
 
 ## Commands

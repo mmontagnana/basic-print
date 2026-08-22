@@ -43,6 +43,8 @@ table.basicprint-code td.ln {
 
 table.basicprint-code td.code {
   width: 100%;
+  tab-size: var(--md-tab-size);
+  -moz-tab-size: var(--md-tab-size);
   white-space: pre-wrap;
   word-break: break-word;
   overflow-wrap: anywhere;
@@ -51,6 +53,8 @@ table.basicprint-code td.code {
 /* Senza numeri di riga: un solo blocco. */
 pre.basicprint-plain {
   background: transparent;
+  tab-size: var(--md-tab-size);
+  -moz-tab-size: var(--md-tab-size);
   border: 0;
   padding: 0;
   font-size: var(--md-size-code);
