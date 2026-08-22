@@ -7,7 +7,11 @@
     "rootDir": "src",
     "sourceMap": true,
     "strict": true,
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    // TypeScript 6, which VS Code 1.134 bundles, no longer pulls in every
+    // @types package on its own the way 5.x did. Without this the editor
+    // reports "Cannot find name 'fs'" on files the CLI compiles fine.
+    "types": ["node", "vscode"]
   },
   "include": ["src"],
   "exclude": ["node_modules", "samples"]
