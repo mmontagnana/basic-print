@@ -12,7 +12,7 @@ const child_process = require('child_process');
 const root = path.resolve(__dirname, '..');
 const out = path.join(root, 'preview.html');
 
-const { splitHighlightedLines, extractCodeInner } = require(path.join(root, 'out/lines.js'));
+const { splitHighlightedLines, extractCodeInner, indentWidth } = require(path.join(root, 'out/lines.js'));
 const { transformAlerts } = require(path.join(root, 'out/alerts.js'));
 const { buildDocument } = require(path.join(root, 'out/html.js'));
 
@@ -44,13 +44,20 @@ const TABBED = [
 	'<span class="hljs-keyword">if</span> (indentato) {',
 	'\t<span class="hljs-keyword">return</span> <span class="hljs-number">1</span>; <span class="hljs-comment">// una tabulazione</span>',
 	'\t\t<span class="hljs-comment">// due tabulazioni</span>',
+	'\t\t<span class="hljs-keyword">const</span> annidata = { alpha: <span class="hljs-number">1</span>, beta: <span class="hljs-number">2</span>, gamma: <span class="hljs-number">3</span>, delta: <span class="hljs-number">4</span>, epsilon: <span class="hljs-number">5</span>, zeta: <span class="hljs-number">6</span>, eta: <span class="hljs-number">7</span>, theta: <span class="hljs-number">8</span>, iota: <span class="hljs-number">9</span> }; <span class="hljs-comment">// va a capo, e la continuazione resta rientrata</span>',
 	'}',
 ];
 
+const TAB_SIZE = 4;
+
 const FIRST_LINE = 200;
 const lines = splitHighlightedLines(extractCodeInner(RENDERED_CODE));
-const rows = lines.concat(TABBED).map((line, i) =>
-	`<tr><td class="ln">${FIRST_LINE + i}</td><td class="code">${line === '' ? '&#8203;' : line}</td></tr>`);
+const rows = lines.concat(TABBED).map((line, i) => {
+	const indent = indentWidth(line, TAB_SIZE);
+	const style = indent > 0 ? ` style="--wrap-indent: ${indent}ch"` : '';
+	return `<tr><td class="ln">${FIRST_LINE + i}</td>`
+		+ `<td class="code"${style}>${line === '' ? '&#8203;' : line}</td></tr>`;
+});
 
 const media = name => fs.readFileSync(path.join(root, 'media', name), 'utf8');
 

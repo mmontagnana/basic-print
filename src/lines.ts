@@ -76,6 +76,26 @@ export function extractCodeInner(rendered: string): string {
 	return rendered.slice(contentStart + 1, close);
 }
 
+/**
+ * Visual width of a line's leading whitespace, in columns. A tab is not one
+ * column: it runs to the next multiple of the tab size, so it has to be
+ * measured against the columns already consumed.
+ */
+export function indentWidth(lineHtml: string, tabSize: number): number {
+	const text = lineHtml.replace(/<[^>]*>/g, '');
+	let width = 0;
+	for (const character of text) {
+		if (character === ' ') {
+			width += 1;
+		} else if (character === '\t') {
+			width += tabSize - (width % tabSize);
+		} else {
+			break;
+		}
+	}
+	return width;
+}
+
 /** The fence must outlast the longest backtick run in the source itself. */
 export function fenceFor(source: string): string {
 	let longest = 0;

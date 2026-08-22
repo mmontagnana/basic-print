@@ -43,6 +43,11 @@ table.basicprint-code td.ln {
 
 table.basicprint-code td.code {
   width: 100%;
+  /* Rientro sporgente: la prima riga viene ritirata indietro fino al margine,
+     le righe di continuazione restano allineate sotto il codice invece di
+     tornare a sinistra. Il valore lo scrive l'estensione riga per riga. */
+  padding-left: var(--wrap-indent, 0);
+  text-indent: calc(-1 * var(--wrap-indent, 0px));
   tab-size: var(--md-tab-size);
   -moz-tab-size: var(--md-tab-size);
   white-space: pre-wrap;

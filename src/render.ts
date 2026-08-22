@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 import { transformAlerts } from './alerts';
-import { extractCodeInner, fenceFor, splitHighlightedLines } from './lines';
+import { extractCodeInner, fenceFor, indentWidth, splitHighlightedLines } from './lines';
 
 /** languageId values the highlighter knows under another name. */
 const INFO_STRINGS: Record<string, string> = {
@@ -40,6 +40,7 @@ export async function renderCode(
 	languageId: string,
 	firstLine: number,
 	lineNumbers: boolean,
+	tabSize: number,
 ): Promise<string> {
 	const info = INFO_STRINGS[languageId] ?? languageId;
 	const text = source.replace(/\r?\n$/, '');
@@ -52,7 +53,13 @@ export async function renderCode(
 	}
 	// A table, not CSS counters: it keeps the number level with the first visual
 	// row of a wrapped line, and rows break cleanly across pages.
-	const rows = lines.map((line, i) =>
-		`<tr><td class="ln">${firstLine + i}</td><td class="code">${line === '' ? '&#8203;' : line}</td></tr>`);
+	const rows = lines.map((line, i) => {
+		// Carries the line's own indent, so that when it wraps the continuation
+		// lands under the code rather than back at the margin.
+		const indent = indentWidth(line, tabSize);
+		const style = indent > 0 ? ` style="--wrap-indent: ${indent}ch"` : '';
+		return `<tr><td class="ln">${firstLine + i}</td>`
+			+ `<td class="code"${style}>${line === '' ? '&#8203;' : line}</td></tr>`;
+	});
 	return `<table class="basicprint-code"><tbody>\n${rows.join('\n')}\n</tbody></table>`;
 }

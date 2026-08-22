@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import * as assert from 'node:assert/strict';
-import { splitHighlightedLines, extractCodeInner, fenceFor } from '../lines';
+import { splitHighlightedLines, extractCodeInner, fenceFor, indentWidth } from '../lines';
 
 /** Verbatim output of markdown.api.render for a TypeScript fence (VS Code 1.134). */
 const REAL_OUTPUT = `<pre><code data-line="0" class="code-line language-typescript" dir="auto"><span class="hljs-comment">/**
@@ -104,4 +104,29 @@ test('fenceFor outgrows the longest backtick run', () => {
 	assert.equal(fenceFor('```\nnested\n```'), '````');
 	assert.equal(fenceFor('````ts\nx\n````'), '`````');
 	assert.equal(fenceFor('inline `code` here'), '```');
+});
+
+test('indentWidth counts spaces one by one', () => {
+	assert.equal(indentWidth('    const x = 1;', 4), 4);
+	assert.equal(indentWidth('const x = 1;', 4), 0);
+});
+
+test('indentWidth advances a tab to the next stop', () => {
+	assert.equal(indentWidth('\tx', 4), 4);
+	assert.equal(indentWidth('\t\tx', 4), 8);
+	assert.equal(indentWidth('\tx', 8), 8);
+	// Two spaces then a tab still lands on the first stop, not past it.
+	assert.equal(indentWidth('  \tx', 4), 4);
+	assert.equal(indentWidth('     \tx', 4), 8);
+});
+
+test('indentWidth looks past the tags around the indent', () => {
+	// Due tabulazioni piu lo spazio che precede l'asterisco: nove colonne.
+	assert.equal(indentWidth('<span class="hljs-comment">\t\t * riga</span>', 4), 9);
+	assert.equal(indentWidth('<span class="hljs-keyword">const</span> x;', 4), 0);
+});
+
+test('indentWidth handles an empty and an all-whitespace line', () => {
+	assert.equal(indentWidth('', 4), 0);
+	assert.equal(indentWidth('\t\t', 4), 8);
 });

@@ -52,7 +52,8 @@ async function printDocument(
 		const fontSize = config.get<number>('fontSize', 9);
 		styles.push(readMedia(context, 'code.css'), `:root { --md-size-code: ${fontSize}pt; }`);
 		body = await renderCode(source, doc.languageId,
-			(range ? range.start.line : 0) + 1, config.get<boolean>('lineNumbers', true));
+			(range ? range.start.line : 0) + 1, config.get<boolean>('lineNumbers', true),
+			tabSizeOf(editor));
 	}
 
 	const label = doc.isUntitled ? doc.uri.path : vscode.workspace.asRelativePath(doc.uri, false);
