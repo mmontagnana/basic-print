@@ -66,6 +66,7 @@ selected, `Print` when nothing is.
 | --- | --- | --- |
 | `basicprint.browserPath` | `""` | Application used for the print preview. Empty means the default browser — **set this**: Safari mangles `file:` URLs and refuses local fonts. `Microsoft Edge` and Firefox print correctly. |
 | `basicprint.stylesheetPath` | `""` | A CSS file to use for Markdown instead of the bundled one. |
+| `basicprint.autoPrint` | `false` | Open the browser's print dialog as soon as the page has loaded. Off by default: the page is also useful just to look at. |
 | `basicprint.lineNumbers` | `true` | Line numbers when printing source code. |
 | `basicprint.fontSize` | `9` | Point size for printed source code. |
 | `basicprint.filePathHeading` | `true` | Print the file path at the top. |

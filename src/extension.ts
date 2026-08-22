@@ -65,6 +65,7 @@ async function printDocument(
 			? label + (range ? `  ·  righe ${range.start.line + 1}–${range.end.line + 1}` : '')
 			: undefined,
 		body,
+		autoPrint: config.get<boolean>('autoPrint', false),
 	});
 	await openForPrinting(html, path.basename(doc.uri.path), config.get<string>('browserPath', ''));
 }

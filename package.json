@@ -6,7 +6,7 @@
     "type": "git",
     "url": "https://github.com/mmontagnana/basic-vscode-print.git"
   },
-  "version": "0.1.2",
+  "version": "0.1.3",
   "private": true,
   "publisher": "local",
   "license": "MIT",
@@ -71,6 +71,11 @@
           "type": "string",
           "default": "",
           "markdownDescription": "macOS application name or path used to open the print preview, e.g. `Google Chrome`. Empty means the system default browser. Safari prints `file:` URLs poorly and ignores non-system local fonts; Chromium-based browsers and Firefox print correctly."
+        },
+        "basicprint.autoPrint": {
+          "type": "boolean",
+          "default": false,
+          "description": "Open the browser's print dialog as soon as the page has loaded, instead of waiting for Cmd+P. Off by default: the page is also useful just to look at."
         },
         "basicprint.lineNumbers": {
           "type": "boolean",
