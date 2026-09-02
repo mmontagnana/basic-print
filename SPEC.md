@@ -103,6 +103,27 @@ comes with it. That is intentional: screen styling is not print styling.
 Pass the `TextDocument` directly, or — when printing a selection — the selected
 text as a string.
 
+The command must also work while a **Markdown preview** has focus, where there is
+no active text editor. The preview comes in two shapes and they behave
+differently:
+
+- Reopening a `.md` with the **"Markdown Preview" editor** produces a
+  `TabInputCustom`, which carries the file's own `uri`. Read the document from it
+  with `openTextDocument` — no command, no change to the layout. This is the
+  shape the user actually prints from.
+- **Open Preview** produces a webview panel, `TabInputWebview`, whose tab carries
+  no URI. Run the built-in `markdown.showSource`: it opens the previewed file,
+  which then becomes the active editor.
+
+Match the view type on `/markdown/i` rather than one exact string: webview panels
+are reported as `mainThreadWebview-<viewType>`, and the preview need not be the
+built-in one. A preview leaves no editor to read the tab size from, so fall back
+to the `editor.tabSize` setting for that document.
+
+Anything else keeps the "no active editor" warning, which names the view type of
+the offending tab so an unsupported preview can be identified rather than
+guessed at.
+
 ### Code path
 
 Wrap the source in a fenced block and render that:
@@ -216,6 +237,14 @@ Commands:
 | ---------------------- | ------------------ |
 | `basicprint.print`        | `Print`            |
 | `basicprint.printSelection` | `Print Selection` |
+| `basicprint.printSource`  | `Print Source`     |
+
+`basicprint.printSource` is `basicprint.print` with the Markdown path disabled:
+a `.md` file goes down the code path, highlighted and numbered, so the source can
+be printed instead of the rendered document. For every other language the two
+commands do the same thing, which is why only Markdown gets the menu entry. A
+choice per invocation, not a setting: which of the two is wanted changes from one
+printout to the next.
 
 A single toolbar button is enough: `basicprint.print` should print the selection
 when a multi-line selection exists in the active editor, and the whole document
@@ -229,10 +258,19 @@ Menus:
   clause restricting the language: this extension now handles all text documents.
   The icon is a pair of shipped SVGs, light and dark: VS Code 1.134 has no
   `printer` or `print` codicon, and `$(printer)` renders as an empty square.
-- `editor/context` — group `9_cutcopypaste`, just after Paste. Both commands are
-  contributed with complementary `when` clauses — `basicprint.print` when
-  `!editorHasSelection`, `basicprint.printSelection` when `editorHasSelection` —
-  so exactly one of them is always in the menu and neither is ambiguous.
+- `webview/context` — the preview's own right-click menu, which the editor menus
+  never reach: `basicprint.print` and `basicprint.printSource`, on `webviewId`.
+  Verified against the built-in extension's manifest on 1.134, which contributes
+  its own image entries the same way. The three ids are the preview panel
+  (`markdown.preview`) and the two custom editors (`vscode.markdown.preview.editor`,
+  `vscode.markdown.editor`). No `Print Selection`: a selection in a webview is not
+  an editor selection.
+- `editor/context` — group `9_cutcopypaste`, just after Paste. The first two
+  commands are contributed with complementary `when` clauses —
+  `basicprint.print` when `!editorHasSelection`, `basicprint.printSelection`
+  when `editorHasSelection` — so exactly one of them is always in the menu and
+  neither is ambiguous. `basicprint.printSource` sits below them, on
+  `editorLangId == markdown` alone.
 
 Configuration:
 
@@ -277,6 +315,9 @@ render. Nothing beyond that — no stylesheet, no fonts.
   `alerts.ts` (the alert rewrite, pure and tested), `html.ts` (step 2),
   `open.ts` (step 3). No class hierarchy, no service layer, no abstraction over
   the browser launcher.
+- English everywhere the user can read it: notifications, the printed heading,
+  settings descriptions, command titles. The documentation is in English and the
+  extension should not be half in Italian.
 - Comment the non-obvious parts only — the `<base>` tag, the
   `markdown.api.render` fragility, the tag re-opening in the splitter, the fence
   length. Do not comment the obvious.

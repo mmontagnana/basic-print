@@ -1,9 +1,9 @@
 /* --------------------------------------------------------------------------
-   Codice sorgente con numeri di riga.
+   Source code with line numbers.
 
-   Sovrascrive lo stile delle tabelle di print.css, che è pensato per le
-   tabelle di contenuto (bordi, righe alterne) e qui darebbe una riga zebrata
-   ogni due righe di codice.
+   Overrides the table styling in print.css, which is meant for content tables
+   (borders, alternate rows) and here would zebra-stripe every second line of
+   code.
    -------------------------------------------------------------------------- */
 table.basicprint-code {
   width: 100%;
@@ -29,7 +29,7 @@ table.basicprint-code td {
   vertical-align: top;
 }
 
-/* Il numero resta allineato alla prima riga visiva di una riga che va a capo. */
+/* The number stays aligned with the first visual row of a line that wraps. */
 table.basicprint-code td.ln {
   width: 3.2em;
   min-width: 3.2em;
@@ -43,9 +43,9 @@ table.basicprint-code td.ln {
 
 table.basicprint-code td.code {
   width: 100%;
-  /* Rientro sporgente: la prima riga viene ritirata indietro fino al margine,
-     le righe di continuazione restano allineate sotto il codice invece di
-     tornare a sinistra. Il valore lo scrive l'estensione riga per riga. */
+  /* Hanging indent: the first row is pulled back to the margin, so the
+     continuation rows stay aligned under the code instead of returning to the
+     left. The value is written by the extension, line by line. */
   padding-left: var(--wrap-indent, 0);
   text-indent: calc(-1 * var(--wrap-indent, 0px));
   tab-size: var(--md-tab-size);
@@ -55,7 +55,7 @@ table.basicprint-code td.code {
   overflow-wrap: anywhere;
 }
 
-/* Senza numeri di riga: un solo blocco. */
+/* Without line numbers: a single block. */
 pre.basicprint-plain {
   background: transparent;
   tab-size: var(--md-tab-size);

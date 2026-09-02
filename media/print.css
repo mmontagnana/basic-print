@@ -1,40 +1,40 @@
 /* ==========================================================================
-   print.css — foglio di stile predefinito di Basic Print
-   Stile GitHub-like per la stampa di Markdown e di codice sorgente.
+   print.css — Basic Print's default stylesheet
+   GitHub-like styling for printing Markdown and source code.
 
-   Viene incluso nella pagina di stampa, non serve configurare niente.
-   Per usarne un altro al suo posto (solo per il Markdown):
-   "basicprint.stylesheetPath": "/percorso/assoluto/al/tuo.css"
-   Un foglio personalizzato dovrebbe definire anche .basicprint-header,
-   l'intestazione col percorso del file (vedi sezione 12).
+   It is inlined into the printed page; there is nothing to configure.
+   To use a different one in its place (for Markdown only):
+   "basicprint.stylesheetPath": "/absolute/path/to/yours.css"
+   A custom sheet should also style .basicprint-header, the heading carrying
+   the file path (see section 12).
 
-   Le sezioni 1-11 vengono dal foglio usato in precedenza con l'estensione
-   Print (pdconsec.vscode-print); la 12 e le regole per il codice numerato,
-   in code.css, sono di Basic Print.
+   Sections 1-11 come from the sheet previously used with the Print extension
+   (pdconsec.vscode-print); section 12, and the rules for numbered code in
+   code.css, belong to Basic Print.
    ========================================================================== */
 
 /* --------------------------------------------------------------------------
-   1. Variabili — cambia qui, non nel resto del file
+   1. Variables — change them here, not further down
    -------------------------------------------------------------------------- */
 :root {
-  /* Tipografia */
+  /* Typography */
   --md-font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans",
                   Helvetica, Arial, sans-serif;
   --md-font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas,
                   "Liberation Mono", monospace;
-  --md-size-base: 12pt;         /* corpo del testo su carta */
-  --md-size-code: 10pt;         /* codice: sempre un filo più piccolo */
+  --md-size-base: 12pt;         /* body text on paper */
+  --md-size-code: 10pt;         /* code: always a shade smaller */
   --md-line-height: 1.6;
 
-  /* Colori (palette GitHub light) */
-  --md-fg: #1f2328;            /* testo */
-  --md-fg-muted: #59636e;      /* citazioni, didascalie */
-  --md-border: #d1d9e0;        /* righelli e bordi tabella */
-  --md-surface: #f6f8fa;       /* sfondo blocchi di codice, righe alterne */
+  /* Colours (GitHub light palette) */
+  --md-fg: #1f2328;            /* text */
+  --md-fg-muted: #59636e;      /* quotes, captions */
+  --md-border: #d1d9e0;        /* rules and table borders */
+  --md-surface: #f6f8fa;       /* code block background, alternate rows */
   --md-inline-code-bg: #eff1f3;
-  --md-accent: #0969da;        /* link */
+  --md-accent: #0969da;        /* links */
 
-  /* Alert GitHub */
+  /* GitHub alerts */
   --md-alert-note: #0969da;
   --md-alert-tip: #1a7f37;
   --md-alert-important: #8250df;
@@ -42,22 +42,22 @@
   --md-alert-caution: #cf222e;
 
   /* Layout */
-  --md-radius: 8px;            /* blocchi di codice, tabelle */
-  --md-radius-box: 4px;        /* citazioni e callout: barra da 0.25em, curva stretta */
-  --md-tab-size: 4;            /* sovrascritto con il Tab Size dell'editor */
+  --md-radius: 8px;            /* code blocks, tables */
+  --md-radius-box: 4px;        /* quotes and callouts: 0.25em bar, tight curve */
+  --md-tab-size: 4;            /* overridden with the editor's Tab Size */
   --md-rule: 1px solid var(--md-border);
   --md-rule-thick: 2px solid var(--md-fg-muted);
 }
 
 /* --------------------------------------------------------------------------
-   2. Pagina
+   2. Page
    -------------------------------------------------------------------------- */
 @page {
   size: A4;
   margin: 18mm 16mm 20mm 16mm;
 }
 
-/* Senza questo Chrome/Edge NON stampano gli sfondi (codice, tabelle). */
+/* Without this Chrome/Edge do NOT print backgrounds (code, tables). */
 html, body {
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
@@ -71,19 +71,19 @@ body {
   background: #ffffff;
   margin: 0;
   padding: 0;
-  orphans: 3;   /* mai 1-2 righe isolate a fine pagina */
-  widows: 3;    /* né a inizio pagina */
+  orphans: 3;   /* never 1-2 stranded lines at the foot of a page */
+  widows: 3;    /* nor at the top of one */
   -webkit-font-smoothing: antialiased;
 }
 
 /* --------------------------------------------------------------------------
-   3. Titoli
+   3. Headings
    -------------------------------------------------------------------------- */
 h1, h2, h3, h4, h5, h6 {
   font-weight: 600;
   line-height: 1.25;
   margin: 1.5em 0 0.6em;
-  break-after: avoid;          /* un titolo non resta solo a fine pagina */
+  break-after: avoid;          /* a heading never ends a page on its own */
   page-break-after: avoid;
   break-inside: avoid;
 }
@@ -95,12 +95,12 @@ h4 { font-size: 1em; }
 h5 { font-size: 0.9em; }
 h6 { font-size: 0.9em; color: var(--md-fg-muted); }
 
-/* Il primo titolo non deve spingere giù la pagina */
+/* The first heading must not push the page down */
 body > :first-child,
 h1:first-child, h2:first-child { margin-top: 0; }
 
 /* --------------------------------------------------------------------------
-   4. Testo, link, elenchi
+   4. Text, links, lists
    -------------------------------------------------------------------------- */
 p { margin: 0 0 0.85em; }
 
@@ -110,7 +110,7 @@ a {
 }
 a:hover { text-decoration: underline; }
 
-/* Opzionale: stampa l'URL accanto ai link esterni. Togli il commento se serve.
+/* Optional: print the URL next to external links. Uncomment if wanted.
 a[href^="http"]::after {
   content: " (" attr(href) ")";
   font-size: 0.8em;
@@ -128,7 +128,7 @@ li { margin: 0.2em 0; }
 li > ul, li > ol { margin: 0.2em 0; }
 li p { margin: 0.3em 0; }
 
-/* Checkbox delle task list */
+/* Task list checkboxes */
 ul.contains-task-list,
 ul:has(> li > input[type="checkbox"]) { list-style: none; padding-left: 1.2em; }
 li > input[type="checkbox"] { margin: 0 0.4em 0 -1.2em; vertical-align: middle; }
@@ -144,14 +144,14 @@ hr {
 }
 
 /* --------------------------------------------------------------------------
-   5. Codice
+   5. Code
    -------------------------------------------------------------------------- */
 code, kbd, samp, tt {
   font-family: var(--md-font-mono);
   font-size: var(--md-size-code);
 }
 
-/* Codice inline */
+/* Inline code */
 code {
   background: var(--md-inline-code-bg);
   padding: 0.15em 0.4em;
@@ -167,7 +167,7 @@ kbd {
   padding: 0.1em 0.45em;
 }
 
-/* Blocchi recintati */
+/* Fenced blocks */
 pre {
   background: var(--md-surface);
   border: var(--md-rule);
@@ -177,18 +177,18 @@ pre {
   font-family: var(--md-font-mono);
   font-size: var(--md-size-code);
   line-height: 1.45;
-  overflow: visible;           /* su carta non esiste lo scroll */
-  white-space: pre-wrap;       /* manda a capo invece di troncare */
+  overflow: visible;           /* there is no scrolling on paper */
+  white-space: pre-wrap;       /* wrap rather than clip */
   word-wrap: break-word;
   tab-size: var(--md-tab-size);
   -moz-tab-size: var(--md-tab-size);
-  break-inside: avoid;         /* tieni insieme i blocchi corti */
+  break-inside: avoid;         /* keep short blocks together */
   page-break-inside: avoid;
 }
 
-/* Dentro pre il codice non ripete sfondo, padding e bordo. I colori delle
-   parole li mette highlight.css, sulle classi .hljs-* che il renderer di
-   VS Code applica dentro <code>; qui non si tocca `color`. */
+/* Inside pre, code repeats neither background, padding nor border. The word
+   colours come from highlight.css, on the .hljs-* classes VS Code's renderer
+   applies inside <code>; `color` is not touched here. */
 pre code,
 pre code.hljs,
 pre .hljs {
@@ -200,12 +200,12 @@ pre .hljs {
   font-size: inherit;
 }
 
-/* I blocchi molto lunghi devono poter spezzare, altrimenti sparisce tutto */
+/* Very long blocks must be able to break, or everything disappears */
 pre:has(code) { break-inside: auto; }
 pre { max-height: none; }
 
 /* --------------------------------------------------------------------------
-   6. Citazioni e callout
+   6. Quotes and callouts
    -------------------------------------------------------------------------- */
 blockquote {
   margin: 0 0 1em;
@@ -219,28 +219,28 @@ blockquote {
 }
 blockquote > :last-child { margin-bottom: 0; }
 
-/* Alert GitHub / callout Obsidian resi come blockquote con prima riga marcata */
+/* GitHub alerts / Obsidian callouts left as blockquotes with a marked first line */
 blockquote p:first-child strong:first-child { color: var(--md-fg); }
 
 /* --------------------------------------------------------------------------
-   6b. Alert GitHub — > [!NOTE], [!TIP], [!IMPORTANT], [!WARNING], [!CAUTION]
+   6b. GitHub alerts — > [!NOTE], [!TIP], [!IMPORTANT], [!WARNING], [!CAUTION]
 
-   Si scrivono con la sintassi normale, niente HTML a mano:
+   Written with the ordinary syntax, no hand-written HTML:
 
      > [!WARNING]
-     > Testo con **markdown** che funziona.
+     > Text with **markdown** that works.
 
-   VS Code da solo non li riconosce e li lascia come citazioni normali: è
-   Basic Print a produrre il markup qui sotto, prima di stampare. Le classi
-   sono quelle di markdown-it-github-alerts, le stesse che usa Markdown All in
-   One nell'anteprima, così la stampa somiglia a quello che vedi a schermo.
+   VS Code on its own does not recognise them and leaves them as ordinary
+   quotes: Basic Print is what produces the markup below, before printing. The
+   classes are markdown-it-github-alerts', the same ones Markdown All in One
+   uses in the preview, so the printout resembles what is seen on screen.
    -------------------------------------------------------------------------- */
 .markdown-alert {
   margin: 0 0 1em;
   padding: 0.6em 0.9em 0.6em 1em;
-  color: var(--md-fg);              /* non smorzato come i blockquote */
-  border: var(--md-rule);           /* prima la forma abbreviata: il border-left
-                                       qui sotto deve poterla sovrascrivere */
+  color: var(--md-fg);              /* not muted, unlike blockquotes */
+  border: var(--md-rule);           /* shorthand first: the border-left below
+                                       has to be able to override it */
   border-left: 0.25em solid var(--md-border);
   border-radius: var(--md-radius-box);
   break-inside: avoid;
@@ -257,7 +257,7 @@ blockquote p:first-child strong:first-child { color: var(--md-fg); }
 }
 .markdown-alert-title svg { fill: currentColor; }
 
-/* Un colore per tipo: barra e titolo insieme */
+/* One colour per kind: bar and title together */
 .markdown-alert-note      { border-left-color: var(--md-alert-note); }
 .markdown-alert-note      .markdown-alert-title { color: var(--md-alert-note); }
 .markdown-alert-tip       { border-left-color: var(--md-alert-tip); }
@@ -270,7 +270,7 @@ blockquote p:first-child strong:first-child { color: var(--md-fg); }
 .markdown-alert-caution   .markdown-alert-title { color: var(--md-alert-caution); }
 
 /* --------------------------------------------------------------------------
-   7. Tabelle
+   7. Tables
    -------------------------------------------------------------------------- */
 table {
   border-collapse: collapse;
@@ -301,13 +301,13 @@ td code, th code {
 
 tbody tr:nth-child(2n) { background: var(--md-surface); }
 
-/* Ripeti l'intestazione su ogni pagina e non spezzare le righe */
+/* Repeat the header on every page, and never break a row */
 thead { display: table-header-group; }
 tfoot { display: table-footer-group; }
 tr { break-inside: avoid; page-break-inside: avoid; }
 
 /* --------------------------------------------------------------------------
-   8. Immagini, diagrammi, figure
+   8. Images, diagrams, figures
    -------------------------------------------------------------------------- */
 img, svg {
   max-width: 100%;
@@ -316,7 +316,7 @@ img, svg {
   page-break-inside: avoid;
 }
 
-/* Mermaid, PlantUML & C. rese da Print come SVG */
+/* Mermaid, PlantUML & co., rendered by Print as SVG */
 .mermaid, .kroki, figure {
   margin: 1em 0;
   text-align: center;
@@ -331,7 +331,7 @@ figcaption {
 }
 
 /* --------------------------------------------------------------------------
-   9. Note a piè di pagina e dettagli
+   9. Footnotes and details
    -------------------------------------------------------------------------- */
 .footnotes {
   font-size: 0.85em;
@@ -345,26 +345,26 @@ details { margin: 0 0 1em; }
 details > summary { font-weight: 600; cursor: default; }
 details[open] > summary { margin-bottom: 0.5em; }
 
-/* KaTeX: evita che le formule display vengano tagliate */
+/* KaTeX: keep display formulas from being cut in half */
 .katex-display { break-inside: avoid; page-break-inside: avoid; }
 
 /* --------------------------------------------------------------------------
-   10. Ritocchi validi solo in stampa
+   10. Touches that apply to print only
    -------------------------------------------------------------------------- */
 @media print {
-  a { color: var(--md-fg); }          /* inchiostro nero: il blu diventa grigio */
+  a { color: var(--md-fg); }          /* black ink: blue would come out grey */
   a[href^="#"] { color: inherit; }
 
-  /* Interruzione di pagina manuale: <div class="page-break"></div> nel .md */
+  /* Manual page break: <div class="page-break"></div> in the .md */
   .page-break { break-before: page; page-break-before: always; }
 
-  /* Ogni H1 su pagina nuova — togli il commento se stampi documenti lunghi. */
+  /* Every H1 on a fresh page — comment out for short documents. */
   h1 { break-before: page; page-break-before: always; }
   h1:first-of-type { break-before: auto; page-break-before: auto; }
 }
 
 /* --------------------------------------------------------------------------
-   11. Solo anteprima a schermo — su carta ci pensa @page
+   11. Screen preview only — on paper @page takes care of it
    -------------------------------------------------------------------------- */
 @media screen {
   body {
@@ -375,7 +375,7 @@ details[open] > summary { margin-bottom: 0.5em; }
 }
 
 /* --------------------------------------------------------------------------
-   12. Intestazione col percorso del file — aggiunta dell'estensione
+   12. The heading with the file path — added by the extension
    -------------------------------------------------------------------------- */
 .basicprint-header {
   font-family: var(--md-font-mono);
@@ -387,9 +387,9 @@ details[open] > summary { margin-bottom: 0.5em; }
   word-break: break-all;
 }
 
-/* Lo span vuoto che la built-in mermaid inietta in testa a ogni render. */
+/* The empty span the built-in mermaid injects at the head of every render. */
 #markdown-mermaid { display: none; }
 
-/* Senza il CSS di KaTeX il browser mostrerebbe due volte la stessa formula:
-   il MathML nativo e il fallback HTML. Si tiene il MathML. */
+/* Without KaTeX's CSS the browser would show the same formula twice: the
+   native MathML and the HTML fallback. The MathML is the one kept. */
 .katex-html { display: none; }

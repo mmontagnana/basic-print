@@ -5,45 +5,52 @@ import { buildDocument } from './html';
 import { cleanOldTempFiles, openForPrinting } from './open';
 import { renderCode, renderMarkdown } from './render';
 
+/** What is to be printed: a document, and optionally one range of it. */
+interface Target {
+	doc: vscode.TextDocument;
+	range?: vscode.Range;
+	tabSize: number;
+}
+
 export function activate(context: vscode.ExtensionContext) {
 	void cleanOldTempFiles();
 
-	const print = (useSelection: boolean) => async () => {
+	const print = (useSelection: boolean, asSource = false) => async () => {
 		const editor = vscode.window.activeTextEditor;
-		if (!editor) {
-			vscode.window.showWarningMessage('Nessun editor attivo da stampare.');
+		const target = editor ? targetOfEditor(editor, useSelection) : await targetOfActiveMarkdownPreview();
+		if (!target) {
+			vscode.window.showWarningMessage(`No active editor to print.${activeTabHint()}`);
 			return;
 		}
 		try {
-			await printDocument(context, editor, useSelection);
+			await printDocument(context, target, asSource);
 		} catch (error) {
-			vscode.window.showErrorMessage(`Stampa non riuscita: ${error instanceof Error ? error.message : error}`);
+			vscode.window.showErrorMessage(`Printing failed: ${error instanceof Error ? error.message : error}`);
 		}
 	};
 
 	context.subscriptions.push(
 		vscode.commands.registerCommand('basicprint.print', print(false)),
 		vscode.commands.registerCommand('basicprint.printSelection', print(true)),
+		vscode.commands.registerCommand('basicprint.printSource', print(false, true)),
 	);
 }
 
 async function printDocument(
 	context: vscode.ExtensionContext,
-	editor: vscode.TextEditor,
-	useSelection: boolean,
+	{ doc, range, tabSize }: Target,
+	asSource: boolean,
 ): Promise<void> {
 	const config = vscode.workspace.getConfiguration('basicprint');
-	const doc = editor.document;
-	const selection = editor.selection;
-	const wanted = useSelection || (!selection.isEmpty && !selection.isSingleLine);
-	const range = wanted && !selection.isEmpty ? selection : undefined;
 
-	const isMarkdown = doc.languageId === 'markdown';
+	// `asSource` sends Markdown down the code path instead: the file printed as
+	// what it is written in, highlighted and numbered like any other source.
+	const isMarkdown = doc.languageId === 'markdown' && !asSource;
 	const source = range ? doc.getText(range) : doc.getText();
 	// Markdown needs the highlighting theme too: its fenced blocks come back
 	// from the renderer already carrying hljs spans.
 	const styles = [readStylesheet(context, config, isMarkdown), readMedia(context, 'highlight.css'),
-		`:root { --md-tab-size: ${tabSizeOf(editor)}; }`];
+		`:root { --md-tab-size: ${tabSize}; }`];
 	let body: string;
 
 	if (isMarkdown) {
@@ -53,7 +60,7 @@ async function printDocument(
 		styles.push(readMedia(context, 'code.css'), `:root { --md-size-code: ${fontSize}pt; }`);
 		body = await renderCode(source, doc.languageId,
 			(range ? range.start.line : 0) + 1, config.get<boolean>('lineNumbers', true),
-			tabSizeOf(editor));
+			tabSize);
 	}
 
 	const label = doc.isUntitled ? doc.uri.path : vscode.workspace.asRelativePath(doc.uri, false);
@@ -62,12 +69,63 @@ async function printDocument(
 		baseHref: baseHrefFor(doc),
 		styles,
 		heading: config.get<boolean>('filePathHeading', true)
-			? label + (range ? `  ·  righe ${range.start.line + 1}–${range.end.line + 1}` : '')
+			? label + (range ? `  ·  lines ${range.start.line + 1}–${range.end.line + 1}` : '')
 			: undefined,
 		body,
 		autoPrint: config.get<boolean>('autoPrint', false),
 	});
 	await openForPrinting(html, path.basename(doc.uri.path), config.get<string>('browserPath', ''));
+}
+
+function targetOfEditor(editor: vscode.TextEditor, useSelection: boolean): Target {
+	const selection = editor.selection;
+	const wanted = useSelection || (!selection.isEmpty && !selection.isSingleLine);
+	return {
+		doc: editor.document,
+		range: wanted && !selection.isEmpty ? selection : undefined,
+		tabSize: tabSizeOf(editor),
+	};
+}
+
+/**
+ * A Markdown preview is not a text editor, so there is no active one to print
+ * while it has focus. It comes in two shapes, and they have to be told apart.
+ */
+async function targetOfActiveMarkdownPreview(): Promise<Target | undefined> {
+	const input = vscode.window.tabGroups.activeTabGroup.activeTab?.input;
+	// Reopening a .md with the "Markdown Preview" editor keeps the file's own URI
+	// on the tab, so the document can be read without touching the layout.
+	if (input instanceof vscode.TabInputCustom && /markdown/i.test(input.viewType)) {
+		const doc = await vscode.workspace.openTextDocument(input.uri);
+		return { doc, tabSize: configuredTabSize(doc) };
+	}
+	// A preview opened from the command is a webview panel instead, and a webview
+	// tab carries no URI. The built-in `markdown.showSource` is then the only
+	// handle on the file behind it: it opens that file, making it the active
+	// editor. Webview panels are reported as `mainThreadWebview-<viewType>`, and a
+	// preview need not be the built-in one, so match the family, not one name.
+	if (input instanceof vscode.TabInputWebview && /markdown/i.test(input.viewType)) {
+		await vscode.commands.executeCommand('markdown.showSource');
+		// The command resolves as the editor opens; the active-editor state can lag a tick behind.
+		for (let i = 0; i < 20 && !vscode.window.activeTextEditor; i++) {
+			await new Promise(resolve => setTimeout(resolve, 25));
+		}
+		const editor = vscode.window.activeTextEditor;
+		return editor ? targetOfEditor(editor, false) : undefined;
+	}
+	return undefined;
+}
+
+/**
+ * Names the view standing in the way, so that a preview this code does not know
+ * how to reach can be identified from the warning alone rather than guessed at.
+ */
+function activeTabHint(): string {
+	const input = vscode.window.tabGroups.activeTabGroup.activeTab?.input;
+	const view = input instanceof vscode.TabInputWebview || input instanceof vscode.TabInputCustom
+		? input.viewType
+		: undefined;
+	return view ? ` The active tab is a "${view}" view.` : '';
 }
 
 /**
@@ -77,6 +135,12 @@ async function printDocument(
  */
 function tabSizeOf(editor: vscode.TextEditor): number {
 	const size = Number(editor.options.tabSize);
+	return Number.isFinite(size) && size > 0 ? Math.round(size) : 4;
+}
+
+/** Printing from a preview leaves no editor to ask, so the setting has to do. */
+function configuredTabSize(doc: vscode.TextDocument): number {
+	const size = Number(vscode.workspace.getConfiguration('editor', doc.uri).get('tabSize'));
 	return Number.isFinite(size) && size > 0 ? Math.round(size) : 4;
 }
 
@@ -98,7 +162,7 @@ function readStylesheet(
 		try {
 			return fs.readFileSync(custom, 'utf8');
 		} catch {
-			vscode.window.showWarningMessage(`Foglio di stile non leggibile: ${custom}. Uso quello predefinito.`);
+			vscode.window.showWarningMessage(`Stylesheet not readable: ${custom}. Using the default one.`);
 		}
 	}
 	return readMedia(context, 'print.css');

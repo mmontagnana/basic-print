@@ -55,10 +55,22 @@ code --install-extension basic-vscode-print-*.vsix --force
 | --- | --- |
 | `Basic Print: Print` | The whole document, or the selection if it spans several lines |
 | `Basic Print: Print Selection` | The selection |
+| `Basic Print: Print Source` | The same, but Markdown is printed as source rather than rendered |
 
 `Print` is the toolbar button next to the tabs. The context menu, next to
 Paste, shows whichever of the two fits: `Print Selection` when something is
 selected, `Print` when nothing is.
+
+`Print Source` is the one to reach for when the Markdown itself is the point —
+the pipe tables, the fences, the link syntax — printed highlighted and with line
+numbers, like any other source file. It joins the context menu on `.md` files
+only; elsewhere `Print` already prints the source. Bind it to a key if it turns
+out to be a daily thing.
+
+Printing works from the Markdown preview as well — from `Open Preview` and from a
+`.md` reopened with the "Markdown Preview" or "Markdown Editor" editors. The file
+behind the preview is printed exactly as if it had been the active editor, and
+both `Print` and `Print Source` are in the preview's own right-click menu.
 
 ## Settings
 

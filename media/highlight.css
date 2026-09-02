@@ -1,10 +1,10 @@
 /* --------------------------------------------------------------------------
-   Tema chiaro per l'evidenziatore (classi hljs-*), tarato per la carta.
+   Light theme for the highlighter (hljs-* classes), tuned for paper.
 
-   Palette GitHub light. Il peso e il corsivo non sono decorativi: su una
-   stampante in bianco e nero le tinte collassano tutte sullo stesso grigio,
-   quindi commenti (corsivo), parole chiave e nomi di funzione (neretto)
-   restano distinguibili anche senza colore.
+   GitHub light palette. The weight and the italics are not decorative: on a
+   black-and-white printer the hues all collapse onto the same grey, so
+   comments (italic), keywords and function names (bold) stay distinguishable
+   even without colour.
    -------------------------------------------------------------------------- */
 .hljs-comment,
 .hljs-quote {

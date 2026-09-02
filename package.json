@@ -37,6 +37,15 @@
           "light": "media/printer-light.svg",
           "dark": "media/printer-dark.svg"
         }
+      },
+      {
+        "command": "basicprint.printSource",
+        "title": "Print Source",
+        "category": "Basic Print",
+        "icon": {
+          "light": "media/printer-light.svg",
+          "dark": "media/printer-dark.svg"
+        }
       }
     ],
     "menus": {
@@ -56,6 +65,23 @@
           "command": "basicprint.printSelection",
           "when": "editorHasSelection",
           "group": "9_cutcopypaste@100"
+        },
+        {
+          "command": "basicprint.printSource",
+          "when": "editorLangId == markdown",
+          "group": "9_cutcopypaste@101"
+        }
+      ],
+      "webview/context": [
+        {
+          "command": "basicprint.print",
+          "when": "webviewId == 'markdown.preview' || webviewId == 'vscode.markdown.preview.editor' || webviewId == 'vscode.markdown.editor'",
+          "group": "9_cutcopypaste@100"
+        },
+        {
+          "command": "basicprint.printSource",
+          "when": "webviewId == 'markdown.preview' || webviewId == 'vscode.markdown.preview.editor' || webviewId == 'vscode.markdown.editor'",
+          "group": "9_cutcopypaste@101"
         }
       ]
     },

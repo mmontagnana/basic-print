@@ -62,20 +62,20 @@ const rows = lines.concat(TABBED).map((line, i) => {
 const media = name => fs.readFileSync(path.join(root, 'media', name), 'utf8');
 
 fs.writeFileSync(out, buildDocument({
-	title: 'Anteprima stampa',
+	title: 'Print preview',
 	baseHref: `file://${root}/`,
 	styles: [media('print.css'), media('code.css'), media('highlight.css'), ':root { --md-size-code: 9pt; --md-tab-size: 4; }'],
-	heading: `samples/codice.ts  ·  righe ${FIRST_LINE}–${FIRST_LINE + rows.length - 1}`,
+	heading: `samples/codice.ts  ·  lines ${FIRST_LINE}–${FIRST_LINE + rows.length - 1}`,
 	body: transformAlerts(`${QUOTE}\n${ALERTS}`)
-		+ `\n<h2>Codice numerato da ${FIRST_LINE}</h2>\n`
+		+ `\n<h2>Code numbered from ${FIRST_LINE}</h2>\n`
 		+ `<table class="basicprint-code"><tbody>\n${rows.join('\n')}\n</tbody></table>`,
 }));
 
-console.log(`${path.relative(root, out)}: ${rows.length} righe di codice, ${(ALERTS.match(/\[!/g) || []).length} callout`);
+console.log(`${path.relative(root, out)}: ${rows.length} lines of code, ${(ALERTS.match(/\[!/g) || []).length} callouts`);
 
 // Safari mangles this page the same way it mangles a real printout.
 const edge = '/Applications/Microsoft Edge.app';
 const args = fs.existsSync(edge) ? ['-a', edge, out] : [out];
 child_process.execFile('open', args, error => {
-	if (error) { console.log(`aprilo a mano: ${out}`); }
+	if (error) { console.log(`open it by hand: ${out}`); }
 });
