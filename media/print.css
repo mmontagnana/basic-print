@@ -128,10 +128,29 @@ li { margin: 0.2em 0; }
 li > ul, li > ol { margin: 0.2em 0; }
 li p { margin: 0.3em 0; }
 
-/* Task list checkboxes */
+/* Task list checkboxes. The list keeps the same 1.9em indent as any other, and
+   the box hangs to the left of it where a bullet would sit.
+   The box is taken out of flow rather than pushed left with a negative margin:
+   the renderer leaves a space between the input and the label, and in flow that
+   space widens the first line by a quarter em while the wrapped lines start at
+   the content edge -- the two no longer line up. Out of flow the space falls at
+   the start of the line, where it collapses away, and every line starts on
+   1.9em. `top` centres the box on the first line box, half a line height down
+   less half the box.
+   `font-size: inherit` matters: a form control carries its own font, so an em
+   here would otherwise measure against the browser's 13.3px, not the body. */
 ul.contains-task-list,
-ul:has(> li > input[type="checkbox"]) { list-style: none; padding-left: 1.2em; }
-li > input[type="checkbox"] { margin: 0 0.4em 0 -1.2em; vertical-align: middle; }
+ul:has(> li > input[type="checkbox"]) { list-style: none; padding-left: 1.9em; }
+li:has(> input[type="checkbox"]) { position: relative; }
+li > input[type="checkbox"] {
+  position: absolute;
+  left: -1.3em;
+  top: 0.3em;
+  width: 0.9em;
+  height: 0.9em;
+  margin: 0;
+  font-size: inherit;
+}
 
 dl dt { font-weight: 600; margin-top: 0.6em; }
 dl dd { margin: 0 0 0.4em 1.5em; }

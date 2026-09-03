@@ -6,7 +6,7 @@
     "type": "git",
     "url": "https://github.com/mmontagnana/basic-vscode-print.git"
   },
-  "version": "0.1.4",
+  "version": "0.1.7",
   "private": true,
   "publisher": "local",
   "license": "MIT",
@@ -59,17 +59,17 @@
         {
           "command": "basicprint.print",
           "when": "!editorHasSelection",
-          "group": "9_cutcopypaste@100"
+          "group": "9_print@100"
         },
         {
           "command": "basicprint.printSelection",
           "when": "editorHasSelection",
-          "group": "9_cutcopypaste@100"
+          "group": "9_print@100"
         },
         {
           "command": "basicprint.printSource",
           "when": "editorLangId == markdown",
-          "group": "9_cutcopypaste@101"
+          "group": "9_print@101"
         }
       ],
       "webview/context": [

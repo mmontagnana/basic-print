@@ -265,12 +265,15 @@ Menus:
   (`markdown.preview`) and the two custom editors (`vscode.markdown.preview.editor`,
   `vscode.markdown.editor`). No `Print Selection`: a selection in a webview is not
   an editor selection.
-- `editor/context` — group `9_cutcopypaste`, just after Paste. The first two
-  commands are contributed with complementary `when` clauses —
-  `basicprint.print` when `!editorHasSelection`, `basicprint.printSelection`
-  when `editorHasSelection` — so exactly one of them is always in the menu and
-  neither is ambiguous. `basicprint.printSource` sits below them, on
-  `editorLangId == markdown` alone.
+- `editor/context` — group `9_print`, a group of its own rather than a slot
+  inside `9_cutcopypaste`: groups are ordered lexically, so `9_print` falls
+  between Paste and Command Palette, and a group boundary is where VS Code draws
+  a separator. Sharing `9_cutcopypaste` put the entries flush against Paste with
+  no rule above them. The first two commands are contributed with complementary
+  `when` clauses — `basicprint.print` when `!editorHasSelection`,
+  `basicprint.printSelection` when `editorHasSelection` — so exactly one of them
+  is always in the menu and neither is ambiguous. `basicprint.printSource` sits
+  below them, on `editorLangId == markdown` alone.
 
 Configuration:
 
@@ -341,6 +344,12 @@ Ship `media/print.css`:
   background tints actually print.
 - The line-number table: fixed narrow gutter, right-aligned, grey, no borders,
   `user-select: none`.
+- Task lists: the same `1.9em` indent as any other list, with the checkbox taken
+  out of flow and hung in the marker column. Out of flow, not pulled left with a
+  negative margin: the renderer emits a real space between the input and the
+  label, and in flow that space pushes the first line a quarter em past the
+  wrapped ones. The box needs `font-size: inherit`, or its `em` measures against
+  the form control's own font instead of the body's.
 
 Ship `media/highlight.css`: a **light** theme for the `hljs-*` classes, written
 for this extension rather than copied, so there is no `NOTICE` to keep. Colour

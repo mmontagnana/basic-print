@@ -89,3 +89,10 @@ La tabella qui sopra deve spezzarsi **tra le righe**, mai a metà di una riga.
 Questo titolo non deve restare da solo in fondo a una pagina: deve scendere
 alla pagina successiva insieme al paragrafo che lo segue. Se lo vedi isolato,
 la regola `break-after: avoid` non sta funzionando.
+
+## Chiusura con una lista
+
+- [x] Un check attivo
+- [ ] Un check disattivo
+- [x] Un check attivo con un testo lungo, che deve andare su almeno due righe
+      per verificare come viene allineato il testo dopo la prima riga: deve essere indentato, e il check sporgente.
