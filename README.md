@@ -64,8 +64,9 @@ selected, `Print` when nothing is.
 `Print Source` is the one to reach for when the Markdown itself is the point —
 the pipe tables, the fences, the link syntax — printed highlighted and with line
 numbers, like any other source file. It joins the context menu on `.md` files
-only; elsewhere `Print` already prints the source. Bind it to a key if it turns
-out to be a daily thing.
+only; elsewhere `Print` already prints the source. With a multi-line selection
+it prints the same chunk `Print Selection` does, as source instead of rendered.
+Bind it to a key if it turns out to be a daily thing.
 
 Printing works from the Markdown preview as well — from `Open Preview` and from a
 `.md` reopened with the "Markdown Preview" or "Markdown Editor" editors. The file

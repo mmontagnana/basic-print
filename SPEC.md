@@ -273,7 +273,12 @@ Menus:
   `when` clauses — `basicprint.print` when `!editorHasSelection`,
   `basicprint.printSelection` when `editorHasSelection` — so exactly one of them
   is always in the menu and neither is ambiguous. `basicprint.printSource` sits
-  below them, on `editorLangId == markdown` alone.
+  below them, on `editorLangId == markdown` alone. With a multi-line selection
+  it prints the same chunk as `Print Selection` — it does not ask for the
+  selection, but `targetOfEditor` hands it one anyway — only as source instead
+  of rendered, so the two entries side by side are near-duplicates in scope if
+  not in output. Kept in the menu regardless: hiding it on `editorHasSelection`
+  was tried and rolled back.
 
 Configuration:
 

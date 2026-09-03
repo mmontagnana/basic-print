@@ -94,5 +94,7 @@ la regola `break-after: avoid` non sta funzionando.
 
 - [x] Un check attivo
 - [ ] Un check disattivo
+
+      Box di testo rientrato
 - [x] Un check attivo con un testo lungo, che deve andare su almeno due righe
       per verificare come viene allineato il testo dopo la prima riga: deve essere indentato, e il check sporgente.

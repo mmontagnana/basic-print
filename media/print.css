@@ -137,12 +137,24 @@ li p { margin: 0.3em 0; }
    the start of the line, where it collapses away, and every line starts on
    1.9em. `top` centres the box on the first line box, half a line height down
    less half the box.
+   Two shapes have to be covered. In a tight list the renderer drops the
+   paragraph and the box is a child of the item; in a loose one -- any list with
+   a blank line in it, so any item carrying a second block, such as an indented
+   box of text -- the box lands inside the item's first paragraph instead. The
+   offsets are the same either way as long as the box is measured against
+   whatever element holds it: item content edge and paragraph content edge sit
+   on the same line, and the paragraph's top is the top of the first line.
+   Matching only `li > input` left the box in flow in loose lists, where it
+   pushed the following blocks back under itself instead of hanging beside them.
    `font-size: inherit` matters: a form control carries its own font, so an em
    here would otherwise measure against the browser's 13.3px, not the body. */
 ul.contains-task-list,
-ul:has(> li > input[type="checkbox"]) { list-style: none; padding-left: 1.9em; }
-li:has(> input[type="checkbox"]) { position: relative; }
-li > input[type="checkbox"] {
+ul:has(> li > input[type="checkbox"]),
+ul:has(> li > p > input[type="checkbox"]) { list-style: none; padding-left: 1.9em; }
+li:has(> input[type="checkbox"]),
+li > p:has(> input[type="checkbox"]) { position: relative; }
+li > input[type="checkbox"],
+li > p > input[type="checkbox"] {
   position: absolute;
   left: -1.3em;
   top: 0.3em;
