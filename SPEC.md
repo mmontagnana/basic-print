@@ -335,6 +335,12 @@ render. Nothing beyond that — no stylesheet, no fonts.
 Ship `media/print.css`:
 
 - `@page { size: A4; margin: 2cm; }`.
+- A footer with the page number, `3 / 12`, as an `@bottom-center` margin box
+  on `@page` with `counter(page)` and `counter(pages)`. Pure CSS, so it needs
+  no setting and no markup, and a custom stylesheet can restyle or drop it.
+  Chromium prints margin boxes (verified on Edge 154); Safari and Firefox
+  ignore them, which leaves pages unnumbered, not broken. `var()` resolves
+  inside the margin box, so it shares the sheet's muted colour and mono font.
 - The five alert types: left border in the conventional colour, tinted
   background, bold title. Target `.markdown-alert`, `.markdown-alert-note`,
   `-tip`, `-important`, `-warning`, `-caution`, `.markdown-alert-title`.

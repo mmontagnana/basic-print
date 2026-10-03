@@ -92,6 +92,10 @@ page — edit it and the next print picks it up, no reload needed.
 `highlight.css` the syntax colours. The highlight theme leans on italics and
 weight as well as hue, so code stays readable on a monochrome printer.
 
+Every page carries its number in the bottom margin, `3 / 12`, from an
+`@page` rule in `print.css`. Edge and Chrome print it; Safari and Firefox
+leave it out. The print dialog's own *Headers and footers* can stay off.
+
 ## Working on the stylesheets
 
 ```sh

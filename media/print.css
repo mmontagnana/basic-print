@@ -55,6 +55,18 @@
 @page {
   size: A4;
   margin: 18mm 16mm 20mm 16mm;
+
+  /* Footer: page number on every page, "3 / 12", in the bottom margin.
+     A margin box, so it exists on paper only and never on screen. Chromium
+     (Edge, Chrome) prints it; Safari and Firefox ignore it. The browser's own
+     "Headers and footers" can stay off: they add the date and the temp file's
+     URL, not anything this needs. */
+  @bottom-center {
+    content: counter(page) " / " counter(pages);
+    font-family: var(--md-font-mono);
+    font-size: 8pt;
+    color: var(--md-fg-muted);
+  }
 }
 
 /* Without this Chrome/Edge do NOT print backgrounds (code, tables). */
