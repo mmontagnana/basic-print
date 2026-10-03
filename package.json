@@ -6,7 +6,7 @@
     "type": "git",
     "url": "https://github.com/mmontagnana/basic-vscode-print.git"
   },
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "publisher": "local",
   "license": "MIT",
@@ -117,6 +117,11 @@
           "type": "boolean",
           "default": true,
           "description": "Print the file path as a heading at the top of the document."
+        },
+        "basicprint.pageNumbers": {
+          "type": "boolean",
+          "default": true,
+          "description": "Number the pages in the bottom margin, \"3 / 12\". Printed by Edge and Chrome; Safari and Firefox leave it out."
         }
       }
     }

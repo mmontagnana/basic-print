@@ -51,6 +51,10 @@ async function printDocument(
 	// from the renderer already carrying hljs spans.
 	const styles = [readStylesheet(context, config, isMarkdown), readMedia(context, 'highlight.css'),
 		`:root { --md-tab-size: ${tabSize}; }`];
+	// The footer is a margin box in print.css; a later @page rule empties it.
+	if (!config.get<boolean>('pageNumbers', true)) {
+		styles.push('@page { @bottom-center { content: none; } }');
+	}
 	let body: string;
 
 	if (isMarkdown) {

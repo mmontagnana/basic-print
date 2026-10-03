@@ -83,6 +83,7 @@ both `Print` and `Print Source` are in the preview's own right-click menu.
 | `basicprint.lineNumbers` | `true` | Line numbers when printing source code. |
 | `basicprint.fontSize` | `9` | Point size for printed source code. |
 | `basicprint.filePathHeading` | `true` | Print the file path at the top. |
+| `basicprint.pageNumbers` | `true` | Number the pages in the bottom margin, `3 / 12`. |
 
 ## Stylesheets
 
@@ -95,6 +96,7 @@ weight as well as hue, so code stays readable on a monochrome printer.
 Every page carries its number in the bottom margin, `3 / 12`, from an
 `@page` rule in `print.css`. Edge and Chrome print it; Safari and Firefox
 leave it out. The print dialog's own *Headers and footers* can stay off.
+Set `basicprint.pageNumbers` to `false` to print without it.
 
 ## Working on the stylesheets
 

@@ -289,6 +289,7 @@ Configuration:
 | `basicprint.lineNumbers` | boolean | `true` | Show line numbers when printing source code. |
 | `basicprint.fontSize` | number | `9` | Point size for printed source code. |
 | `basicprint.filePathHeading` | boolean | `true` | Print the file path as a heading at the top of the document. |
+| `basicprint.pageNumbers` | boolean | `true` | Number the pages in the bottom margin. Off appends `@page { @bottom-center { content: none; } }` after the stylesheet. |
 
 `activationEvents`: rely on `onCommand` inference; do not use `*`.
 
@@ -337,7 +338,8 @@ Ship `media/print.css`:
 - `@page { size: A4; margin: 2cm; }`.
 - A footer with the page number, `3 / 12`, as an `@bottom-center` margin box
   on `@page` with `counter(page)` and `counter(pages)`. Pure CSS, so it needs
-  no setting and no markup, and a custom stylesheet can restyle or drop it.
+  no markup, and a custom stylesheet can restyle or drop it. The
+  `basicprint.pageNumbers` setting switches it off by emptying the box.
   Chromium prints margin boxes (verified on Edge 154); Safari and Firefox
   ignore them, which leaves pages unnumbered, not broken. `var()` resolves
   inside the margin box, so it shares the sheet's muted colour and mono font.
