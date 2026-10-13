@@ -137,11 +137,13 @@
     "watch": "tsc -p . -w",
     "test": "tsc -p . && node --test out/test/*.test.js",
     "vscode:prepublish": "tsc -p .",
+    "package": "vsce package",
     "preview": "tsc -p . && node tools/preview.js"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
     "@types/vscode": "^1.90.0",
+    "@vscode/vsce": "^4.0.0",
     "typescript": "^5.6.0"
   }
 }
