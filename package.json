@@ -6,7 +6,7 @@
     "type": "git",
     "url": "https://github.com/mmontagnana/basic-vscode-print.git"
   },
-  "version": "0.4.0",
+  "version": "0.5.0",
   "private": true,
   "publisher": "local",
   "license": "MIT",
@@ -112,6 +112,12 @@
           "type": "number",
           "default": 9,
           "description": "Point size for printed source code."
+        },
+        "basicprint.markdownFontSize": {
+          "type": "number",
+          "default": 11,
+          "minimum": 6,
+          "description": "Point size for printed Markdown text. Code in it, inline and in blocks, is printed two points smaller; headings and tables scale along."
         },
         "basicprint.filePathHeading": {
           "type": "boolean",

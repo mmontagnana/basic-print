@@ -58,6 +58,9 @@ async function printDocument(
 	let body: string;
 
 	if (isMarkdown) {
+		// Code runs two points under the text, as in the stylesheet's own defaults.
+		const textSize = config.get<number>('markdownFontSize', 11);
+		styles.push(`:root { --md-size-base: ${textSize}pt; --md-size-code: ${textSize - 2}pt; }`);
 		body = await renderMarkdown(range ? source : doc);
 	} else {
 		const fontSize = config.get<number>('fontSize', 9);

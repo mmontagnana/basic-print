@@ -82,6 +82,7 @@ both `Print` and `Print Source` are in the preview's own right-click menu.
 | `basicprint.autoPrint`       | `false` | Open the browser's print dialog as soon as the page has loaded. Off by default: the page is also useful just to look at.                                                                   |
 | `basicprint.lineNumbers`     | `true`  | Line numbers when printing source code.                                                                                                                                                    |
 | `basicprint.fontSize`        | `9`     | Point size for printed source code.                                                                                                                                                        |
+| `basicprint.markdownFontSize`| `11`    | Point size for printed Markdown text; its code is two points smaller.                                                                                                                      |
 | `basicprint.filePathHeading` | `true`  | Print the file path at the top.                                                                                                                                                            |
 | `basicprint.pageNumbers`     | `true`  | Number the pages in the bottom margin, `3 / 12`.                                                                                                                                           |
 

@@ -288,6 +288,7 @@ Configuration:
 | `basicprint.browserPath` | string | `""` | macOS application name or path used to open the print preview. Empty means the system default browser. |
 | `basicprint.lineNumbers` | boolean | `true` | Show line numbers when printing source code. |
 | `basicprint.fontSize` | number | `9` | Point size for printed source code. |
+| `basicprint.markdownFontSize` | number | `11` | Point size for printed Markdown text. Code in it is printed two points smaller. Written as `:root` variables after the stylesheet. |
 | `basicprint.filePathHeading` | boolean | `true` | Print the file path as a heading at the top of the document. |
 | `basicprint.pageNumbers` | boolean | `true` | Number the pages in the bottom margin. Off appends `@page { @bottom-center { content: none; } }` after the stylesheet. |
 

@@ -22,8 +22,8 @@
                   Helvetica, Arial, sans-serif;
   --md-font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas,
                   "Liberation Mono", monospace;
-  --md-size-base: 12pt;         /* body text on paper */
-  --md-size-code: 10pt;         /* code: always a shade smaller */
+  --md-size-base: 11pt;         /* body text on paper */
+  --md-size-code: 9pt;          /* code: always a shade smaller */
   --md-line-height: 1.6;
 
   /* Colours (GitHub light palette) */
