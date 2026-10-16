@@ -38,12 +38,12 @@
   --md-alert-note: #0969da;
   --md-alert-tip: #1a7f37;
   --md-alert-important: #8250df;
-  --md-alert-warning: #9a6700;
+  --md-alert-warning: #c75c00;  /* GitHub's is #9a6700: more orange here */
   --md-alert-caution: #cf222e;
 
   /* Layout */
   --md-radius: 8px;            /* code blocks, tables */
-  --md-radius-box: 4px;        /* quotes and callouts: 0.25em bar, tight curve */
+  --md-radius-box: 8px;        /* quotes and callouts: curls the 0.25em bar */
   --md-tab-size: 4;            /* overridden with the editor's Tab Size */
   --md-rule: 1px solid var(--md-border);
   --md-rule-thick: 2px solid var(--md-fg-muted);
@@ -254,7 +254,7 @@ blockquote {
   margin: 0 0 1em;
   padding: 0.6em 0.9em 0.6em 1em;
   color: var(--md-fg-muted);
-  border: var(--md-rule);
+  border: 0;                        /* the left bar only, as on GitHub Docs */
   border-left: 0.25em solid var(--md-border);
   border-radius: var(--md-radius-box);
   break-inside: avoid;
@@ -282,7 +282,7 @@ blockquote p:first-child strong:first-child { color: var(--md-fg); }
   margin: 0 0 1em;
   padding: 0.6em 0.9em 0.6em 1em;
   color: var(--md-fg);              /* not muted, unlike blockquotes */
-  border: var(--md-rule);           /* shorthand first: the border-left below
+  border: 0;                        /* shorthand first: the border-left below
                                        has to be able to override it */
   border-left: 0.25em solid var(--md-border);
   border-radius: var(--md-radius-box);
