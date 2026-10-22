@@ -1,10 +1,10 @@
 {
-  "name": "basic-vscode-print",
+  "name": "basic-print",
   "displayName": "Basic Print",
   "description": "Print Markdown and source code, using VS Code's own Markdown renderer.",
   "repository": {
     "type": "git",
-    "url": "https://github.com/mmontagnana/basic-vscode-print.git"
+    "url": "https://github.com/mmontagnana/basic-print.git"
   },
   "version": "0.5.1",
   "private": true,
