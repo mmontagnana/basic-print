@@ -8,7 +8,7 @@
   },
   "version": "0.5.1",
   "private": true,
-  "publisher": "local",
+  "publisher": "marcom",
   "license": "MIT",
   "engines": {
     "vscode": "^1.90.0"
