@@ -365,8 +365,11 @@ Ship `media/print.css`:
   wrapped ones. The box needs `font-size: inherit`, or its `em` measures against
   the form control's own font instead of the body's.
 
-Ship `media/highlight.css`: a **light** theme for the `hljs-*` classes, written
-for this extension rather than copied, so there is no `NOTICE` to keep. Colour
+Ship `media/highlight-github.css` and `media/highlight-claude.css`: two **light**
+themes for the `hljs-*` classes, chosen with `basicprint.syntaxTheme`. The first
+follows GitHub's light palette, the second the Claude Light palette of the Basic
+Theme extension. Both written for this extension rather than copied, so there is
+no `NOTICE` to keep. Colour
 alone is not enough on a monochrome printer: comments are italic, keywords and
 function names bold, so the distinctions survive greyscale.
 

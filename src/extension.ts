@@ -49,7 +49,7 @@ async function printDocument(
 	const source = range ? doc.getText(range) : doc.getText();
 	// Markdown needs the highlighting theme too: its fenced blocks come back
 	// from the renderer already carrying hljs spans.
-	const styles = [readStylesheet(context, config, isMarkdown), readMedia(context, 'highlight.css'),
+	const styles = [readStylesheet(context, config, isMarkdown), readMedia(context, highlightSheet(config)),
 		`:root { --md-tab-size: ${tabSize}; }`];
 	// The footer is a margin box in print.css; a later @page rule empties it.
 	if (!config.get<boolean>('pageNumbers', true)) {
@@ -173,6 +173,12 @@ function readStylesheet(
 		}
 	}
 	return readMedia(context, 'print.css');
+}
+
+/** A hand-edited value outside the setting's enum falls back to the default. */
+function highlightSheet(config: vscode.WorkspaceConfiguration): string {
+	const theme = config.get<string>('syntaxTheme', 'github');
+	return `highlight-${theme === 'claude' ? 'claude' : 'github'}.css`;
 }
 
 function readMedia(context: vscode.ExtensionContext, name: string): string {

@@ -6,7 +6,7 @@
     "type": "git",
     "url": "https://github.com/mmontagnana/basic-print.git"
   },
-  "version": "0.5.1",
+  "version": "0.6.0",
   "private": true,
   "publisher": "marcom",
   "license": "MIT",
@@ -118,6 +118,19 @@
           "default": 11,
           "minimum": 6,
           "description": "Point size for printed Markdown text. Code in it, inline and in blocks, is printed two points smaller; headings and tables scale along."
+        },
+        "basicprint.syntaxTheme": {
+          "type": "string",
+          "default": "github",
+          "enum": [
+            "github",
+            "claude"
+          ],
+          "enumDescriptions": [
+            "GitHub's light palette.",
+            "The light palette of Claude Light, from the Basic Theme extension."
+          ],
+          "description": "Colours for syntax highlighting, in source code and in Markdown code blocks. Both are light: paper is white."
         },
         "basicprint.filePathHeading": {
           "type": "boolean",

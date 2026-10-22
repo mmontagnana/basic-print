@@ -83,6 +83,7 @@ both `Print` and `Print Source` are in the preview's own right-click menu.
 | `basicprint.lineNumbers`     | `true`  | Line numbers when printing source code.                                                                                                                                                    |
 | `basicprint.fontSize`        | `9`     | Point size for printed source code.                                                                                                                                                        |
 | `basicprint.markdownFontSize`| `11`    | Point size for printed Markdown text; its code is two points smaller.                                                                                                                      |
+| `basicprint.syntaxTheme`     | `github`| Syntax colours: `github` or `claude`, the Claude Light palette of Basic Theme. Both light.                                                                                                 |
 | `basicprint.filePathHeading` | `true`  | Print the file path at the top.                                                                                                                                                            |
 | `basicprint.pageNumbers`     | `true`  | Number the pages in the bottom margin, `3 / 12`.                                                                                                                                           |
 
@@ -91,8 +92,9 @@ both `Print` and `Print Source` are in the preview's own right-click menu.
 Everything visual lives in [`media/`](media) and is inlined into the printed
 page — edit it and the next print picks it up, no reload needed.
 `print.css` covers Markdown and page layout, `code.css` the line-number table,
-`highlight.css` the syntax colours. The highlight theme leans on italics and
-weight as well as hue, so code stays readable on a monochrome printer.
+`highlight-github.css` and `highlight-claude.css` the two syntax colour schemes.
+Both lean on italics and weight as well as hue, so code stays readable on a
+monochrome printer.
 
 Every page carries its number in the bottom margin, `3 / 12`, from an
 `@page` rule in `print.css`. Edge and Chrome print it; Safari and Firefox
@@ -103,6 +105,7 @@ Set `basicprint.pageNumbers` to `false` to print without it.
 
 ```sh
 npm run preview
+npm run preview -- claude
 ```
 
 Builds `preview.html` from captured renderer output and opens it, so the print
@@ -123,7 +126,7 @@ rewrite. The fixtures are verbatim renderer output, not invented markup.
 ## Not supported
 
 macOS only. No printing of folders or multiple files, no Mermaid or PlantUML
-diagrams, no remote or SSH workspaces, no theme matching — paper is white, so
-the highlight theme is always light.
+diagrams, no remote or SSH workspaces, no matching of the editor's theme — paper is white,
+so both highlight themes are light.
 
 [`SPEC.md`](SPEC.md) has the full design and the reasoning behind it.

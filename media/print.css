@@ -230,7 +230,7 @@ pre {
 }
 
 /* Inside pre, code repeats neither background, padding nor border. The word
-   colours come from highlight.css, on the .hljs-* classes VS Code's renderer
+   colours come from highlight-*.css, on the .hljs-* classes VS Code's renderer
    applies inside <code>; `color` is not touched here. */
 pre code,
 pre code.hljs,

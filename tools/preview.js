@@ -3,7 +3,8 @@
 // markdown.api.render output, captured once: everything downstream of the
 // renderer -- the alert rewrite, the line splitter, the CSS -- is the real code.
 //
-//   npm run preview
+//   npm run preview             (GitHub syntax colours)
+//   npm run preview -- claude   (Claude syntax colours)
 
 const fs = require('fs');
 const path = require('path');
@@ -60,11 +61,12 @@ const rows = lines.concat(TABBED).map((line, i) => {
 });
 
 const media = name => fs.readFileSync(path.join(root, 'media', name), 'utf8');
+const syntaxTheme = process.argv[2] === 'claude' ? 'claude' : 'github';
 
 fs.writeFileSync(out, buildDocument({
 	title: 'Print preview',
 	baseHref: `file://${root}/`,
-	styles: [media('print.css'), media('code.css'), media('highlight.css'), ':root { --md-size-code: 9pt; --md-tab-size: 4; }'],
+	styles: [media('print.css'), media('code.css'), media(`highlight-${syntaxTheme}.css`), ':root { --md-size-code: 9pt; --md-tab-size: 4; }'],
 	heading: `samples/codice.ts  ·  lines ${FIRST_LINE}–${FIRST_LINE + rows.length - 1}`,
 	body: transformAlerts(`${QUOTE}\n${ALERTS}`)
 		+ `\n<h2>Code numbered from ${FIRST_LINE}</h2>\n`
