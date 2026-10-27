@@ -1,0 +1,53 @@
+# Changelog
+
+## 0.6.0
+
+- New setting `basicprint.syntaxTheme` for the colours of highlighted code, in source printouts and in Markdown code blocks: `github` (the default, as before) or `claude`, the Claude Light palette of the Basic Theme extension. Both keep comments italic and keywords and function names bold, so they survive a black-and-white printer.
+- The extension is renamed from `basic-vscode-print` to `basic-print`, and its publisher from `local` to `marcom`, so its identifier is now `marcom.basic-print`. Settings that name the extension by identifier, such as `extensions.supportAgentsWindow`, need the new one. The `basicprint.*` settings are unchanged.
+
+## 0.5.1
+
+- Quotes and callouts are drawn as a left bar only, with no frame, curled at the ends as on GitHub Docs.
+- Warning callouts are orange (`#c75c00`) instead of GitHub's ochre, so they stand apart from Important and Caution on paper.
+
+## 0.5.0
+
+- New setting `basicprint.markdownFontSize` (default 11 pt): the point size of printed Markdown text. Code in it, inline and in blocks, is printed two points smaller; headings and tables scale along.
+- `npm run package` builds the `.vsix`, with `vsce` as a devDependency.
+
+## 0.4.0
+
+- New setting `basicprint.pageNumbers` (on by default) to print without the page numbers.
+- Added the MIT license text.
+
+## 0.3.0
+
+- Every printed page carries its number in the bottom margin, `3 / 12`, for Markdown and source code alike. Edge and Chrome print it; Safari and Firefox leave it out.
+
+## 0.2.0
+
+- Task lists are indented like every other list, with the checkbox hanging in the marker column, in tight and loose lists alike.
+- The print entries in the editor context menu have a group of their own, with a separator from Paste.
+
+## 0.1.4
+
+- New command **Print Source**: Markdown printed as the source it is, highlighted and with line numbers, instead of rendered. In the context menu of `.md` files.
+- Printing works from the Markdown preview too, both the `Open Preview` one and a `.md` reopened with the Markdown Preview or Markdown Editor editors; `Print` and `Print Source` are in the preview's right-click menu.
+- Messages, the selection heading and the default stylesheet's comments are in English.
+
+## 0.1.3
+
+- New setting `basicprint.autoPrint` (off by default): open the browser's print dialog as soon as the page has loaded.
+
+## 0.1.2
+
+- A code line that wraps keeps its indent, so the continuation lands under the code it belongs to.
+
+## 0.1.1
+
+- Tabs print at the editor's tab size instead of the browser's eight columns.
+
+## 0.1.0
+
+- First version: prints Markdown through VS Code's own renderer, so the printout matches the preview, and source code highlighted with line numbers that match the editor, selections included.
+- GitHub alerts (`> [!NOTE]` and the others) printed as callouts with their own icons, without depending on other extensions.
