@@ -148,6 +148,40 @@ Two things to get right:
   is not in the table. An unknown language must degrade to unhighlighted
   monospace text, never to an error.
 
+### CSV path
+
+A `.csv`, `.tsv`, `.tab` or `.psv` file, or a `languageId` starting with `csv`
+or `tsv` (Rainbow CSV contributes `csv`, `tsv`, `csv (semicolon)`, `csv (pipe)`
+and others), skips the renderer: `csv.ts`, pure and tested, parses it and emits
+a table. The content alone never makes a file a CSV.
+
+- **Separator.** Fixed by `.tsv`/`.tab`/`.psv` and by the Rainbow CSV
+  languageIds that name one; otherwise guessed from the first 50 records among
+  `,` `;` tab `|` — the one giving the most records the same field count, more
+  than one. Guessed on the whole file even when printing a selection.
+- **Parsing.** RFC 4180: quoted fields may hold the separator, line breaks and
+  `""`. A leading BOM is dropped. Short rows are padded.
+- **Header.** The file's first record is the `<thead>`, repeated on every page
+  by `print.css`, unless `hasHeader` votes it a data row. Per column, first cell
+  against the next 50: under numbers only, a word votes header and a number
+  data; under cells all of one length, another length votes header and the same
+  data; otherwise the first cell found again below votes data. A tie is a
+  header. A selection prints its own records under it.
+- **Numbers.** A column whose non-empty cells all look like numbers (`1,20`,
+  `1.234,56`, `12%`) is right-aligned with tabular figures — unless it is a
+  column of codes: a value with a leading zero (`00195`, `06`), or integers all
+  of one length, four digits or more. Cell text is never converted, so leading
+  zeros always print.
+- **Orientation.** `@page { size: A4 }` makes Chromium hide the print dialog's
+  orientation choice, so the extension decides: when the columns' widths —
+  each its longest cell, capped at 20 characters, plus padding — add up to more
+  than 100, it appends `@page { size: A4 landscape; }`.
+- **Long words.** Only a cell with a 30-character run and no space or hyphen is
+  set `overflow-wrap: anywhere`. On every cell it would let the table squeeze
+  columns until short words break.
+
+`basicprint.printSource` sends a CSV down the code path instead, like Markdown.
+
 ## Line numbers
 
 This is the hardest part of the extension and the main reason Print is worth
@@ -239,10 +273,11 @@ Commands:
 | `basicprint.printSelection` | `Print Selection` |
 | `basicprint.printSource`  | `Print Source`     |
 
-`basicprint.printSource` is `basicprint.print` with the Markdown path disabled:
-a `.md` file goes down the code path, highlighted and numbered, so the source can
-be printed instead of the rendered document. For every other language the two
-commands do the same thing, which is why only Markdown gets the menu entry. A
+`basicprint.printSource` is `basicprint.print` with the Markdown and CSV paths
+disabled: a `.md` or `.csv` file goes down the code path, numbered, so the source
+can be printed instead of the rendered document or the table. For every other
+language the two commands do the same thing, which is why only Markdown and CSV
+get the menu entry. A
 choice per invocation, not a setting: which of the two is wanted changes from one
 printout to the next.
 
@@ -273,7 +308,9 @@ Menus:
   `when` clauses — `basicprint.print` when `!editorHasSelection`,
   `basicprint.printSelection` when `editorHasSelection` — so exactly one of them
   is always in the menu and neither is ambiguous. `basicprint.printSource` sits
-  below them, on `editorLangId == markdown` alone. With a multi-line selection
+  below them, on Markdown and CSV files: `editorLangId == markdown`, a
+  `editorLangId` starting with `csv`/`tsv`, or a `resourceExtname` of `.csv`,
+  `.tsv`, `.tab` or `.psv`. With a multi-line selection
   it prints the same chunk as `Print Selection` — it does not ask for the
   selection, but `targetOfEditor` hands it one anyway — only as source instead
   of rendered, so the two entries side by side are near-duplicates in scope if
@@ -322,6 +359,7 @@ render. Nothing beyond that — no stylesheet, no fonts.
   fine.
 - Keep it small and flat. Roughly: `extension.ts` (commands and wiring),
   `render.ts` (the two step-1 paths), `lines.ts` (the splitter, pure and tested),
+  `csv.ts` (the CSV parser and table, pure and tested),
   `alerts.ts` (the alert rewrite, pure and tested), `html.ts` (step 2),
   `open.ts` (step 3). No class hierarchy, no service layer, no abstraction over
   the browser launcher.
@@ -376,6 +414,10 @@ function names bold, so the distinctions survive greyscale.
 Ship `media/code.css`: the line-number table. It must override the table rules
 in `print.css`, which are meant for content tables and would otherwise put a
 border under every line of code and zebra-stripe every second one.
+
+Ship `media/csv.css`: what a CSV table adds to the content-table rules in
+`print.css` — tighter cells, right-aligned numbers, mid-word breaks for the
+cells marked `long`.
 
 ## Acceptance criteria
 

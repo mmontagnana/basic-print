@@ -1,6 +1,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import * as vscode from 'vscode';
+import { csvKind, csvTable, hasHeader, parseCsv, sniffDelimiter } from './csv';
 import { buildDocument } from './html';
 import { cleanOldTempFiles, openForPrinting } from './open';
 import { renderCode, renderMarkdown } from './render';
@@ -43,9 +44,10 @@ async function printDocument(
 ): Promise<void> {
 	const config = vscode.workspace.getConfiguration('basicprint');
 
-	// `asSource` sends Markdown down the code path instead: the file printed as
-	// what it is written in, highlighted and numbered like any other source.
+	// `asSource` sends Markdown and CSV down the code path instead: the file
+	// printed as what it is written in, highlighted and numbered like any other source.
 	const isMarkdown = doc.languageId === 'markdown' && !asSource;
+	const csv = asSource ? undefined : csvKind(doc.uri.path, doc.languageId);
 	const source = range ? doc.getText(range) : doc.getText();
 	// Markdown needs the highlighting theme too: its fenced blocks come back
 	// from the renderer already carrying hljs spans.
@@ -62,6 +64,27 @@ async function printDocument(
 		const textSize = config.get<number>('markdownFontSize', 11);
 		styles.push(`:root { --md-size-base: ${textSize}pt; --md-size-code: ${textSize - 2}pt; }`);
 		body = await renderMarkdown(range ? source : doc);
+	} else if (csv) {
+		// Separator and header are judged on the whole file, not on a selection
+		// that may be a couple of lines; a selection prints under the file's header.
+		const all = doc.getText();
+		const delimiter = csv.delimiter ?? sniffDelimiter(all);
+		const records = parseCsv(all, delimiter);
+		const header = hasHeader(records) ? records[0] : undefined;
+		const rows = range ? parseCsv(source, delimiter) : records.slice(header ? 1 : 0);
+		if (range && header && range.start.line === 0) {
+			rows.shift();
+		}
+		const table = csvTable(header, rows);
+		// Tables are set as in Markdown, at 0.85 of the text size.
+		styles.push(readMedia(context, 'csv.css'),
+			`:root { --md-size-base: ${config.get<number>('markdownFontSize', 11)}pt; }`);
+		// A page size in the CSS takes the orientation away from the print
+		// dialog, so a table too wide for portrait has to ask for landscape here.
+		if (table.landscape) {
+			styles.push('@page { size: A4 landscape; }');
+		}
+		body = table.html;
 	} else {
 		const fontSize = config.get<number>('fontSize', 9);
 		styles.push(readMedia(context, 'code.css'), `:root { --md-size-code: ${fontSize}pt; }`);

@@ -1,0 +1,28 @@
+/* --------------------------------------------------------------------------
+   CSV and TSV files, printed as a table.
+
+   Builds on the content-table rules in print.css -- rules, alternate rows, the
+   header repeated on every page -- and only adds what a whole file of data
+   needs: no margin to spare, long values that wrap anywhere, numbers aligned.
+   -------------------------------------------------------------------------- */
+table.basicprint-csv {
+  margin: 0;
+  line-height: 1.35;
+}
+
+table.basicprint-csv th,
+table.basicprint-csv td {
+  padding: 0.25em 0.5em;
+}
+
+/* A URL or an id must not push the page wider, so it breaks anywhere. Only
+   in the cells marked for it: on every cell, `anywhere` lets a narrow column
+   break short words too, "Prez|zo", since a table sizes columns by the
+   narrowest each could be. */
+table.basicprint-csv .long { overflow-wrap: anywhere; }
+
+/* A column of numbers only: right-aligned, every digit the same width. */
+table.basicprint-csv .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}

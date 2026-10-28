@@ -1,6 +1,6 @@
 # Basic Print
 
-Prints Markdown and source code from VS Code, on macOS.
+Prints Markdown, CSV and source code from VS Code, on macOS.
 
 Markdown is rendered by **VS Code's own Markdown engine**, so the printout
 matches the preview: same tables, same footnotes, same anything a Markdown
@@ -8,6 +8,7 @@ extension has taught the editor to render. Source code is printed with syntax
 highlighting and, crucially, with **line numbers that match the editor** — a
 line numbered 1145 on paper is line 1145 in the file, `Cmd+G` away. Selections
 keep their real numbers too: a selection starting at line 200 prints from 200.
+CSV and TSV files are printed as a table.
 
 Personal project, one user, not on the Marketplace. It exists to replace
 `pdconsec.vscode-print`, which cannot print GitHub alerts.
@@ -35,6 +36,28 @@ Markdown All in One, which contributes the plugin. Rather than depend on that,
 this extension produces the markup itself, and steps aside when the plugin has
 already done the job.
 
+### CSV
+
+A `.csv`, `.tsv`, `.tab` or `.psv` file — or one a CSV extension such as Rainbow
+CSV has given a `csv` or `tsv` language — prints as a table. The first line is
+its header, repeated at the top of every page, unless it looks like data: each
+column compares its first cell with those below it — a word over numbers, a
+length unlike that of the codes or dates below, a value that recurs below. In
+doubt it is taken as a header. The content never decides on its
+own: a `.txt` full of commas stays text.
+
+The separator of a `.csv` is guessed from the file, among comma, semicolon, tab
+and pipe: the right one cuts every line into the same number of fields. So the
+semicolons and decimal commas of an Italian Excel export come out right.
+Quoted fields may hold separators, quotes and line breaks.
+
+Columns holding numbers only are right-aligned, except codes: values with a
+leading zero (a CAP like `00195`, a prefix like `06`), or integers all of one
+length, four digits or more (CAPs, years). Cells always print exactly as written. A table too wide for portrait
+paper, by a rough count of characters, prints in landscape: the stylesheet
+fixes the page size, which takes the orientation away from the print dialog.
+A selection prints the selected rows under the file's header.
+
 ## Install
 
 ```sh
@@ -55,7 +78,7 @@ code --install-extension basic-print-*.vsix --force
 | --- | --- |
 | `Basic Print: Print` | The whole document, or the selection if it spans several lines |
 | `Basic Print: Print Selection` | The selection |
-| `Basic Print: Print Source` | The same, but Markdown is printed as source rather than rendered |
+| `Basic Print: Print Source` | The same, but Markdown and CSV are printed as source rather than rendered |
 
 `Print` is the toolbar button next to the tabs. The context menu, next to
 Paste, shows whichever of the two fits: `Print Selection` when something is
@@ -63,8 +86,9 @@ selected, `Print` when nothing is.
 
 `Print Source` is the one to reach for when the Markdown itself is the point —
 the pipe tables, the fences, the link syntax — printed highlighted and with line
-numbers, like any other source file. It joins the context menu on `.md` files
-only; elsewhere `Print` already prints the source. With a multi-line selection
+numbers, like any other source file. The same goes for a CSV, printed as the
+text it is instead of a table. It joins the context menu on Markdown and CSV
+files only; elsewhere `Print` already prints the source. With a multi-line selection
 it prints the same chunk `Print Selection` does, as source instead of rendered.
 Bind it to a key if it turns out to be a daily thing.
 
@@ -92,6 +116,7 @@ both `Print` and `Print Source` are in the preview's own right-click menu.
 Everything visual lives in [`media/`](media) and is inlined into the printed
 page — edit it and the next print picks it up, no reload needed.
 `print.css` covers Markdown and page layout, `code.css` the line-number table,
+`csv.css` the touches CSV tables add to the Markdown ones,
 `highlight-github.css` and `highlight-claude.css` the two syntax colour schemes.
 Both lean on italics and weight as well as hue, so code stays readable on a
 monochrome printer.

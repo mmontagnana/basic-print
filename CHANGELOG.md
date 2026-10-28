@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.0
+
+- CSV files print as a table: `.csv`, `.tsv`, `.tab` and `.psv`, and files a CSV extension has given a `csv` or `tsv` language. The first line is the header, repeated on every page, unless it looks like a row of data; the separator of a `.csv` (comma, semicolon, tab or pipe) is guessed from the content; columns of numbers are right-aligned, codes such as CAPs and phone prefixes are not; a table too wide for portrait prints in landscape. **Print Source** prints the CSV as text instead, and is in the context menu of CSV files.
+- The icon matches Basic Theme's: the printer in cream on a clay tile with rounded corners.
+
 ## 0.6.0
 
 - New setting `basicprint.syntaxTheme` for the colours of highlighted code, in source printouts and in Markdown code blocks: `github` (the default, as before) or `claude`, the Claude Light palette of the Basic Theme extension. Both keep comments italic and keywords and function names bold, so they survive a black-and-white printer.

@@ -1,12 +1,12 @@
 {
   "name": "basic-print",
   "displayName": "Basic Print",
-  "description": "Print Markdown and source code, using VS Code's own Markdown renderer.",
+  "description": "Print Markdown, CSV and source code, using VS Code's own Markdown renderer.",
   "repository": {
     "type": "git",
     "url": "https://github.com/mmontagnana/basic-print.git"
   },
-  "version": "0.6.0",
+  "version": "0.7.0",
   "private": true,
   "publisher": "marcom",
   "license": "MIT",
@@ -68,7 +68,7 @@
         },
         {
           "command": "basicprint.printSource",
-          "when": "editorLangId == markdown",
+          "when": "editorLangId == markdown || editorLangId =~ /^(csv|tsv)/ || resourceExtname =~ /^\\.(csv|tsv|tab|psv)$/i",
           "group": "9_print@101"
         }
       ],
