@@ -98,6 +98,37 @@ nested inside each other.
 The returned HTML is a **body fragment only**. None of the preview's own styling
 comes with it. That is intentional: screen styling is not print styling.
 
+### Mermaid
+
+The built-in `mermaid-markdown-features` extension contributes a markdown-it
+plugin, and so reaches `markdown.api.render`: a ```` ```mermaid ```` fence comes
+back as `<pre class="mermaid" style="all: unset;">`, its source escaped inside.
+Without that extension it is an ordinary code block, `language-mermaid`, escaped
+and unhighlighted. `mermaid.ts` rewrites both into `<div class="mermaid">` —
+pure, unit-tested — and counts them.
+
+Only a page with diagrams gets Mermaid. It is `mermaid.min.js`, about 3.5 MB,
+a devDependency copied into `media/` by `npm run compile`
+(`tools/copy-mermaid.js`): vsce leaves devDependencies out of the `.vsix`, and
+the copy is gitignored. The page links it by `file:` URL rather than inlining
+it into every temp file. The built-in extension's own copy is not reused: it
+ships as dozens of chunks with hashed names that change between releases.
+
+The diagrams are drawn on `load`, once fonts are in, since Mermaid measures its
+labels. The drawing sets `window.basicprintReady`, and the automatic print
+waits on it. Labels are set in the system font at 0.85 of the text size, as
+tables are, instead of Mermaid's Trebuchet at 16 px; the font list carries no
+quotes, because Mermaid discards all theme variables when one holds a quote.
+Mermaid caps each drawing, inline, at its natural width: `mermaid.css` must not
+override that, or a narrow diagram is blown up to the column width. It only
+caps the height on paper and keeps a diagram from breaking across pages. The cap
+is a page (259 mm) less 7em, room for the heading that introduces the diagram:
+headings are kept with what follows, and a heading and a diagram taller than a
+page together overflow by a sliver, which pushes a `<div class="page-break">`
+after the diagram one page further and leaves a page all but blank. A forced
+break cannot be told to step aside at the top of a page — neither CSS nor a
+script knows where pages fall — so the cap has to prevent the overflow.
+
 ### Markdown path
 
 Pass the `TextDocument` directly, or — when printing a selection — the selected
@@ -338,7 +369,7 @@ support them:
 
 - Printing folders, multi-file jobs, or file-explorer context menus, and
   therefore no include/exclude glob lists and no binary-file detection.
-- Diagram rendering (Mermaid, PlantUML, Kroki).
+- Diagram rendering other than Mermaid (PlantUML, Kroki).
 - An embedded web server or session management.
 - Remote / SSH / Codespaces workspace support.
 - Windows and Linux support.

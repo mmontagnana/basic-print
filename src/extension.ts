@@ -3,6 +3,7 @@ import * as path from 'path';
 import * as vscode from 'vscode';
 import { csvKind, csvTable, hasHeader, parseCsv, sniffDelimiter } from './csv';
 import { buildDocument } from './html';
+import { mermaidScripts, transformMermaid } from './mermaid';
 import { cleanOldTempFiles, openForPrinting } from './open';
 import { renderCode, renderMarkdown } from './render';
 
@@ -58,12 +59,20 @@ async function printDocument(
 		styles.push('@page { @bottom-center { content: none; } }');
 	}
 	let body: string;
+	let scripts: string | undefined;
 
 	if (isMarkdown) {
 		// Code runs two points under the text, as in the stylesheet's own defaults.
 		const textSize = config.get<number>('markdownFontSize', 11);
 		styles.push(`:root { --md-size-base: ${textSize}pt; --md-size-code: ${textSize - 2}pt; }`);
-		body = await renderMarkdown(range ? source : doc);
+		const mermaid = transformMermaid(await renderMarkdown(range ? source : doc));
+		body = mermaid.html;
+		// Mermaid is 3 MB: linked from the extension, not copied into every printout.
+		if (mermaid.diagrams > 0) {
+			styles.push(readMedia(context, 'mermaid.css'));
+			scripts = mermaidScripts(vscode.Uri.file(path.join(context.extensionPath, 'media', 'mermaid.min.js')).toString(),
+				textSize * 0.85);
+		}
 	} else if (csv) {
 		// Separator and header are judged on the whole file, not on a selection
 		// that may be a couple of lines; a selection prints under the file's header.
@@ -102,6 +111,7 @@ async function printDocument(
 			? label + (range ? `  ·  lines ${range.start.line + 1}–${range.end.line + 1}` : '')
 			: undefined,
 		body,
+		scripts,
 		autoPrint: config.get<boolean>('autoPrint', false),
 	});
 	await openForPrinting(html, path.basename(doc.uri.path), config.get<string>('browserPath', ''));

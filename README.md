@@ -1,6 +1,6 @@
 # Basic Print
 
-Prints Markdown, CSV and source code from VS Code, on macOS.
+Prints Markdown, Mermaid diagrams included, CSV and source code from VS Code, on macOS.
 
 Markdown is rendered by **VS Code's own Markdown engine**, so the printout
 matches the preview: same tables, same footnotes, same anything a Markdown
@@ -57,6 +57,15 @@ length, four digits or more (CAPs, years). Cells always print exactly as written
 paper, by a rough count of characters, prints in landscape: the stylesheet
 fixes the page size, which takes the orientation away from the print dialog.
 A selection prints the selected rows under the file's header.
+
+### Mermaid
+
+A ` ```mermaid ` block prints as the drawn diagram, not as its source. Mermaid
+is bundled with the extension, so this works offline, and the browser draws
+the diagrams when the page loads, labels in the same font as the text. A
+diagram is never enlarged: one wider than the page is scaled down to its width, one taller than a page to the height of one, leaving room for its heading, so it is never cut in
+two by a page break. With `basicprint.autoPrint`, the print dialog waits until
+every diagram is drawn.
 
 ## Install
 
@@ -116,7 +125,8 @@ both `Print` and `Print Source` are in the preview's own right-click menu.
 Everything visual lives in [`media/`](media) and is inlined into the printed
 page — edit it and the next print picks it up, no reload needed.
 `print.css` covers Markdown and page layout, `code.css` the line-number table,
-`csv.css` the touches CSV tables add to the Markdown ones,
+`csv.css` the touches CSV tables add to the Markdown ones, `mermaid.css` the
+diagrams,
 `highlight-github.css` and `highlight-claude.css` the two syntax colour schemes.
 Both lean on italics and weight as well as hue, so code stays readable on a
 monochrome printer.
@@ -146,12 +156,13 @@ npm test
 
 Covers the two pieces with real edge cases: the line splitter (highlight spans
 that cross newlines, nested spans, CRLF, no trailing newline) and the alert
-rewrite. The fixtures are verbatim renderer output, not invented markup.
+rewrite, plus the CSV reader and the Mermaid block rewrite. The fixtures are
+verbatim renderer output, not invented markup.
 
 ## Not supported
 
-macOS only. No printing of folders or multiple files, no Mermaid or PlantUML
-diagrams, no remote or SSH workspaces, no matching of the editor's theme — paper is white,
+macOS only. No printing of folders or multiple files, no PlantUML or other
+diagrams beyond Mermaid, no remote or SSH workspaces, no matching of the editor's theme — paper is white,
 so both highlight themes are light.
 
 [`SPEC.md`](SPEC.md) has the full design and the reasoning behind it.

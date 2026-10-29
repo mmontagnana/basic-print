@@ -4,3 +4,4 @@ out/
 *.vsix
 .DS_Store
 preview.html
+media/mermaid.min.js

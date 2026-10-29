@@ -1,12 +1,12 @@
 {
   "name": "basic-print",
   "displayName": "Basic Print",
-  "description": "Print Markdown, CSV and source code, using VS Code's own Markdown renderer.",
+  "description": "Print Markdown (Mermaid diagrams included), CSV and source code, using VS Code's own Markdown renderer.",
   "repository": {
     "type": "git",
     "url": "https://github.com/mmontagnana/basic-print.git"
   },
-  "version": "0.7.0",
+  "version": "0.8.0",
   "private": true,
   "publisher": "marcom",
   "license": "MIT",
@@ -146,17 +146,18 @@
     }
   },
   "scripts": {
-    "compile": "tsc -p .",
+    "compile": "tsc -p . && node tools/copy-mermaid.js",
     "watch": "tsc -p . -w",
-    "test": "tsc -p . && node --test out/test/*.test.js",
-    "vscode:prepublish": "tsc -p .",
+    "test": "npm run compile && node --test out/test/*.test.js",
+    "vscode:prepublish": "npm run compile",
     "package": "vsce package",
-    "preview": "tsc -p . && node tools/preview.js"
+    "preview": "npm run compile && node tools/preview.js"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
     "@types/vscode": "^1.90.0",
     "@vscode/vsce": "^4.0.0",
+    "mermaid": "^11.17.2",
     "typescript": "^5.6.0"
   }
 }

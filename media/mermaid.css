@@ -1,0 +1,34 @@
+/* Mermaid diagrams, drawn in the page by mermaid.min.js. */
+
+.mermaid {
+  margin: 1em 0;
+  text-align: center;
+  break-inside: avoid;
+}
+
+/* Mermaid gives the drawing width 100% and caps it, inline, at its natural
+   width: a wide diagram shrinks to the page, a narrow one is never blown up.
+   Not to be overridden. */
+.mermaid svg {
+  display: block;   /* inline, it would sit on a baseline and add a gap below */
+  margin: 0 auto;
+  height: auto;
+}
+
+/* The source, before it is drawn or if drawing fails, reads as code. */
+.mermaid:not([data-processed]) {
+  white-space: pre-wrap;
+  text-align: left;
+  font-family: var(--md-font-mono);
+}
+
+/* A tall flowchart is scaled to one page, A4 less its margins (259 mm), less
+   room for the heading that usually introduces it and for its own margins:
+   that heading is kept with what follows, and a pair taller than a page would
+   overflow by a sliver, pushing whatever comes next, a forced page break
+   included, one page further and leaving a page all but blank. */
+@media print {
+  .mermaid svg {
+    max-height: calc(259mm - 7em);
+  }
+}
