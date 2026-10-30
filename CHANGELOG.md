@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.1
+
+- An image with only a `height` attribute, such as `<img src="logo.svg" height="150">`, prints at that height. The stylesheet's `height: auto`, there to keep pictures in proportion when shrunk to the page, overrode the attribute, and an SVG with no size of its own filled the page width.
+
 ## 0.8.0
 
 - Mermaid diagrams print drawn: a ` ```mermaid ` block in Markdown comes out as the diagram, not its source. Mermaid is bundled, so it works offline. Labels are in the font of the text, at the size of tables. A diagram is never enlarged: it is scaled down to fit the page width, and one taller than a page to fit one page, so no page break cuts it in two. With `basicprint.autoPrint` the print dialog waits for the diagrams.

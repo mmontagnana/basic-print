@@ -354,9 +354,16 @@ tr { break-inside: avoid; page-break-inside: avoid; }
    -------------------------------------------------------------------------- */
 img, svg {
   max-width: 100%;
-  height: auto;
   break-inside: avoid;
   page-break-inside: avoid;
+}
+
+/* height: auto keeps a picture in proportion when max-width shrinks it, but it
+   also beats the HTML height attribute: <img height="150"> alone would lose
+   its height and, for an SVG with no size of its own, fill the page width.
+   With both attributes the browser derives the proportion from them. */
+img:not([height]), img[width][height], svg {
+  height: auto;
 }
 
 /* Mermaid, PlantUML & co., rendered by Print as SVG */
