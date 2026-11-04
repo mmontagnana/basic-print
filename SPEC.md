@@ -105,7 +105,8 @@ plugin, and so reaches `markdown.api.render`: a ```` ```mermaid ```` fence comes
 back as `<pre class="mermaid" style="all: unset;">`, its source escaped inside.
 Without that extension it is an ordinary code block, `language-mermaid`, escaped
 and unhighlighted. `mermaid.ts` rewrites both into `<div class="mermaid">` —
-pure, unit-tested — and counts them.
+pure, unit-tested — and counts them. The plugin also reads a `::: mermaid`
+container, and renders it as that `<div>` already: it is only counted.
 
 Only a page with diagrams gets Mermaid. It is `mermaid.min.js`, about 3.5 MB,
 a devDependency copied into `media/` by `npm run compile`

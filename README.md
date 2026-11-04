@@ -60,7 +60,7 @@ A selection prints the selected rows under the file's header.
 
 ### Mermaid
 
-A ` ```mermaid ` block prints as the drawn diagram, not as its source. Mermaid
+A ` ```mermaid ` block, or a `::: mermaid` one, prints as the drawn diagram, not as its source. Mermaid
 is bundled with the extension, so this works offline, and the browser draws
 the diagrams when the page loads, labels in the same font as the text. A
 diagram is never enlarged: one wider than the page is scaled down to its width, one taller than a page to the height of one, leaving room for its heading, so it is never cut in

@@ -16,11 +16,16 @@ test('rewrites a plain mermaid code block, when the plugin is missing', () => {
 	assert.equal(html, '<div class="mermaid">graph LR\nA --&gt; B</div>');
 });
 
+test('counts a ::: mermaid container, already in shape', () => {
+	const input = '<p>Prima</p>\n<div class="mermaid">graph LR\nA --&gt; B</div>\n<p>Dopo</p>';
+	assert.deepEqual(transformMermaid(input), { html: input, diagrams: 1 });
+});
+
 test('counts every diagram and leaves other code alone', () => {
 	const code = '<pre><code class="code-line language-typescript">const a = 1;</code></pre>';
 	const { html, diagrams } = transformMermaid(
-		`<pre class="mermaid">graph TD\nA</pre>\n${code}\n<pre class="mermaid">graph LR\nB</pre>`);
-	assert.equal(diagrams, 2);
+		`<pre class="mermaid">graph TD\nA</pre>\n${code}\n<pre class="mermaid">graph LR\nB</pre>\n<div class="mermaid">pie\n"A" : 1</div>`);
+	assert.equal(diagrams, 3);
 	assert.ok(html.includes(code));
 	assert.doesNotMatch(html, /<pre class="mermaid"/);
 });

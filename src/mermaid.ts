@@ -4,6 +4,9 @@ import { escapeHtml } from './html';
 // `<pre class="mermaid" style="all: unset;">`, its source escaped inside.
 // Without that extension the fence is an ordinary code block, the language
 // unknown to the highlighter, so its text comes back escaped and unspanned.
+// The plugin also takes a `::: mermaid` container, and gives it the final
+// shape already: it only needs counting.
+const FROM_CONTAINER = /<div class="mermaid">([\s\S]*?)<\/div>/g;
 const FROM_PLUGIN = /<pre class="mermaid"[^>]*>([\s\S]*?)<\/pre>/g;
 const FROM_FENCE = /<pre><code[^>]*class="[^"]*\blanguage-mermaid\b[^"]*"[^>]*>([\s\S]*?)<\/code><\/pre>/g;
 
@@ -18,7 +21,7 @@ export function transformMermaid(html: string): { html: string; diagrams: number
 		diagrams++;
 		return `<div class="mermaid">${source.replace(/\n+$/, '')}</div>`;
 	};
-	const out = html.replace(FROM_PLUGIN, wrap).replace(FROM_FENCE, wrap);
+	const out = html.replace(FROM_CONTAINER, wrap).replace(FROM_PLUGIN, wrap).replace(FROM_FENCE, wrap);
 	return { html: out, diagrams };
 }
 
