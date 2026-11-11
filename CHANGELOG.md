@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.0
+
+- Mermaid 12.2.0, the version VS Code 1.146's preview bundles, instead of 11.17.2, with the same options the preview gives it: the classic look, not Mermaid 12's new one with shadows and rounded corners. Flowchart arrows now turn at right angles and decision diamonds are larger, as in the preview. The extension grows by about 2 MB.
+- Several diagrams in one file no longer risk being drawn on top of one another, leaving the others blank. Mermaid named each diagram after the current millisecond, and two drawn within the same one clashed: Mermaid 12, being faster, made it happen often.
+
 ## 0.8.2
 
 - A Mermaid diagram written as a `::: mermaid` block, the other syntax VS Code's preview accepts, prints drawn too. It printed as its source.

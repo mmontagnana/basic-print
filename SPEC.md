@@ -108,7 +108,7 @@ and unhighlighted. `mermaid.ts` rewrites both into `<div class="mermaid">` —
 pure, unit-tested — and counts them. The plugin also reads a `::: mermaid`
 container, and renders it as that `<div>` already: it is only counted.
 
-Only a page with diagrams gets Mermaid. It is `mermaid.min.js`, about 3.5 MB,
+Only a page with diagrams gets Mermaid. It is `mermaid.min.js`, about 5.5 MB,
 a devDependency copied into `media/` by `npm run compile`
 (`tools/copy-mermaid.js`): vsce leaves devDependencies out of the `.vsix`, and
 the copy is gitignored. The page links it by `file:` URL rather than inlining
@@ -120,6 +120,13 @@ labels. The drawing sets `window.basicprintReady`, and the automatic print
 waits on it. Labels are set in the system font at 0.85 of the text size, as
 tables are, instead of Mermaid's Trebuchet at 16 px; the font list carries no
 quotes, because Mermaid discards all theme variables when one holds a quote.
+The Mermaid version follows the one VS Code's preview bundles (12.2.0 in VS
+Code 1.146), and so do the options the preview passes it: the `classic` look,
+not Mermaid 12's default with shadows and rounded corners, and 8 px above and
+below subgraph titles. The theme stays `default`, the paper being white, where
+the preview takes the editor's colours. Ids are deterministic: Mermaid's default
+is the current millisecond, and two diagrams drawn within the same one share an
+id, the second drawn into the first one's place.
 Mermaid caps each drawing, inline, at its natural width: `mermaid.css` must not
 override that, or a narrow diagram is blown up to the column width. It only
 caps the height on paper and keeps a diagram from breaking across pages. The cap
