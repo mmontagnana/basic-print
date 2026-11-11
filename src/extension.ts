@@ -6,6 +6,7 @@ import { buildDocument } from './html';
 import { mermaidScripts, transformMermaid } from './mermaid';
 import { cleanOldTempFiles, openForPrinting } from './open';
 import { renderCode, renderMarkdown } from './render';
+import { highlightCss, loadTheme, mermaidThemeVariables } from './theme';
 
 /** What is to be printed: a document, and optionally one range of it. */
 interface Target {
@@ -50,9 +51,10 @@ async function printDocument(
 	const isMarkdown = doc.languageId === 'markdown' && !asSource;
 	const csv = asSource ? undefined : csvKind(doc.uri.path, doc.languageId);
 	const source = range ? doc.getText(range) : doc.getText();
-	// Markdown needs the highlighting theme too: its fenced blocks come back
+	// Markdown needs the highlighting colours too: its fenced blocks come back
 	// from the renderer already carrying hljs spans.
-	const styles = [readStylesheet(context, config, isMarkdown), readMedia(context, highlightSheet(config)),
+	const colors = printColors(context, config);
+	const styles = [readStylesheet(context, config, isMarkdown), colors.css,
 		`:root { --md-tab-size: ${tabSize}; }`];
 	// The footer is a margin box in print.css; a later @page rule empties it.
 	if (!config.get<boolean>('pageNumbers', true)) {
@@ -67,11 +69,11 @@ async function printDocument(
 		styles.push(`:root { --md-size-base: ${textSize}pt; --md-size-code: ${textSize - 2}pt; }`);
 		const mermaid = transformMermaid(await renderMarkdown(range ? source : doc));
 		body = mermaid.html;
-		// Mermaid is 3 MB: linked from the extension, not copied into every printout.
+		// Mermaid is 5 MB: linked from the extension, not copied into every printout.
 		if (mermaid.diagrams > 0) {
 			styles.push(readMedia(context, 'mermaid.css'));
 			scripts = mermaidScripts(vscode.Uri.file(path.join(context.extensionPath, 'media', 'mermaid.min.js')).toString(),
-				textSize * 0.85);
+				textSize * 0.85, colors.mermaid);
 		}
 	} else if (csv) {
 		// Separator and header are judged on the whole file, not on a selection
@@ -208,10 +210,89 @@ function readStylesheet(
 	return readMedia(context, 'print.css');
 }
 
-/** A hand-edited value outside the setting's enum falls back to the default. */
-function highlightSheet(config: vscode.WorkspaceConfiguration): string {
-	const theme = config.get<string>('syntaxTheme', 'github');
-	return `highlight-${theme === 'claude' ? 'claude' : 'github'}.css`;
+/**
+ * The colours of code and diagrams: GitHub's for code and Mermaid's own for
+ * diagrams, or both from a light colour theme. The theme on screen if it is a
+ * light one, else the light one VS Code switches to by day: paper is white,
+ * and a dark theme's colours are made for a dark ground. A theme that cannot be
+ * found or read prints in the default colours, with a word as to why. A
+ * hand-edited value outside the enum is the default.
+ */
+function printColors(
+	context: vscode.ExtensionContext,
+	config: vscode.WorkspaceConfiguration,
+): { css: string; mermaid?: Record<string, string> } {
+	const fallback = { css: readMedia(context, 'highlight-github.css') };
+	if (config.get<string>('colors', 'github') !== 'editor') {
+		return fallback;
+	}
+	const workbench = vscode.workspace.getConfiguration('workbench');
+	const setting = (key: string) => currentThemeName(workbench.get<string>(key, ''),
+		workbench.inspect<string>('preferredLightColorTheme')?.defaultValue ?? '');
+	const preferredLight = setting('preferredLightColorTheme');
+	// With the scheme following the system, the theme on screen is a preferred
+	// one, and `colorTheme` is not in use; without, `colorTheme` is the one shown.
+	const kind = vscode.window.activeColorTheme.kind;
+	const lightOnScreen = kind === vscode.ColorThemeKind.Light || kind === vscode.ColorThemeKind.HighContrastLight;
+	const following = vscode.workspace.getConfiguration('window').get<boolean>('autoDetectColorScheme', false);
+	let name = lightOnScreen && !following ? setting('colorTheme') : preferredLight;
+	let found = themeFile(name);
+	// The setting may lag behind the screen, or name a theme that is gone.
+	if (name !== preferredLight && (!found || !found.light)) {
+		name = preferredLight;
+		found = themeFile(name);
+	}
+	if (!found) {
+		vscode.window.showWarningMessage(`Colour theme "${name}" not found. Printing in GitHub's colours.`);
+		return fallback;
+	}
+	if (!found.light) {
+		vscode.window.showWarningMessage(`Colour theme "${name}" is a dark one. Printing in GitHub's colours.`);
+		return fallback;
+	}
+	try {
+		const theme = loadTheme(found.file, f => fs.readFileSync(f, 'utf8'));
+		return { css: highlightCss(theme, name), mermaid: mermaidThemeVariables(theme.colors) };
+	} catch (error) {
+		vscode.window.showWarningMessage(`Colour theme "${name}" not readable (${error instanceof Error ? error.message : error}). Printing in GitHub's colours.`);
+		return fallback;
+	}
+}
+
+/**
+ * The name a built-in theme goes by now, for a setting written under an older
+ * one: VS Code renamed its own themes and reads the old names the same way.
+ */
+function currentThemeName(name: string, defaultName: string): string {
+	const renamed: Record<string, string> = {
+		'Default Light Modern': 'Light Modern',
+		'Default Light+': 'Light+',
+		'Default Dark Modern': 'Dark Modern',
+		'Default Dark+': 'Dark+',
+		'Experimental Light': defaultName,
+		'VS Code Light': defaultName,
+	};
+	return renamed[name] ?? name;
+}
+
+/**
+ * The file of a colour theme, among every extension's, built-in ones included,
+ * and whether it is light: `vs` or `hc-light`. The settings name a theme by
+ * its `id`, or by its `label` when it has none.
+ */
+function themeFile(name: string): { file: string; light: boolean } | undefined {
+	for (const extension of vscode.extensions.all) {
+		const themes: { id?: string; label?: string; path?: string; uiTheme?: string }[] =
+			extension.packageJSON?.contributes?.themes ?? [];
+		const theme = themes.find(t => (t.id ?? t.label) === name || t.label === name);
+		if (theme?.path) {
+			return {
+				file: path.join(extension.extensionPath, theme.path),
+				light: theme.uiTheme === 'vs' || theme.uiTheme === 'hc-light',
+			};
+		}
+	}
+	return undefined;
 }
 
 function readMedia(context: vscode.ExtensionContext, name: string): string {

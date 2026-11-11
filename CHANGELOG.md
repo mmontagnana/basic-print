@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.10.0
+
+- New setting `basicprint.colors`, in place of `basicprint.syntaxTheme`, for the colours of code and of Mermaid diagrams together. `github`, the default, prints as before: GitHub's colours for code, Mermaid's own for diagrams. `editor` takes both from your colour theme, any theme, built-in or from an extension: code in the theme's syntax colours, those too pale for white paper darkened, and diagrams as VS Code's Markdown preview colours them. The theme on screen if it is a light one; when the editor shows a dark one, the light theme set in `workbench.preferredLightColorTheme`: paper is white. `syntaxTheme: claude` is gone: `editor` with Claude Light V2 gives the same colours.
+- A diagram that asks for its own theme, such as `theme: 'neutral'` in its front matter, prints in that theme alone. The page's colours were laid over it.
+- A diagram Mermaid cannot read prints as its source, set as code.
+
 ## 0.9.0
 
 - Mermaid 12.2.0, the version VS Code 1.146's preview bundles, instead of 11.17.2, with the same options the preview gives it: the classic look, not Mermaid 12's new one with shadows and rounded corners. Flowchart arrows now turn at right angles and decision diamonds are larger, as in the preview. The extension grows by about 2 MB.

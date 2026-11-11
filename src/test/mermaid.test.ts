@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import * as assert from 'node:assert/strict';
-import { transformMermaid } from '../mermaid';
+import { mermaidScripts, OWN_THEME, transformMermaid } from '../mermaid';
 
 test('rewrites the built-in mermaid plugin output', () => {
 	const { html, diagrams } = transformMermaid(
@@ -33,4 +33,21 @@ test('counts every diagram and leaves other code alone', () => {
 test('is a no-op without diagrams', () => {
 	const input = '<p>Niente <code>mermaid</code> qui.</p>';
 	assert.deepEqual(transformMermaid(input), { html: input, diagrams: 0 });
+});
+
+test('draws on Mermaid\'s default theme, or on its base one with a colour theme\'s variables', () => {
+	assert.match(mermaidScripts('file:///m.js', 9), /const coloured = \{[^\n]*"theme":"default"/);
+	const coloured = mermaidScripts('file:///m.js', 9, { primaryColor: '#ffffff' });
+	assert.match(coloured, /const coloured = \{[^\n]*"theme":"base"[^\n]*"primaryColor":"#ffffff"[^\n]*"fontSize":"9pt"/);
+	assert.match(coloured, /const own = \{[^\n]*"theme":"default"/);
+	assert.doesNotMatch(coloured.match(/const own = .*/)![0], /primaryColor/);
+});
+
+test('tells a diagram that names its own theme', () => {
+	assert.ok(OWN_THEME.test("---\nconfig:\n    logLevel: 'debug'\n    theme: 'neutral'\n---\ngitGraph\n    commit"));
+	assert.ok(OWN_THEME.test("%%{init: {'theme': 'forest'}}%%\nflowchart LR\n    A --> B"));
+	assert.ok(OWN_THEME.test('%%{ init: { "theme": "dark" } }%%\npie\n    "A" : 1'));
+	assert.ok(!OWN_THEME.test("---\nconfig:\n    themeVariables:\n        primaryColor: '#ff0000'\n---\nflowchart LR\n    A --> B"));
+	assert.ok(!OWN_THEME.test('---\nconfig:\n    sankey:\n        showValues: false\n---\nsankey\n\nA,B,1'));
+	assert.ok(!OWN_THEME.test('flowchart LR\n    A[theme: none] --> B'));
 });

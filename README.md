@@ -67,6 +67,12 @@ diagram is never enlarged: one wider than the page is scaled down to its width, 
 two by a page break. With `basicprint.autoPrint`, the print dialog waits until
 every diagram is drawn.
 
+The colours are Mermaid's own, or, with `basicprint.colors` set to `editor`, those
+of your colour theme — the light one when the editor shows a dark one — mapped as
+VS Code's Markdown preview maps them. A
+diagram that asks for a theme of its own, such as `theme: 'neutral'` in its front
+matter, gets that one. A diagram Mermaid cannot read prints as its source.
+
 ## Install
 
 ```sh
@@ -116,7 +122,7 @@ both `Print` and `Print Source` are in the preview's own right-click menu.
 | `basicprint.lineNumbers`     | `true`  | Line numbers when printing source code.                                                                                                                                                    |
 | `basicprint.fontSize`        | `9`     | Point size for printed source code.                                                                                                                                                        |
 | `basicprint.markdownFontSize`| `11`    | Point size for printed Markdown text; its code is two points smaller.                                                                                                                      |
-| `basicprint.syntaxTheme`     | `github`| Syntax colours: `github` or `claude`, the Claude Light palette of Basic Theme. Both light.                                                                                                 |
+| `basicprint.colors`          | `github`| Colours of code and diagrams: `github`, or `editor` for those of the theme on screen if light, else of `workbench.preferredLightColorTheme`, as the Markdown preview colours diagrams.     |
 | `basicprint.filePathHeading` | `true`  | Print the file path at the top.                                                                                                                                                            |
 | `basicprint.pageNumbers`     | `true`  | Number the pages in the bottom margin, `3 / 12`.                                                                                                                                           |
 
@@ -127,9 +133,10 @@ page — edit it and the next print picks it up, no reload needed.
 `print.css` covers Markdown and page layout, `code.css` the line-number table,
 `csv.css` the touches CSV tables add to the Markdown ones, `mermaid.css` the
 diagrams,
-`highlight-github.css` and `highlight-claude.css` the two syntax colour schemes.
-Both lean on italics and weight as well as hue, so code stays readable on a
-monochrome printer.
+`highlight-github.css` the GitHub syntax colours. With `basicprint.colors` set
+to `editor`, the syntax colours are made from the colour theme instead, any
+too pale for paper darkened. Both lean on italics and weight as well as hue, so
+code stays readable on a monochrome printer.
 
 Every page carries its number in the bottom margin, `3 / 12`, from an
 `@page` rule in `print.css`. Edge and Chrome print it; Safari and Firefox
@@ -140,13 +147,14 @@ Set `basicprint.pageNumbers` to `false` to print without it.
 
 ```sh
 npm run preview
-npm run preview -- claude
+npm run preview -- path/to/theme.json
 ```
 
 Builds `preview.html` from captured renderer output and opens it, so the print
 styles can be worked on in a browser without launching a development window.
 The alert rewrite, the line splitter and the stylesheets in it are the real
-ones; only the renderer's output is canned.
+ones; only the renderer's output is canned. Given a colour theme's file, the
+code takes that theme's colours, as with `basicprint.colors` set to `editor`.
 
 ## Tests
 
@@ -156,13 +164,14 @@ npm test
 
 Covers the two pieces with real edge cases: the line splitter (highlight spans
 that cross newlines, nested spans, CRLF, no trailing newline) and the alert
-rewrite, plus the CSV reader and the Mermaid block rewrite. The fixtures are
+rewrite, plus the CSV reader, the Mermaid block rewrite and the colour theme
+reader. The fixtures are
 verbatim renderer output, not invented markup.
 
 ## Not supported
 
 macOS only. No printing of folders or multiple files, no PlantUML or other
-diagrams beyond Mermaid, no remote or SSH workspaces, no matching of the editor's theme — paper is white,
-so both highlight themes are light.
+diagrams beyond Mermaid, no remote or SSH workspaces, no dark colours — paper is white, so the colours
+follow your light theme even when the editor shows a dark one.
 
 [`SPEC.md`](SPEC.md) has the full design and the reasoning behind it.

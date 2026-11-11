@@ -26,6 +26,14 @@ export function transformMermaid(html: string): { html: string; diagrams: number
 }
 
 /**
+ * A diagram that names its own theme, in its front matter or in an `%%{init}`
+ * directive. Mermaid lays the page's theme variables over whatever theme a
+ * diagram picks, so such a diagram is drawn without the colour theme's, or it
+ * would come out a mix of the two.
+ */
+export const OWN_THEME = /^\s*---[\s\S]*?^\s*theme\s*:|%%\{[\s\S]*?\btheme['"]?\s*:/m;
+
+/**
  * Draws the diagrams once the page has loaded, so fonts are in when Mermaid
  * measures its labels. `basicprintReady` is what the automatic print waits on:
  * the dialog freezes the page as it stands, and a diagram not yet drawn would
@@ -35,17 +43,44 @@ export function transformMermaid(html: string): { html: string; diagrams: number
  * Mermaid drops every theme variable when one of them holds one. The `classic`
  * look and the subgraph title margins are what VS Code's preview asks of
  * Mermaid 12, whose own default look adds shadows and rounded corners.
- * Deterministic ids, because the default is the time in milliseconds: two
- * diagrams drawn within the same one share an id, and the second is drawn
- * into the first one's place, its own left empty.
+ *
+ * With a colour theme's variables, Mermaid starts from its `base` theme, the
+ * one meant to be recoloured, as VS Code's preview does; without, from its
+ * `default`. Diagrams are drawn one at a time, each with the settings it calls
+ * for, and under ids of their own, as the preview does too: `mermaid.run` would
+ * number every batch from zero, and its default, the time in milliseconds,
+ * gives two diagrams drawn within the same one the same id, the second drawn
+ * into the first one's place. A diagram Mermaid cannot read stays as its
+ * source, which `mermaid.css` sets as code.
  */
-export function mermaidScripts(scriptUrl: string, fontSize: number): string {
+export function mermaidScripts(scriptUrl: string, fontSize: number, colors?: Record<string, string>): string {
+	const font = { fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif', fontSize: `${fontSize}pt` };
+	const common = { startOnLoad: false, look: 'classic', flowchart: { subGraphTitleMargin: { top: 8, bottom: 8 } } };
+	const coloured = { ...common, theme: colors ? 'base' : 'default', themeVariables: { ...colors, ...font } };
+	const own = { ...common, theme: 'default', themeVariables: font };
+	const json = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003c');
 	return `<script src="${escapeHtml(scriptUrl)}"></script>
 <script>
-mermaid.initialize({ startOnLoad: false, deterministicIds: true, theme: 'default', look: 'classic',
-	flowchart: { subGraphTitleMargin: { top: 8, bottom: 8 } },
-	themeVariables: { fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif', fontSize: '${fontSize}pt' } });
-window.basicprintReady = new Promise(resolve => addEventListener('load', resolve))
-	.then(() => mermaid.run({ querySelector: '.mermaid' }));
+const coloured = ${json(coloured)};
+const own = ${json(own)};
+// Now, not on load: Mermaid draws every .mermaid on load by itself unless told not to before.
+mermaid.initialize(coloured);
+window.basicprintReady = new Promise(resolve => addEventListener('load', resolve)).then(async () => {
+	const diagrams = document.querySelectorAll('.mermaid');
+	for (let i = 0; i < diagrams.length; i++) {
+		const source = diagrams[i].textContent.trim();
+		mermaid.initialize(${OWN_THEME}.test(source) ? own : coloured);
+		try {
+			const { svg, bindFunctions } = await mermaid.render(\`basicprint-mermaid-\${i}\`, source);
+			diagrams[i].innerHTML = svg;
+			bindFunctions?.(diagrams[i]);
+			diagrams[i].setAttribute('data-processed', 'true');
+		} catch (error) {
+			// Mermaid may leave its error drawing behind, in a scratch element at the end of the page.
+			document.getElementById(\`dbasicprint-mermaid-\${i}\`)?.remove();
+			console.error(error);
+		}
+	}
+});
 </script>`;
 }

@@ -123,10 +123,20 @@ quotes, because Mermaid discards all theme variables when one holds a quote.
 The Mermaid version follows the one VS Code's preview bundles (12.2.0 in VS
 Code 1.146), and so do the options the preview passes it: the `classic` look,
 not Mermaid 12's default with shadows and rounded corners, and 8 px above and
-below subgraph titles. The theme stays `default`, the paper being white, where
-the preview takes the editor's colours. Ids are deterministic: Mermaid's default
-is the current millisecond, and two diagrams drawn within the same one share an
-id, the second drawn into the first one's place.
+below subgraph titles. Colours are Mermaid's `default` theme, or, with
+`basicprint.colors` set to `editor`, the light colour theme's laid on Mermaid's
+`base` theme as the preview lays the editor's (see Colours below). A diagram
+that names its own theme, in its front matter or an `%%{init}` directive, keeps
+it: Mermaid would lay the page's theme variables over it, and the two would
+mix. So the diagrams are drawn one at a time with `mermaid.render`, each with
+the settings it calls for, under ids of their own (`basicprint-mermaid-<n>`), as
+the preview draws them. Not with `mermaid.run`, which numbers every call from
+zero, or by default names a diagram after the current millisecond, so that two
+drawn within the same one share an id and the second is drawn into the first
+one's place. `mermaid.initialize` has to run before `load`, or Mermaid draws
+every `.mermaid` on its own first. A diagram Mermaid cannot read is left as its
+source, set as code, and the error drawing Mermaid leaves at the end of the
+page is removed.
 Mermaid caps each drawing, inline, at its natural width: `mermaid.css` must not
 override that, or a narrow diagram is blown up to the column width. It only
 caps the height on paper and keeps a diagram from breaking across pages. The cap
@@ -365,6 +375,7 @@ Configuration:
 | `basicprint.lineNumbers` | boolean | `true` | Show line numbers when printing source code. |
 | `basicprint.fontSize` | number | `9` | Point size for printed source code. |
 | `basicprint.markdownFontSize` | number | `11` | Point size for printed Markdown text. Code in it is printed two points smaller. Written as `:root` variables after the stylesheet. |
+| `basicprint.colors` | string | `github` | Colours of code and diagrams: `github`, or `editor` for those of `workbench.preferredLightColorTheme` (see Colours). |
 | `basicprint.filePathHeading` | boolean | `true` | Print the file path as a heading at the top of the document. |
 | `basicprint.pageNumbers` | boolean | `true` | Number the pages in the bottom margin. Off appends `@page { @bottom-center { content: none; } }` after the stylesheet. |
 
@@ -442,14 +453,6 @@ Ship `media/print.css`:
   wrapped ones. The box needs `font-size: inherit`, or its `em` measures against
   the form control's own font instead of the body's.
 
-Ship `media/highlight-github.css` and `media/highlight-claude.css`: two **light**
-themes for the `hljs-*` classes, chosen with `basicprint.syntaxTheme`. The first
-follows GitHub's light palette, the second the Claude Light palette of the Basic
-Theme extension. Both written for this extension rather than copied, so there is
-no `NOTICE` to keep. Colour
-alone is not enough on a monochrome printer: comments are italic, keywords and
-function names bold, so the distinctions survive greyscale.
-
 Ship `media/code.css`: the line-number table. It must override the table rules
 in `print.css`, which are meant for content tables and would otherwise put a
 border under every line of code and zebra-stripe every second one.
@@ -457,6 +460,49 @@ border under every line of code and zebra-stripe every second one.
 Ship `media/csv.css`: what a CSV table adds to the content-table rules in
 `print.css` — tighter cells, right-aligned numbers, mid-word breaks for the
 cells marked `long`.
+
+### Colours
+
+`basicprint.colors` colours code and diagrams together. `github`, the default,
+is `media/highlight-github.css`, GitHub's light palette for the `hljs-*`
+classes, written for this extension rather than copied, so there is no `NOTICE`
+to keep, and Mermaid's own `default` theme for diagrams.
+
+`editor` takes both from a light colour theme: the one on screen if it is
+light, else the one in `workbench.preferredLightColorTheme`, since paper is
+white and a dark theme's colours are made for a dark ground. The kind on screen
+comes from `window.activeColorTheme`; its name from `workbench.colorTheme`, or,
+with `window.autoDetectColorScheme` on, from the preferred light theme, which is
+then the one shown and `colorTheme` is not in use. A `colorTheme` that turns out
+not to be light, or not to exist, gives way to the preferred light theme; a
+preferred light theme that is dark prints in `github`. Legacy names of the
+built-in themes (`Default Light Modern`) are read as VS Code reads them. Its file is found among every
+extension's `contributes.themes`, built-in ones included, by `id`, or by
+`label` when it has none, as the setting names it. `theme.ts`, pure and
+unit-tested, reads it: JSON with comments and trailing commas, `include`
+followed down the chain (Light Modern is three files deep), the including file
+winning. A `tokenColors` that names a JSON file is read; a `.tmTheme` is not.
+A theme that cannot be found or read prints in `github`, with a warning.
+
+- **Code.** Each `hljs-*` class stands for a list of TextMate scopes, most
+  telling first (`hljs-keyword`: `keyword.control`, `keyword`, `storage.type`),
+  and takes the colour of the first one the theme has a rule for, matched as
+  TextMate does: the selector covering more of the scope wins, a later rule at
+  equal length. Selectors with a space describe nesting a lone class cannot
+  express and are passed over. On Claude Light V2 this gives back, colour for
+  colour, the hand-made palette it replaced, save attributes and variables.
+  A colour too pale for white paper — Solarized Light's comments, made for a
+  cream background — is darkened to a contrast of 4.5:1.
+- **Diagrams.** The workbench colours map onto Mermaid's theme variables exactly
+  as VS Code's preview maps them for its `vscode` Mermaid theme, each variable
+  taking the first colour of its list the theme sets (`primaryBorderColor`:
+  `chart.line`, `editorWidget.border`, `focusBorder`; pie slices: the six
+  `charts.*` colours). The preview reads the colours VS Code has already
+  completed with its defaults; a theme file lacks those, and Mermaid derives
+  what is missing from the rest. Translucent colours are laid on white.
+
+Colour alone is not enough on a monochrome printer: in both modes comments are
+italic, keywords and function names bold, so the distinctions survive greyscale.
 
 ## Acceptance criteria
 

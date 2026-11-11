@@ -6,7 +6,7 @@
     "type": "git",
     "url": "https://github.com/mmontagnana/basic-print.git"
   },
-  "version": "0.9.0",
+  "version": "0.10.0",
   "private": true,
   "publisher": "marcom",
   "license": "MIT",
@@ -119,18 +119,18 @@
           "minimum": 6,
           "description": "Point size for printed Markdown text. Code in it, inline and in blocks, is printed two points smaller; headings and tables scale along."
         },
-        "basicprint.syntaxTheme": {
+        "basicprint.colors": {
           "type": "string",
           "default": "github",
           "enum": [
             "github",
-            "claude"
+            "editor"
           ],
-          "enumDescriptions": [
-            "GitHub's light palette.",
-            "The light palette of Claude Light, from the Basic Theme extension."
+          "markdownEnumDescriptions": [
+            "GitHub's light palette for code, Mermaid's own colours for diagrams.",
+            "The colours of the theme on screen if it is a light one, else of the light theme in `workbench.preferredLightColorTheme`, for code and diagrams alike, as VS Code's Markdown preview colours diagrams."
           ],
-          "description": "Colours for syntax highlighting, in source code and in Markdown code blocks. Both are light: paper is white."
+          "markdownDescription": "Colours of highlighted code, in source printouts and in Markdown code blocks, and of Mermaid diagrams. Always light ones: paper is white. Code colours too pale for paper are darkened."
         },
         "basicprint.filePathHeading": {
           "type": "boolean",
