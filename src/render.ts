@@ -61,8 +61,11 @@ export async function renderCode(
 	if (languageId === 'markdown') {
 		html = await refineMarkdownSource(html, highlight);
 	}
-	const lines = splitHighlightedLines(html);
+	return codeTable(splitHighlightedLines(html), firstLine, lineNumbers, tabSize);
+}
 
+/** Lines of highlighted code, numbered from `firstLine` or not numbered at all. */
+export function codeTable(lines: string[], firstLine: number, lineNumbers: boolean, tabSize: number): string {
 	if (!lineNumbers) {
 		return `<pre class="basicprint-plain"><code>${lines.join('\n')}</code></pre>`;
 	}

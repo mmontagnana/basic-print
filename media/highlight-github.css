@@ -87,3 +87,17 @@
 
 .hljs-emphasis { font-style: italic; }
 .hljs-strong { font-weight: 700; }
+
+/* CSV source with its columns coloured as Rainbow CSV colours them
+   (basicprint.csvRainbow), on Rainbow CSV's scopes in GitHub's colours:
+   text, keyword, function, comment, string, parameter, number, type, bold
+   text, error. */
+.rainbow2 { color: #cf222e; }
+.rainbow3 { color: #6639ba; }
+.rainbow4 { color: #6a737d; }
+.rainbow5 { color: #0a3069; }
+.rainbow6 { color: #953800; }
+.rainbow7 { color: #0550ae; }
+.rainbow8 { color: #116329; }
+.rainbow9 { font-weight: 600; }
+.rainbow10 { color: #82071e; }

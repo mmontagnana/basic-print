@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.11.0
+
+- **Print Source** of a CSV colours each column as Rainbow CSV does, in the colours of `basicprint.colors`: the theme's, or GitHub's. A quoted field running across lines keeps its column's colour throughout. New setting `basicprint.csvRainbow`: `auto`, the default, colours when Rainbow CSV is installed, as the editor then shows the columns; `on` and `off` whatever is installed. The table printout is unchanged.
+
 ## 0.10.2
 
 - Printed Markdown source: a fenced block, such as ` ```ts `, has its code highlighted in its language, as in the editor, instead of all in one colour, and its fences in the colour of Markdown punctuation. The indented continuation of a list item prints as text: highlight.js took it, and the lines after it, for a code block. List markers take the theme's colour for them.

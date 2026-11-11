@@ -93,11 +93,16 @@ function nextSignificant(text: string, i: number): string {
  * highlight.js class cannot express, so they are passed over.
  */
 export function colorOfScope(theme: ColorTheme, scope: string): string | undefined {
+	return settingOfScope(theme, scope, 'foreground');
+}
+
+/** As `colorOfScope`, for any one setting: a rule can set the style and not the colour. */
+export function settingOfScope(theme: ColorTheme, scope: string, key: 'foreground' | 'fontStyle'): string | undefined {
 	let best: string | undefined;
 	let bestDepth = 0;
 	for (const rule of theme.tokenColors) {
-		const color = rule.settings?.foreground;
-		if (!color || rule.scope === undefined) { continue; }
+		const color = rule.settings?.[key];
+		if (color === undefined || rule.scope === undefined) { continue; }
 		const selectors = Array.isArray(rule.scope) ? rule.scope : rule.scope.split(',');
 		for (const raw of selectors) {
 			const selector = raw.trim();
@@ -123,7 +128,7 @@ export function colorOfScope(theme: ColorTheme, scope: string): string | undefin
  * italics are not the theme's: on a black-and-white printer every hue turns
  * the same grey, and comments, keywords and function names have to stay apart.
  */
-const CODE_CLASSES: { selectors: string[]; scopes: string[]; style?: string }[] = [
+const CODE_CLASSES: { selectors: string[]; scopes: string[]; style?: string; themeStyle?: boolean }[] = [
 	{ selectors: ['.hljs-comment'], scopes: ['comment'], style: 'font-style: italic;' },
 	// Markdown: the text of a `>` quote, and code in backticks or indented. The
 	// scopes in full, as VS Code's Markdown grammar gives them: a theme may set
@@ -155,6 +160,14 @@ const CODE_CLASSES: { selectors: string[]; scopes: string[]; style?: string }[] 
 	{ selectors: ['.hljs-operator'], scopes: ['keyword.operator'] },
 	{ selectors: ['.hljs-subst'], scopes: [] },
 	{ selectors: ['.hljs-addition'], scopes: ['markup.inserted'] },
+	// Not highlight.js's: the columns of CSV source, by csvSource.ts, on the
+	// scopes of Rainbow CSV's grammar. Rainbow CSV shows them in the theme's
+	// style too, so these take its italics and weights, and no others.
+	...[
+		'rainbow1', 'keyword.rainbow2', 'entity.name.function.rainbow3', 'comment.rainbow4', 'string.rainbow5',
+		'variable.parameter.rainbow6', 'constant.numeric.rainbow7', 'entity.name.type.rainbow8',
+		'markup.bold.rainbow9', 'invalid.rainbow10',
+	].map((scope, i) => ({ selectors: [`.rainbow${i + 1}`], scopes: [scope], themeStyle: true })),
 	{ selectors: ['.hljs-deletion'], scopes: ['markup.deleted'] },
 ];
 
@@ -166,16 +179,27 @@ const CODE_CLASSES: { selectors: string[]; scopes: string[]; style?: string }[] 
  */
 export function highlightCss(theme: ColorTheme, themeName: string): string {
 	const text = theme.colors['editor.foreground'] ?? theme.colors['foreground'];
-	const rules = CODE_CLASSES.map(({ selectors, scopes, style }) => {
+	const rules = CODE_CLASSES.map(({ selectors, scopes, style, themeStyle }) => {
 		const found = scopes.length > 0 ? firstColor(theme, scopes) : text;
 		const color = found ? onPaper(found) : undefined;
-		const declarations = [color ? `color: ${color};` : '', style ?? ''].filter(Boolean).join(' ');
+		const own = themeStyle ? fontStyleCss(settingOfScope(theme, scopes[0], 'fontStyle')) : '';
+		const declarations = [color ? `color: ${color};` : '', style ?? '', own].filter(Boolean).join(' ');
 		return declarations ? `${selectors.join(', ')} { ${declarations} }` : '';
 	});
 	return [`/* Syntax colours of ${themeName.replace(/\*\//g, '')}, tuned for paper. */`,
 		...rules.filter(Boolean),
 		'.hljs-emphasis { font-style: italic; }',
 		'.hljs-strong { font-weight: 700; }'].join('\n');
+}
+
+/** A TextMate `fontStyle`, such as `bold italic`, as CSS. */
+function fontStyleCss(fontStyle: string | undefined): string {
+	const words = fontStyle?.split(/\s+/) ?? [];
+	return [
+		words.includes('italic') ? 'font-style: italic;' : '',
+		words.includes('bold') ? 'font-weight: 600;' : '',
+		words.includes('underline') ? 'text-decoration: underline;' : '',
+	].filter(Boolean).join(' ');
 }
 
 function firstColor(theme: ColorTheme, scopes: string[]): string | undefined {

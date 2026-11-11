@@ -6,7 +6,7 @@
     "type": "git",
     "url": "https://github.com/mmontagnana/basic-print.git"
   },
-  "version": "0.10.2",
+  "version": "0.11.0",
   "private": true,
   "publisher": "marcom",
   "license": "MIT",
@@ -131,6 +131,21 @@
             "The colours of the theme on screen if it is a light one, else of the light theme in `workbench.preferredLightColorTheme`, for code and diagrams alike, as VS Code's Markdown preview colours diagrams."
           ],
           "markdownDescription": "Colours of highlighted code, in source printouts and in Markdown code blocks, and of Mermaid diagrams. Always light ones: paper is white. Code colours too pale for paper are darkened."
+        },
+        "basicprint.csvRainbow": {
+          "type": "string",
+          "default": "auto",
+          "enum": [
+            "auto",
+            "on",
+            "off"
+          ],
+          "markdownEnumDescriptions": [
+            "On when the Rainbow CSV extension is installed, as the editor then shows the columns coloured.",
+            "Always, Rainbow CSV or not.",
+            "Never: CSV source prints in one colour."
+          ],
+          "markdownDescription": "Colour each column of CSV source as Rainbow CSV does, when printing with **Print Source**. The colours follow `basicprint.colors`. The table printout is not affected."
         },
         "basicprint.filePathHeading": {
           "type": "boolean",

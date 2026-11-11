@@ -58,6 +58,11 @@ paper, by a rough count of characters, prints in landscape: the stylesheet
 fixes the page size, which takes the orientation away from the print dialog.
 A selection prints the selected rows under the file's header.
 
+`Print Source` prints the CSV as text instead, each column in its colour as
+Rainbow CSV colours them, when that extension is installed: the colours of
+`basicprint.colors`, a field running across lines in its column's colour
+throughout. `basicprint.csvRainbow` turns this on or off whatever is installed.
+
 ### Mermaid
 
 A ` ```mermaid ` block, or a `::: mermaid` one, prints as the drawn diagram, not as its source. Mermaid
@@ -123,6 +128,7 @@ both `Print` and `Print Source` are in the preview's own right-click menu.
 | `basicprint.fontSize`        | `9`     | Point size for printed source code.                                                                                                                                                        |
 | `basicprint.markdownFontSize`| `11`    | Point size for printed Markdown text; its code is two points smaller.                                                                                                                      |
 | `basicprint.colors`          | `github`| Colours of code and diagrams: `github`, or `editor` for those of the theme on screen if light, else of `workbench.preferredLightColorTheme`, as the Markdown preview colours diagrams.     |
+| `basicprint.csvRainbow`      | `auto`  | Columns of CSV source coloured as Rainbow CSV does, with `Print Source`: `auto` when Rainbow CSV is installed, `on`, `off`.                                                               |
 | `basicprint.filePathHeading` | `true`  | Print the file path at the top.                                                                                                                                                            |
 | `basicprint.pageNumbers`     | `true`  | Number the pages in the bottom margin, `3 / 12`.                                                                                                                                           |
 

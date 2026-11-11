@@ -2,10 +2,12 @@ import * as fs from 'fs';
 import * as path from 'path';
 import * as vscode from 'vscode';
 import { csvKind, csvTable, hasHeader, parseCsv, sniffDelimiter } from './csv';
+import { rainbowCsv } from './csvSource';
 import { buildDocument } from './html';
 import { mermaidScripts, transformMermaid } from './mermaid';
 import { cleanOldTempFiles, openForPrinting } from './open';
-import { renderCode, renderMarkdown } from './render';
+import { codeTable, renderCode, renderMarkdown } from './render';
+import { splitHighlightedLines } from './lines';
 import { highlightCss, loadTheme, mermaidThemeVariables } from './theme';
 
 /** What is to be printed: a document, and optionally one range of it. */
@@ -49,7 +51,8 @@ async function printDocument(
 	// `asSource` sends Markdown and CSV down the code path instead: the file
 	// printed as what it is written in, highlighted and numbered like any other source.
 	const isMarkdown = doc.languageId === 'markdown' && !asSource;
-	const csv = asSource ? undefined : csvKind(doc.uri.path, doc.languageId);
+	const csvFile = csvKind(doc.uri.path, doc.languageId);
+	const csv = asSource ? undefined : csvFile;
 	const source = range ? doc.getText(range) : doc.getText();
 	// Markdown needs the highlighting colours too: its fenced blocks come back
 	// from the renderer already carrying hljs spans.
@@ -99,9 +102,20 @@ async function printDocument(
 	} else {
 		const fontSize = config.get<number>('fontSize', 9);
 		styles.push(readMedia(context, 'code.css'), `:root { --md-size-code: ${fontSize}pt; }`);
-		body = await renderCode(source, doc.languageId,
-			(range ? range.start.line : 0) + 1, config.get<boolean>('lineNumbers', true),
-			tabSize);
+		const firstLine = range ? range.start.line : 0;
+		const lineNumbers = config.get<boolean>('lineNumbers', true);
+		if (csvFile && rainbow(config)) {
+			// Columns are counted from the start of the file, so the whole of it is
+			// coloured and the selected lines cut out after: a selection starting
+			// halfway through a row, or inside a quoted field, still lines up.
+			const all = doc.getText();
+			const lines = splitHighlightedLines(rainbowCsv(all, csvFile.delimiter ?? sniffDelimiter(all)));
+			const last = range && !(range.end.character === 0 && range.end.line > range.start.line)
+				? range.end.line : (range ? range.end.line - 1 : lines.length - 1);
+			body = codeTable(lines.slice(firstLine, last + 1), firstLine + 1, lineNumbers, tabSize);
+		} else {
+			body = await renderCode(source, doc.languageId, firstLine + 1, lineNumbers, tabSize);
+		}
 	}
 
 	const label = doc.isUntitled ? doc.uri.path : vscode.workspace.asRelativePath(doc.uri, false);
@@ -208,6 +222,19 @@ function readStylesheet(
 		}
 	}
 	return readMedia(context, 'print.css');
+}
+
+/**
+ * Whether CSV source prints with its columns coloured, as Rainbow CSV colours
+ * them: by default when that extension is installed, since the editor then
+ * shows them so; `on` and `off` whatever is installed.
+ */
+function rainbow(config: vscode.WorkspaceConfiguration): boolean {
+	const setting = config.get<string>('csvRainbow', 'auto');
+	if (setting === 'on' || setting === 'off') {
+		return setting === 'on';
+	}
+	return vscode.extensions.getExtension('mechatroner.rainbow-csv') !== undefined;
 }
 
 /**

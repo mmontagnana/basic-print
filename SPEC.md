@@ -240,7 +240,20 @@ a table. The content alone never makes a file a CSV.
   set `overflow-wrap: anywhere`. On every cell it would let the table squeeze
   columns until short words break.
 
-`basicprint.printSource` sends a CSV down the code path instead, like Markdown.
+`basicprint.printSource` sends a CSV down the code path instead, like Markdown,
+where it gets no highlighting, highlight.js knowing no CSV. Unless
+`basicprint.csvRainbow` says otherwise — by default, when Rainbow CSV is
+installed — its columns are coloured as Rainbow CSV colours them, and the
+renderer is not asked at all. `csvSource.ts`, pure and unit-tested, wraps
+every field, with the separator after it, in `rainbow1` to `rainbow10`, round
+again from the eleventh, changing not a character, with the separator the
+table would use. Quotes are read as RFC 4180 has them, so a quoted field
+running across lines keeps its column's colour, where Rainbow CSV's line-based
+grammar loses count. The whole file is coloured, and a selection's lines cut
+out after, so that its columns line up whatever line it starts on. The classes
+take their colours from Rainbow CSV's scopes (`keyword.rainbow2`,
+`comment.rainbow4`, ...) in the theme, its italics and weights with them, or
+from GitHub's palette.
 
 ## Line numbers
 
@@ -387,6 +400,7 @@ Configuration:
 | `basicprint.fontSize` | number | `9` | Point size for printed source code. |
 | `basicprint.markdownFontSize` | number | `11` | Point size for printed Markdown text. Code in it is printed two points smaller. Written as `:root` variables after the stylesheet. |
 | `basicprint.colors` | string | `github` | Colours of code and diagrams: `github`, or `editor` for those of `workbench.preferredLightColorTheme` (see Colours). |
+| `basicprint.csvRainbow` | string | `auto` | Colour the columns of CSV source as Rainbow CSV does: `auto` (when Rainbow CSV is installed), `on`, `off`. |
 | `basicprint.filePathHeading` | boolean | `true` | Print the file path as a heading at the top of the document. |
 | `basicprint.pageNumbers` | boolean | `true` | Number the pages in the bottom margin. Off appends `@page { @bottom-center { content: none; } }` after the stylesheet. |
 

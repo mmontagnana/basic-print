@@ -129,3 +129,19 @@ test('falls back along the list, and lays translucent lines on white', () => {
 	assert.equal(variables.lineColor, '#9d9d9d');
 	assert.equal(variables.textColor, '#333333');
 });
+
+test('colours CSV columns on Rainbow CSV\'s scopes, in the theme\'s own style', () => {
+	const theme = {
+		colors: {},
+		tokenColors: [
+			{ scope: 'keyword', settings: { foreground: '#8100c2' } },
+			{ scope: 'comment', settings: { foreground: '#6e7687', fontStyle: 'italic' } },
+			{ scope: 'markup.bold', settings: { fontStyle: 'bold' } },
+		],
+	};
+	const css = highlightCss(theme, 'x');
+	assert.match(css, /\.rainbow2 \{ color: #8100c2; \}/);
+	assert.match(css, /\.rainbow4 \{ color: #6e7687; font-style: italic; \}/);
+	assert.match(css, /\.rainbow9 \{ font-weight: 600; \}/);
+	assert.doesNotMatch(css, /\.rainbow1 /, 'no rule for the first column: the text colour');
+});
