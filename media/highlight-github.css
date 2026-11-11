@@ -6,10 +6,20 @@
    comments (italic), keywords and function names (bold) stay distinguishable
    even without colour.
    -------------------------------------------------------------------------- */
-.hljs-comment,
-.hljs-quote {
+.hljs-comment {
   color: #6a737d;
   font-style: italic;
+}
+
+/* Markdown: the text of a `>` quote, and code in backticks or indented, in
+   the colours GitHub's own highlight.js theme gives them. Not italic: a quote
+   is not a comment. */
+.hljs-quote {
+  color: #116329;
+}
+
+.hljs-code {
+  color: #6e7781;
 }
 
 .hljs-doctag,

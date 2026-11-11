@@ -67,13 +67,17 @@ const CLAUDE = {
 		{ scope: ['string'], settings: { foreground: '#008000' } },
 		{ scope: ['constant.numeric', 'constant.language'], settings: { foreground: '#008080' } },
 		{ scope: ['entity.name.function', 'support.function'], settings: { foreground: '#0051c2' } },
+		{ scope: ['markup.quote'], settings: { foreground: '#6e7687' } },
+		{ scope: ['markup.inline.raw.string.markdown'], settings: { foreground: '#b34a00' } },
 	],
 };
 
 test('writes code colours, with the weights a monochrome printer needs', () => {
 	const css = highlightCss(CLAUDE, 'Claude Light V2');
 	assert.match(css, /^\/\* Syntax colours of Claude Light V2/);
-	assert.match(css, /\.hljs-comment, \.hljs-quote \{ color: #6e7687; font-style: italic; \}/);
+	assert.match(css, /\.hljs-comment \{ color: #6e7687; font-style: italic; \}/);
+	assert.match(css, /\.hljs-quote \{ color: #6e7687; \}/, 'a Markdown quote, not italic');
+	assert.match(css, /\.hljs-code \{ color: #b34a00; \}/);
 	assert.match(css, /\.hljs-keyword, \.hljs-formula \{ color: #8100c2; font-weight: 600; \}/);
 	assert.match(css, /\.hljs-operator \{ color: #14181f; \}/);
 	assert.match(css, /\.hljs-title\.function_ \{ color: #0051c2; font-weight: 600; \}/);

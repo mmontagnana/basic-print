@@ -124,7 +124,12 @@ export function colorOfScope(theme: ColorTheme, scope: string): string | undefin
  * the same grey, and comments, keywords and function names have to stay apart.
  */
 const CODE_CLASSES: { selectors: string[]; scopes: string[]; style?: string }[] = [
-	{ selectors: ['.hljs-comment', '.hljs-quote'], scopes: ['comment'], style: 'font-style: italic;' },
+	{ selectors: ['.hljs-comment'], scopes: ['comment'], style: 'font-style: italic;' },
+	// Markdown: the text of a `>` quote, and code in backticks or indented. The
+	// scopes in full, as VS Code's Markdown grammar gives them: a theme may set
+	// its colour on the whole name, and a rule only matches a scope it begins.
+	{ selectors: ['.hljs-quote'], scopes: ['markup.quote.markdown'] },
+	{ selectors: ['.hljs-code'], scopes: ['markup.inline.raw.string.markdown', 'markup.raw.block.markdown'] },
 	{ selectors: ['.hljs-doctag', '.hljs-keyword', '.hljs-formula'], scopes: ['keyword.control', 'keyword', 'storage.type'], style: 'font-weight: 600;' },
 	{ selectors: ['.hljs-literal'], scopes: ['constant.language'] },
 	{ selectors: ['.hljs-string', '.hljs-meta .hljs-string'], scopes: ['string.quoted', 'string'] },
