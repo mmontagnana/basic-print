@@ -1,6 +1,8 @@
 import * as vscode from 'vscode';
 import { transformAlerts } from './alerts';
+import { escapeHtml } from './html';
 import { extractCodeInner, fenceFor, indentWidth, splitHighlightedLines } from './lines';
+import { refineMarkdownSource } from './markdownSource';
 
 /** languageId values the highlighter knows under another name. */
 const INFO_STRINGS: Record<string, string> = {
@@ -35,6 +37,17 @@ export async function renderMarkdown(input: vscode.TextDocument | string): Promi
 	return transformAlerts(await render(input));
 }
 
+/**
+ * Code highlighted in a language, as the inner HTML of its `<code>`. A fence
+ * some plugin claims, as the Mermaid one claims ```` ```mermaid ````, comes back
+ * as something other than code, and the text is then printed as it is.
+ */
+async function highlight(text: string, info: string): Promise<string> {
+	const fence = fenceFor(text);
+	const rendered = await render(`${fence}${info}\n${text}\n${fence}`);
+	return rendered.includes('<code') ? extractCodeInner(rendered) : escapeHtml(text);
+}
+
 export async function renderCode(
 	source: string,
 	languageId: string,
@@ -42,11 +55,13 @@ export async function renderCode(
 	lineNumbers: boolean,
 	tabSize: number,
 ): Promise<string> {
-	const info = INFO_STRINGS[languageId] ?? languageId;
 	const text = source.replace(/\r?\n$/, '');
-	const fence = fenceFor(text);
-	const html = await render(`${fence}${info}\n${text}\n${fence}`);
-	const lines = splitHighlightedLines(extractCodeInner(html));
+	let html = await highlight(text, INFO_STRINGS[languageId] ?? languageId);
+	// Markdown source carries code of its own, which highlight.js lumps together.
+	if (languageId === 'markdown') {
+		html = await refineMarkdownSource(html, highlight);
+	}
+	const lines = splitHighlightedLines(html);
 
 	if (!lineNumbers) {
 		return `<pre class="basicprint-plain"><code>${lines.join('\n')}</code></pre>`;

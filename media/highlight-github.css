@@ -11,14 +11,16 @@
   font-style: italic;
 }
 
-/* Markdown: the text of a `>` quote, and code in backticks or indented, in
-   the colours GitHub's own highlight.js theme gives them. Not italic: a quote
-   is not a comment. */
+/* Markdown: the text of a `>` quote, code in backticks, and the fences of a
+   fenced block (`basicprint-fence`, set by the extension), in the colours
+   GitHub's own highlight.js theme gives them. Not italic: a quote is not a
+   comment. */
 .hljs-quote {
   color: #116329;
 }
 
-.hljs-code {
+.hljs-code,
+.basicprint-fence {
   color: #6e7781;
 }
 

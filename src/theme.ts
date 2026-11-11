@@ -130,12 +130,15 @@ const CODE_CLASSES: { selectors: string[]; scopes: string[]; style?: string }[] 
 	// its colour on the whole name, and a rule only matches a scope it begins.
 	{ selectors: ['.hljs-quote'], scopes: ['markup.quote.markdown'] },
 	{ selectors: ['.hljs-code'], scopes: ['markup.inline.raw.string.markdown', 'markup.raw.block.markdown'] },
+	// Not highlight.js's: the fences of a fenced block, told apart by markdownSource.ts.
+	{ selectors: ['.basicprint-fence'], scopes: ['punctuation.definition.markdown'] },
 	{ selectors: ['.hljs-doctag', '.hljs-keyword', '.hljs-formula'], scopes: ['keyword.control', 'keyword', 'storage.type'], style: 'font-weight: 600;' },
 	{ selectors: ['.hljs-literal'], scopes: ['constant.language'] },
 	{ selectors: ['.hljs-string', '.hljs-meta .hljs-string'], scopes: ['string.quoted', 'string'] },
 	{ selectors: ['.hljs-regexp'], scopes: ['string.regexp', 'string'] },
 	{ selectors: ['.hljs-number'], scopes: ['constant.numeric'] },
-	{ selectors: ['.hljs-symbol', '.hljs-bullet'], scopes: ['constant.other.symbol', 'markup.list', 'constant'] },
+	{ selectors: ['.hljs-symbol'], scopes: ['constant.other.symbol', 'constant'] },
+	{ selectors: ['.hljs-bullet'], scopes: ['punctuation.definition.list.begin.markdown', 'markup.list', 'constant.other.symbol'] },
 	{ selectors: ['.hljs-link'], scopes: ['markup.underline.link'] },
 	{ selectors: ['.hljs-name', '.hljs-selector-tag'], scopes: ['entity.name.tag'] },
 	{ selectors: ['.hljs-attr', '.hljs-attribute'], scopes: ['entity.other.attribute-name', 'support.type.property-name'] },

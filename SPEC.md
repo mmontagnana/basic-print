@@ -195,7 +195,18 @@ Two things to get right:
   `javascriptreact` → `jsx`, `jsonc` → `json`, `dockerfile` → `docker`,
   `plaintext` → no info string. Pass the `languageId` through unchanged when it
   is not in the table. An unknown language must degrade to unhighlighted
-  monospace text, never to an error.
+  monospace text, never to an error. So must a fence a plugin claims, as the
+  Mermaid one claims `mermaid`: the render comes back with no `<code>`, and the
+  text is printed as it is.
+- **Markdown source.** highlight.js puts code in backticks, an indented block and
+  a fenced block, fences included, each in one `hljs-code` span, where the
+  editor's grammar tells them apart. `markdownSource.ts`, pure and unit-tested,
+  rewrites those spans: code in backticks keeps its span; an indented block
+  loses it, since highlight.js takes the continuation of a list item for one,
+  down to the next blank line; a fenced block has its body highlighted in the
+  language of its info string, one more render, as the editor embeds that
+  language, and its fences marked `basicprint-fence`, coloured as the theme's
+  Markdown punctuation.
 
 ### CSV path
 

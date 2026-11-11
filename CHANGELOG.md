@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.2
+
+- Printed Markdown source: a fenced block, such as ` ```ts `, has its code highlighted in its language, as in the editor, instead of all in one colour, and its fences in the colour of Markdown punctuation. The indented continuation of a list item prints as text: highlight.js took it, and the lines after it, for a code block. List markers take the theme's colour for them.
+
 ## 0.10.1
 
 - Printed Markdown source: a `>` quote is no longer grey and italic like a comment. With `basicprint.colors` set to `editor` it takes the theme's colour for quotes; with `github`, GitHub's green. Code in backticks takes the theme's colour for inline code, or GitHub's grey; it was the colour of the text. Inside a quote it stays the quote's colour: highlight.js does not pick it out there.
