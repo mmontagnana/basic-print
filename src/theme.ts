@@ -262,6 +262,23 @@ export function mermaidThemeVariables(colors: Record<string, string>): Record<st
 	return variables;
 }
 
+/**
+ * The backgrounds of a diff in a theme's colours, as custom properties for
+ * diff.css: changed lines, and the words changed in them on top. A theme that
+ * leaves them out gets VS Code's own defaults for light themes, as on screen.
+ */
+export function diffColorsCss(colors: Record<string, string>): string {
+	const map: [string, string, string][] = [
+		['--diff-inserted-line', 'diffEditor.insertedLineBackground', '#9bb95533'],
+		['--diff-removed-line', 'diffEditor.removedLineBackground', '#ff000033'],
+		['--diff-inserted-text', 'diffEditor.insertedTextBackground', '#9ccc2c40'],
+		['--diff-removed-text', 'diffEditor.removedTextBackground', '#ff000033'],
+	];
+	const declarations = map.map(([property, key, fallback]) =>
+		`${property}: ${parseColor(colors[key]) ? colors[key].trim() : fallback};`);
+	return `:root { ${declarations.join(' ')} }`;
+}
+
 type Rgb = [number, number, number];
 
 /** `#rgb`, `#rgba`, `#rrggbb` or `#rrggbbaa`, laid on white; anything else is not a colour here. */

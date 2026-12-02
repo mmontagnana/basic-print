@@ -78,6 +78,32 @@ VS Code's Markdown preview maps them. A
 diagram that asks for a theme of its own, such as `theme: 'neutral'` in its front
 matter, gets that one. A diagram Mermaid cannot read prints as its source.
 
+### Diffs
+
+A diff — the changes of a file in Source Control, a commit, a GitHub pull
+request — prints as a diff, whichever of the two sides has the focus, and inline
+however the editor shows it: two versions side by side would only confuse on
+paper. Removed lines are red and marked `-`, added lines green and marked `+`,
+the words that changed in them a darker shade, and each line carries its number
+in the old version and in the new, as in VS Code's inline view. Only the changes
+print, with the lines around them; a stretch of unchanged lines becomes one row,
+"⋯ 120 unchanged lines". The diff editor's own settings decide as on screen:
+`diffEditor.ignoreTrimWhitespace`, and the context and the shortest stretch left
+out of `diffEditor.hideUnchangedRegions`. The code is highlighted as by `Print
+Source`, Markdown and CSV included; the reds and greens are GitHub's, or, with
+`basicprint.colors` set to `editor`, the theme's.
+
+The multi-file diff editor — a commit's changes, or "View All Changes" in
+Source Control — prints all its files, one after the other under the tab's
+label, each under its path, marked *added* or *deleted* when it is. A binary
+file, such as an image, gets a line saying it is not shown. VS Code does not
+pass the files added or deleted on to extensions, so they are asked of Git: in
+a multi-file diff that is not Git's, such as a pull request's, they are missing.
+
+The extension compares the two versions itself, as `git diff` does: VS Code does
+not lend its own comparison to extensions. It nearly always marks the same
+lines; on a block heavily rewritten it may group them a little differently.
+
 ## Install
 
 ```sh
@@ -100,7 +126,8 @@ code --install-extension basic-print-*.vsix --force
 | `Basic Print: Print Selection` | The selection |
 | `Basic Print: Print Source` | The same, but Markdown and CSV are printed as source rather than rendered |
 
-`Print` is the toolbar button next to the tabs. The context menu, next to
+`Print` is the toolbar button next to the tabs, there only on what it can
+print: text files, Markdown previews and PDFs. The context menu, next to
 Paste, shows whichever of the two fits: `Print Selection` when something is
 selected, `Print` when nothing is.
 
@@ -116,6 +143,10 @@ Printing works from the Markdown preview as well — from `Open Preview` and fro
 `.md` reopened with the "Markdown Preview" or "Markdown Editor" editors. The file
 behind the preview is printed exactly as if it had been the active editor, and
 both `Print` and `Print Source` are in the preview's own right-click menu.
+
+A PDF, in VS Code's own preview since 1.149 or in another extension's, is sent
+to the browser of `basicprint.browserPath` as it is, ready for `Cmd+P`. With the
+setting empty it opens in the application macOS opens PDFs with, usually Preview.
 
 ## Settings
 

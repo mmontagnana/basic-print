@@ -1,0 +1,71 @@
+/* --------------------------------------------------------------------------
+   An inline diff, on top of code.css: two columns of line numbers, old and
+   new, a sign, and the line on the background of its change. The colours are
+   GitHub's, unless the theme's are set as custom properties. The signs are
+   what tells the changes apart on a black-and-white printer.
+   -------------------------------------------------------------------------- */
+table.basicprint-diff td.ln {
+  width: 2.8em;
+  min-width: 2.8em;
+  padding-right: 0.6em;
+}
+
+table.basicprint-diff td.sign {
+  width: 1.4em;
+  min-width: 1.4em;
+  text-align: center;
+  color: var(--md-fg-muted);
+  white-space: pre;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+table.basicprint-diff tbody tr.ins td {
+  background: var(--diff-inserted-line, #e6ffec);
+}
+
+table.basicprint-diff tbody tr.del td {
+  background: var(--diff-removed-line, #ffebe9);
+}
+
+table.basicprint-diff .diff-ins {
+  background: var(--diff-inserted-text, #abf2bc);
+}
+
+table.basicprint-diff .diff-del {
+  background: var(--diff-removed-text, #ff818266);
+}
+
+/* A stretch of unchanged lines left out. */
+table.basicprint-diff tbody tr.skip td {
+  padding: 0.25em 0;
+  text-align: center;
+  font-style: italic;
+  color: var(--md-fg-muted);
+  background: var(--md-surface);
+}
+
+/* The multi-file diff editor: each file under its path, which stays with the
+   first lines of its changes. */
+h2.basicprint-diff-file {
+  margin: 1.6em 0 0.5em;
+  padding-bottom: 0.2em;
+  border-bottom: var(--md-rule);
+  font-family: var(--md-font-mono);
+  font-size: var(--md-size-base);
+  font-weight: 600;
+  break-after: avoid;
+  page-break-after: avoid;
+}
+
+h2.basicprint-diff-file span {
+  margin-left: 0.6em;
+  font-weight: 400;
+  font-style: italic;
+  color: var(--md-fg-muted);
+}
+
+p.basicprint-diff-note {
+  font-style: italic;
+  color: var(--md-fg-muted);
+}

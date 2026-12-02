@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.12.0
+
+- A PDF prints too: `Print`, on VS Code 1.149's new PDF preview or on another extension's, opens the file as it is in the browser of `basicprint.browserPath`, ready for `Cmd+P`. It warned that there was no active editor to print.
+- A diff prints as a diff: removed lines in red, added lines in green, the words changed in them darker, inline, with the old and the new line numbers. Only the changes, with three lines around each, as the diff editor's `hideUnchangedRegions` settings have it; a stretch left out prints as "⋯ 120 unchanged lines". Changes in blanks at the ends of lines are left out, as `diffEditor.ignoreTrimWhitespace` asks by default. The colours follow `basicprint.colors`. It printed the side that had the focus, usually the new version.
+- The multi-file diff editor, a commit's changes or "View All Changes", prints all its files in one printout, each under its path, marked *added* or *deleted* when it is: those two VS Code leaves out of what it tells extensions, so they are asked of Git.
+- The toolbar button shows only where there is something it can print: text files, Markdown previews, PDFs. On images, Settings, extension pages, notebooks and chats it is gone.
+
 ## 0.11.0
 
 - **Print Source** of a CSV colours each column as Rainbow CSV does, in the colours of `basicprint.colors`: the theme's, or GitHub's. A quoted field running across lines keeps its column's colour throughout. New setting `basicprint.csvRainbow`: `auto`, the default, colours when Rainbow CSV is installed, as the editor then shows the columns; `on` and `off` whatever is installed. The table printout is unchanged.

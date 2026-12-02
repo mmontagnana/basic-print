@@ -3,12 +3,14 @@ import * as path from 'path';
 import * as vscode from 'vscode';
 import { csvKind, csvTable, hasHeader, parseCsv, sniffDelimiter } from './csv';
 import { rainbowCsv } from './csvSource';
-import { buildDocument } from './html';
+import { diffRows, diffTable } from './diff';
+import { completeFromGit, DiffFile } from './git';
+import { buildDocument, escapeHtml } from './html';
 import { mermaidScripts, transformMermaid } from './mermaid';
-import { cleanOldTempFiles, openForPrinting } from './open';
-import { codeTable, renderCode, renderMarkdown } from './render';
+import { cleanOldTempFiles, openForPrinting, openInBrowser } from './open';
+import { codeTable, highlightLines, renderCode, renderMarkdown } from './render';
 import { splitHighlightedLines } from './lines';
-import { highlightCss, loadTheme, mermaidThemeVariables } from './theme';
+import { diffColorsCss, highlightCss, loadTheme, mermaidThemeVariables } from './theme';
 
 /** What is to be printed: a document, and optionally one range of it. */
 interface Target {
@@ -17,17 +19,49 @@ interface Target {
 	tabSize: number;
 }
 
+/**
+ * What a diff editor compares: one file's two versions, or many files' in the
+ * multi-file diff editor, a side missing for a file added or deleted. And the
+ * tab's label, which says what they are.
+ */
+interface DiffTarget {
+	files: DiffFile[];
+	label: string;
+	multi: boolean;
+}
+
+/** One file of a diff, ready to print. */
+interface DiffSection {
+	uri: vscode.Uri;
+	file: string;
+	status?: 'added' | 'deleted';
+	html: string;
+	tabSize: number;
+}
+
 export function activate(context: vscode.ExtensionContext) {
 	void cleanOldTempFiles();
 
 	const print = (useSelection: boolean, asSource = false) => async () => {
-		const editor = vscode.window.activeTextEditor;
-		const target = editor ? targetOfEditor(editor, useSelection) : await targetOfActiveMarkdownPreview();
-		if (!target) {
-			vscode.window.showWarningMessage(`No active editor to print.${activeTabHint()}`);
-			return;
-		}
 		try {
+			// A PDF is printable already: it goes to the browser as it is.
+			const pdf = activePdf();
+			if (pdf) {
+				await openInBrowser(pdf.fsPath, vscode.workspace.getConfiguration('basicprint').get<string>('browserPath', ''));
+				return;
+			}
+			// A diff prints as a diff, whichever side has the focus.
+			const diff = await activeDiff();
+			if (diff) {
+				await printDiff(context, diff);
+				return;
+			}
+			const editor = vscode.window.activeTextEditor;
+			const target = editor ? targetOfEditor(editor, useSelection) : await targetOfActiveMarkdownPreview();
+			if (!target) {
+				vscode.window.showWarningMessage(`No active editor to print.${activeTabHint()}`);
+				return;
+			}
 			await printDocument(context, target, asSource);
 		} catch (error) {
 			vscode.window.showErrorMessage(`Printing failed: ${error instanceof Error ? error.message : error}`);
@@ -57,12 +91,7 @@ async function printDocument(
 	// Markdown needs the highlighting colours too: its fenced blocks come back
 	// from the renderer already carrying hljs spans.
 	const colors = printColors(context, config);
-	const styles = [readStylesheet(context, config, isMarkdown), colors.css,
-		`:root { --md-tab-size: ${tabSize}; }`];
-	// The footer is a margin box in print.css; a later @page rule empties it.
-	if (!config.get<boolean>('pageNumbers', true)) {
-		styles.push('@page { @bottom-center { content: none; } }');
-	}
+	const styles = pageStyles(context, config, colors.css, isMarkdown, tabSize);
 	let body: string;
 	let scripts: string | undefined;
 
@@ -100,8 +129,7 @@ async function printDocument(
 		}
 		body = table.html;
 	} else {
-		const fontSize = config.get<number>('fontSize', 9);
-		styles.push(readMedia(context, 'code.css'), `:root { --md-size-code: ${fontSize}pt; }`);
+		styles.push(...codeStyles(context, config));
 		const firstLine = range ? range.start.line : 0;
 		const lineNumbers = config.get<boolean>('lineNumbers', true);
 		if (csvFile && rainbow(config)) {
@@ -131,6 +159,142 @@ async function printDocument(
 		autoPrint: config.get<boolean>('autoPrint', false),
 	});
 	await openForPrinting(html, path.basename(doc.uri.path), config.get<string>('browserPath', ''));
+}
+
+/**
+ * A diff, inline: the changes with the lines around them, the old lines red
+ * and the new green, the words that changed in them darker, numbered on both
+ * sides as VS Code's inline view numbers them. It honours the diff editor's own
+ * settings, so it leaves out what the screen leaves out. Markdown and CSV
+ * print as source: a diff is a diff of the text. The multi-file diff editor's
+ * files print one after the other, under the tab's label.
+ */
+async function printDiff(context: vscode.ExtensionContext, { files, label, multi }: DiffTarget): Promise<void> {
+	const config = vscode.workspace.getConfiguration('basicprint');
+	// The focused side's editor knows the tab size; in the multi-file editor it is just one of many files.
+	const editor = multi ? undefined : vscode.window.activeTextEditor;
+	const sections: DiffSection[] = [];
+	for (const file of files) {
+		sections.push(await diffSection(config, file, editor));
+	}
+	if (sections.length === 0) {
+		vscode.window.showWarningMessage('No changes to print.');
+		return;
+	}
+	const colors = printColors(context, config);
+	const styles = [...pageStyles(context, config, colors.css, false, sections[0].tabSize), ...codeStyles(context, config),
+		readMedia(context, 'diff.css')];
+	const withHeading = config.get<boolean>('filePathHeading', true);
+
+	let title: string;
+	let heading: string;
+	let body: string;
+	if (multi) {
+		title = label;
+		heading = label;
+		body = sections.map(section => `<h2 class="basicprint-diff-file">${escapeHtml(section.file)}`
+			+ `${section.status ? ` <span>${section.status}</span>` : ''}</h2>\n${section.html}`).join('\n');
+	} else {
+		// The tab's label is the file name and what is compared, `extension.ts (Working Tree)`.
+		const [section] = sections;
+		title = path.basename(section.uri.path);
+		const versions = label.startsWith(title) ? label.slice(title.length).trim() : label;
+		heading = `${section.file}  ·  changes${versions ? ` ${versions}` : ''}`;
+		body = section.html;
+	}
+	const folder = vscode.workspace.workspaceFolders?.[0]?.uri;
+	const html = buildDocument({
+		title,
+		baseHref: folder ? `${folder.toString()}/` : 'file:///',
+		styles,
+		heading: withHeading ? heading : undefined,
+		body,
+		autoPrint: config.get<boolean>('autoPrint', false),
+	});
+	await openForPrinting(html, multi ? 'changes' : title, config.get<string>('browserPath', ''));
+}
+
+async function diffSection(
+	config: vscode.WorkspaceConfiguration,
+	{ original, modified }: DiffFile,
+	editor: vscode.TextEditor | undefined,
+): Promise<DiffSection> {
+	const uri = (modified ?? original)!;
+	const file = uri.scheme === 'untitled' ? uri.path
+		: vscode.workspace.asRelativePath(uri.scheme === 'file' ? uri : vscode.Uri.file(uri.path), false);
+	const status = !original ? 'added' : !modified ? 'deleted' : undefined;
+	let oldDoc: vscode.TextDocument | undefined;
+	let newDoc: vscode.TextDocument | undefined;
+	try {
+		[oldDoc, newDoc] = await Promise.all([original, modified].map(u => u && vscode.workspace.openTextDocument(u)));
+	} catch (error) {
+		// An image, a PDF: VS Code will not open a binary file as text.
+		const reason = error instanceof Error ? error.message : String(error);
+		return { uri, file, status, tabSize: 4, html: `<p class="basicprint-diff-note">Not shown: ${escapeHtml(reason)}</p>` };
+	}
+	const doc = (newDoc ?? oldDoc)!;
+	const tabSize = editor ? tabSizeOf(editor) : configuredTabSize(doc);
+
+	const settings = vscode.workspace.getConfiguration('diffEditor', uri);
+	const options = {
+		ignoreTrimWhitespace: settings.get<boolean>('ignoreTrimWhitespace', true),
+		context: settings.get<number>('hideUnchangedRegions.contextLineCount', 3),
+		minimumHidden: settings.get<number>('hideUnchangedRegions.minimumLineCount', 3),
+	};
+	const oldText = oldDoc?.getText() ?? '';
+	const newText = newDoc?.getText() ?? '';
+	const oldLines = textLines(oldText);
+	const newLines = textLines(newText);
+	const rows = diffRows(oldLines, newLines, options);
+
+	let html: string;
+	if (rows.every(row => row.kind === 'equal')) {
+		html = `<p class="basicprint-diff-note">No changes${options.ignoreTrimWhitespace && oldText !== newText ? ', blanks at the ends of lines aside' : ''}.</p>`;
+	} else {
+		// Each version is highlighted whole, so a comment or string running
+		// across lines keeps its colour, and the lines are taken from there.
+		const csvFile = csvKind(doc.uri.path, doc.languageId);
+		const highlight = async (text: string, lines: string[]) => {
+			if (lines.length === 0) {
+				return [];
+			}
+			const highlighted = csvFile && rainbow(config)
+				? splitHighlightedLines(rainbowCsv(text, csvFile.delimiter ?? sniffDelimiter(text)))
+				: await highlightLines(text, doc.languageId);
+			// The highlighter drops a last empty line; anything else amiss, and the lines go plain.
+			return highlighted.length > lines.length ? lines.map(escapeHtml)
+				: [...highlighted, ...new Array<string>(lines.length - highlighted.length).fill('')];
+		};
+		const [oldHtml, newHtml] = await Promise.all([highlight(oldText, oldLines), highlight(newText, newLines)]);
+		html = diffTable(rows, oldHtml, newHtml, config.get<boolean>('lineNumbers', true), tabSize);
+	}
+	// Files in one printout may be indented differently.
+	return { uri, file, status, tabSize, html: `<div style="--md-tab-size: ${tabSize}">${html}</div>` };
+}
+
+/** The lines of a text, without the empty one a final line break would add. */
+function textLines(text: string): string[] {
+	return text === '' ? [] : text.replace(/\r?\n$/, '').split(/\r?\n/);
+}
+
+/** The stylesheet, the colours, the tab size and the page numbers: what every printout has. */
+function pageStyles(
+	context: vscode.ExtensionContext,
+	config: vscode.WorkspaceConfiguration,
+	colorsCss: string,
+	isMarkdown: boolean,
+	tabSize: number,
+): string[] {
+	const styles = [readStylesheet(context, config, isMarkdown), colorsCss, `:root { --md-tab-size: ${tabSize}; }`];
+	// The footer is a margin box in print.css; a later @page rule empties it.
+	if (!config.get<boolean>('pageNumbers', true)) {
+		styles.push('@page { @bottom-center { content: none; } }');
+	}
+	return styles;
+}
+
+function codeStyles(context: vscode.ExtensionContext, config: vscode.WorkspaceConfiguration): string[] {
+	return [readMedia(context, 'code.css'), `:root { --md-size-code: ${config.get<number>('fontSize', 9)}pt; }`];
 }
 
 function targetOfEditor(editor: vscode.TextEditor, useSelection: boolean): Target {
@@ -168,6 +332,41 @@ async function targetOfActiveMarkdownPreview(): Promise<Target | undefined> {
 		}
 		const editor = vscode.window.activeTextEditor;
 		return editor ? targetOfEditor(editor, false) : undefined;
+	}
+	return undefined;
+}
+
+/**
+ * The PDF on disk behind the active tab: VS Code's own preview, since 1.149,
+ * another extension's, or the notice that the file is binary. All of them keep
+ * the file's URI on the tab. Of two versions side by side, the newer one.
+ */
+function activePdf(): vscode.Uri | undefined {
+	const input = vscode.window.tabGroups.activeTabGroup.activeTab?.input;
+	const uri = input instanceof vscode.TabInputCustom || input instanceof vscode.TabInputText ? input.uri
+		: input instanceof vscode.TabInputTextDiff ? input.modified : undefined;
+	return uri?.scheme === 'file' && /\.pdf$/i.test(uri.path) ? uri : undefined;
+}
+
+async function activeDiff(): Promise<DiffTarget | undefined> {
+	const tab = vscode.window.tabGroups.activeTabGroup.activeTab;
+	const input = tab?.input;
+	if (!tab) {
+		return undefined;
+	}
+	if (input instanceof vscode.TabInputTextDiff) {
+		return { files: [{ original: input.original, modified: input.modified }], label: tab.label, multi: false };
+	}
+	// The multi-file diff editor's input, `TabInputTextMultiDiff`, is a proposed
+	// API, but the extension host hands it to every extension all the same: a
+	// list of text diffs. Without the files added or deleted, though, which
+	// Git is asked for. Verified on VS Code 1.149.
+	const diffs = (input as { textDiffs?: unknown } | undefined)?.textDiffs;
+	if (Array.isArray(diffs)) {
+		const files: DiffFile[] = diffs
+			.map((d: DiffFile) => ({ original: d?.original, modified: d?.modified }))
+			.filter(d => d.original || d.modified);
+		return { files: await completeFromGit(files), label: tab.label, multi: true };
 	}
 	return undefined;
 }
@@ -279,7 +478,7 @@ function printColors(
 	}
 	try {
 		const theme = loadTheme(found.file, f => fs.readFileSync(f, 'utf8'));
-		return { css: highlightCss(theme, name), mermaid: mermaidThemeVariables(theme.colors) };
+		return { css: `${highlightCss(theme, name)}\n${diffColorsCss(theme.colors)}`, mermaid: mermaidThemeVariables(theme.colors) };
 	} catch (error) {
 		vscode.window.showWarningMessage(`Colour theme "${name}" not readable (${error instanceof Error ? error.message : error}). Printing in GitHub's colours.`);
 		return fallback;

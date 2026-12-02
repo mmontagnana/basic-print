@@ -6,7 +6,7 @@
     "type": "git",
     "url": "https://github.com/mmontagnana/basic-print.git"
   },
-  "version": "0.11.0",
+  "version": "0.12.0",
   "private": true,
   "publisher": "marcom",
   "license": "MIT",
@@ -52,6 +52,7 @@
       "editor/title": [
         {
           "command": "basicprint.print",
+          "when": "activeEditor == workbench.editors.files.textFileEditor || activeEditor == workbench.editors.textResourceEditor || activeEditor == workbench.editors.textDiffEditor || activeEditor == multiDiffEditor || activeCustomEditorId =~ /markdown/i || activeWebviewPanelId =~ /markdown/i || resourceExtname =~ /^\\.pdf$/i",
           "group": "navigation@100"
         }
       ],

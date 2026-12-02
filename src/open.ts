@@ -11,7 +11,15 @@ export async function openForPrinting(html: string, basename: string, browserPat
 	const safe = basename.replace(/[^\w.\-]+/g, '_').slice(0, 60) || 'document';
 	const file = path.join(os.tmpdir(), `${PREFIX}${safe}-${Date.now()}.html`);
 	await fs.promises.writeFile(file, html, 'utf8');
+	await openInBrowser(file, browserPath);
+}
 
+/**
+ * Opens a file in the browser of `basicprint.browserPath`, or else in the
+ * application macOS opens its kind with: the default browser for a page, for a
+ * PDF whatever reads PDFs, usually Preview.
+ */
+export async function openInBrowser(file: string, browserPath: string): Promise<void> {
 	if (browserPath.trim() === '') {
 		await vscode.env.openExternal(vscode.Uri.file(file));
 		return;

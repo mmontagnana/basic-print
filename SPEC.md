@@ -255,6 +255,75 @@ take their colours from Rainbow CSV's scopes (`keyword.rainbow2`,
 `comment.rainbow4`, ...) in the theme, its italics and weights with them, or
 from GitHub's palette.
 
+### Diff path
+
+A tab with a `TabInputTextDiff` input — the diff editor, side by side or inline,
+from Source Control, a commit, a GitHub pull request — prints the diff, not the
+focused side, which is what `activeTextEditor` would give. All three commands do
+the same there; a selection is not honoured. Both versions are opened with
+`openTextDocument` on the tab's `original` and `modified` URIs, whatever their
+scheme (`git:`, a pull request's), and highlighted whole, each as the code path
+highlights a file — `highlightLines`, or `rainbowCsv` for CSV — in the modified
+version's language, so a comment across lines keeps its colour; the lines are
+cut out after. Markdown and CSV go down this path as source.
+
+The multi-file diff editor (`activeEditor == multiDiffEditor`) is printed too,
+each of its files a section under an `h2` with its path and, for a file added or
+deleted, its status. Its tab input, `TabInputTextMultiDiff`, is a proposed API
+(`tabInputMultiDiff`), but the extension host builds it for every extension:
+the code reads its `textDiffs` without naming the class, so no proposal is
+enabled. That input keeps only the resources with both an `originalUri` and a
+`modifiedUri` (the workbench's tab DTO, 1.149), so files added or deleted never
+reach an extension. `git.ts` recovers them when the diff is Git's: the `git:`
+URIs carry the versions in their query, `{"path", "ref"}` — `~` (index) against
+a `file:` URI for Changes, `HEAD` against `''` for Staged Changes, a parent
+against a commit for a commit or a comparison — and the built-in Git
+extension's API (`getAPI(1)`) gives the whole list for them:
+`state.workingTreeChanges`, `state.indexChanges`, or `diffBetween`. A change
+missing from the tab, added (`INDEX_ADDED`, `UNTRACKED`, `INTENT_TO_ADD`) or
+deleted (`INDEX_DELETED`, `DELETED`), joins it with one side, built with
+`toGitUri`, and the list is sorted by path. Any failure leaves the tab's list as
+it was. A diff from another provider, a pull request's, still lacks them. A
+file `openTextDocument` refuses, a binary one, prints a line saying so.
+Each section carries its own tab size; the page heading is the tab's label,
+`923a40b - message`.
+
+`diff.ts`, pure and unit-tested, does the rest:
+
+- **Lines.** Myers' shortest edit script, the default of `git diff`, after the
+  common head and tail are set aside. VS Code's own diff algorithm is not exposed
+  to extensions, so results can differ on heavily rewritten blocks. With
+  `diffEditor.ignoreTrimWhitespace` (default on) lines are compared trimmed, as
+  on screen; a shared line prints as in the new version.
+- **Blocks.** In each run of changes every removed line comes before every added
+  one, as in VS Code's inline view. Old and new lines are paired for their word
+  highlights by similarity, not position: the pairs, in order, sharing the most
+  words, a pair needing a third of its words in common — so a line kept below an
+  inserted one still finds its counterpart. A block over 2,500 pairs is paired
+  in order.
+- **Words.** Tokens are words, runs of blanks and single characters, diffed with
+  the same algorithm; ranges a blank or one character apart are joined. Two lines
+  sharing no word get none: the line's colour says it. Blanks at the ends are not
+  marked when they do not count. `markRanges` wraps the ranges' characters in
+  `diff-del` / `diff-ins` spans over the highlighted HTML, counting an entity as
+  one character, closing and reopening the span around the highlighter's tags.
+- **Context.** Shared lines further than
+  `diffEditor.hideUnchangedRegions.contextLineCount` (3) from a change are left
+  out, a stretch becoming one `skip` row with its count, unless shorter than
+  `diffEditor.hideUnchangedRegions.minimumLineCount` (3). Identical versions
+  print a line saying so.
+- **Table.** `basicprint-code basicprint-diff`: old number, new number, sign,
+  code, the code cell as in the code path. `basicprint.lineNumbers` off drops
+  both numbers, not the sign: on a black-and-white printer the signs are what
+  tell the rows apart.
+
+`diff.css` colours the rows from custom properties, falling back to GitHub's
+palette. With `basicprint.colors: editor`, `diffColorsCss` sets them from the
+theme's `diffEditor.inserted/removedLine/TextBackground`, or VS Code's defaults
+for light themes where the theme has none; translucent colours stay translucent,
+so a word's shade lies over its line's as on screen. The heading is the file's
+path and the tab's label without the file name: `changes (Working Tree)`.
+
 ## Line numbers
 
 This is the hardest part of the extension and the main reason Print is worth
@@ -364,6 +433,17 @@ Menus:
 
 - `editor/title` — with an icon, so it appears next to the tabs. No `when`
   clause restricting the language: this extension now handles all text documents.
+  But one restricting the editor, so the button is not offered where pressing it
+  could only fail — images, Settings, extension pages, notebooks, chats. It is
+  shown on a text editor (`activeEditor` is the text file, text resource or text
+  diff editor: untitled files, `git:` versions and diffs included), on a Markdown
+  preview (`activeCustomEditorId` or `activeWebviewPanelId` matching `/markdown/i`,
+  as the code matches the tab's `viewType`), and on a PDF (`resourceExtname`).
+  Ids read from VS Code 1.149's workbench bundle.
+  A PDF — VS Code's own `vscode.pdfPreview` custom editor, new in 1.149, another
+  extension's, or the "file is binary" notice — is not rendered: the file on disk
+  goes to `basicprint.browserPath` as it is, whichever of the three commands is
+  run, since a PDF needs nothing to be printable.
   The icon is a pair of shipped SVGs, light and dark: VS Code 1.134 has no
   `printer` or `print` codicon, and `$(printer)` renders as an empty square.
 - `webview/context` — the preview's own right-click menu, which the editor menus

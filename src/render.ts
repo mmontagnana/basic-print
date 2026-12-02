@@ -55,13 +55,18 @@ export async function renderCode(
 	lineNumbers: boolean,
 	tabSize: number,
 ): Promise<string> {
+	return codeTable(await highlightLines(source, languageId), firstLine, lineNumbers, tabSize);
+}
+
+/** Source highlighted in its language, one HTML string per line. */
+export async function highlightLines(source: string, languageId: string): Promise<string[]> {
 	const text = source.replace(/\r?\n$/, '');
 	let html = await highlight(text, INFO_STRINGS[languageId] ?? languageId);
 	// Markdown source carries code of its own, which highlight.js lumps together.
 	if (languageId === 'markdown') {
 		html = await refineMarkdownSource(html, highlight);
 	}
-	return codeTable(splitHighlightedLines(html), firstLine, lineNumbers, tabSize);
+	return splitHighlightedLines(html);
 }
 
 /** Lines of highlighted code, numbered from `firstLine` or not numbered at all. */

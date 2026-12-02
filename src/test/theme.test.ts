@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import * as assert from 'node:assert/strict';
 import * as path from 'path';
-import { colorOfScope, contrastOnWhite, highlightCss, loadTheme, mermaidThemeVariables, onPaper, parseColor, parseJsonc } from '../theme';
+import { colorOfScope, contrastOnWhite, diffColorsCss, highlightCss, loadTheme, mermaidThemeVariables, onPaper, parseColor, parseJsonc } from '../theme';
 
 test('reads JSON with comments and trailing commas, leaving strings alone', () => {
 	const json = parseJsonc(`{
@@ -144,4 +144,12 @@ test('colours CSV columns on Rainbow CSV\'s scopes, in the theme\'s own style', 
 	assert.match(css, /\.rainbow4 \{ color: #6e7687; font-style: italic; \}/);
 	assert.match(css, /\.rainbow9 \{ font-weight: 600; \}/);
 	assert.doesNotMatch(css, /\.rainbow1 /, 'no rule for the first column: the text colour');
+});
+
+test('diff colours: the theme\'s, else VS Code\'s defaults for light themes', () => {
+	const css = diffColorsCss({ 'diffEditor.insertedLineBackground': '#00ff0020', 'diffEditor.removedTextBackground': 'red' });
+	assert.match(css, /--diff-inserted-line: #00ff0020;/);
+	assert.match(css, /--diff-removed-line: #ff000033;/);
+	assert.match(css, /--diff-inserted-text: #9ccc2c40;/);
+	assert.match(css, /--diff-removed-text: #ff000033;/);
 });
