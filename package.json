@@ -6,9 +6,9 @@
     "type": "git",
     "url": "https://github.com/mmontagnana/basic-print.git"
   },
-  "version": "0.12.0",
+  "version": "0.12.1",
   "private": true,
-  "publisher": "marcom",
+  "publisher": "mmontagnana",
   "license": "MIT",
   "engines": {
     "vscode": "^1.90.0"

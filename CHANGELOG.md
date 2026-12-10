@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12.1
+
+- The publisher is now `mmontagnana`, the GitHub account, instead of `marcom`, so the identifier is now `mmontagnana.basic-print`. VS Code sees it as a different extension: uninstall `marcom.basic-print`, and update settings that name the extension by identifier, such as `extensions.supportAgentsWindow`. The `basicprint.*` settings are unchanged.
+
 ## 0.12.0
 
 - A PDF prints too: `Print`, on VS Code 1.149's new PDF preview or on another extension's, opens the file as it is in the browser of `basicprint.browserPath`, ready for `Cmd+P`. It warned that there was no active editor to print.
