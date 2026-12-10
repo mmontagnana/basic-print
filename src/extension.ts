@@ -4,6 +4,7 @@ import * as vscode from 'vscode';
 import { csvKind, csvTable, hasHeader, parseCsv, sniffDelimiter } from './csv';
 import { rainbowCsv } from './csvSource';
 import { diffRows, diffTable } from './diff';
+import { footerCss, printDate } from './footer';
 import { completeFromGit, DiffFile } from './git';
 import { buildDocument, escapeHtml } from './html';
 import { mermaidScripts, transformMermaid } from './mermaid';
@@ -98,7 +99,8 @@ async function printDocument(
 	// Markdown needs the highlighting colours too: its fenced blocks come back
 	// from the renderer already carrying hljs spans.
 	const colors = printColors(context, config);
-	const styles = pageStyles(context, config, colors.css, isMarkdown, tabSize);
+	const label = doc.isUntitled ? doc.uri.path : vscode.workspace.asRelativePath(doc.uri, false);
+	const styles = await pageStyles(context, config, colors.css, isMarkdown, tabSize, label);
 	let body: string;
 	let scripts: string | undefined;
 
@@ -153,7 +155,6 @@ async function printDocument(
 		}
 	}
 
-	const label = doc.isUntitled ? doc.uri.path : vscode.workspace.asRelativePath(doc.uri, false);
 	const html = buildDocument({
 		title: path.basename(doc.uri.path),
 		baseHref: baseHrefFor(doc),
@@ -189,8 +190,8 @@ async function printDiff(context: vscode.ExtensionContext, { files, label, multi
 		return;
 	}
 	const colors = printColors(context, config);
-	const styles = [...pageStyles(context, config, colors.css, false, sections[0].tabSize), ...codeStyles(context, config),
-		readMedia(context, 'diff.css')];
+	const styles = [...await pageStyles(context, config, colors.css, false, sections[0].tabSize, multi ? label : sections[0].file),
+		...codeStyles(context, config), readMedia(context, 'diff.css')];
 	const withHeading = config.get<boolean>('filePathHeading', true);
 
 	let title: string;
@@ -284,16 +285,19 @@ function textLines(text: string): string[] {
 	return text === '' ? [] : text.replace(/\r?\n$/, '').split(/\r?\n/);
 }
 
-/** The stylesheet, the colours, the tab size and the page numbers: what every printout has. */
-function pageStyles(
+/** The footer, the stylesheet, the colours and the tab size: what every printout has. */
+async function pageStyles(
 	context: vscode.ExtensionContext,
 	config: vscode.WorkspaceConfiguration,
 	colorsCss: string,
 	isMarkdown: boolean,
 	tabSize: number,
-): string[] {
-	// The page number first, so that a custom stylesheet can restyle it.
-	const styles = config.get<boolean>('pageNumbers', true) ? [readMedia(context, 'page-numbers.css')] : [];
+	file: string,
+): Promise<string[]> {
+	// The footer first, so that a custom stylesheet can restyle it.
+	const footer = config.get<string>('footer', 'pageNumber');
+	const styles = footer === 'none' ? []
+		: [readMedia(context, 'footer.css'), footerCss(footer, file, footer === 'full' ? await printDate() : '')];
 	styles.push(readStylesheet(context, config, isMarkdown), colorsCss, `:root { --md-tab-size: ${tabSize}; }`);
 	return styles;
 }

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.14.0
+
+- New setting `basicprint.footer`, for what prints in the bottom margin of every page: `pageNumber`, the default, the page number in the middle as before; `full`, the file on the left, and the date and the page number on the right, `10/12/2026  ·  3 / 12`, so loose pages still say where they come from; `none`, nothing. The date is written as the Mac's region has it, in System Settings > General > Language & Region. A long path is cut at the start, `…/docs/guida.md`. It replaces `basicprint.pageNumbers`: `false` there is `none` here.
+
 ## 0.13.1
 
 - In a remote window, over SSH, in WSL, a container or a codespace, printing says it cannot print there, and why. It wrote the page on the remote machine and opened the browser there, or failed with an error about `open`.

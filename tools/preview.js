@@ -16,6 +16,7 @@ const out = path.join(root, 'preview.html');
 const { splitHighlightedLines, extractCodeInner, indentWidth } = require(path.join(root, 'out/lines.js'));
 const { transformAlerts } = require(path.join(root, 'out/alerts.js'));
 const { buildDocument } = require(path.join(root, 'out/html.js'));
+const { footerCss } = require(path.join(root, 'out/footer.js'));
 const { highlightCss, loadTheme } = require(path.join(root, 'out/theme.js'));
 
 const RENDERED_CODE = `<pre><code data-line="0" class="code-line language-typescript" dir="auto"><span class="hljs-comment">/**
@@ -70,7 +71,7 @@ const syntaxCss = themeFile
 fs.writeFileSync(out, buildDocument({
 	title: 'Print preview',
 	baseHref: `file://${root}/`,
-	styles: [media('page-numbers.css'), media('print.css'), media('code.css'), syntaxCss, ':root { --md-size-code: 9pt; --md-tab-size: 4; }'],
+	styles: [media('footer.css'), footerCss('full', 'samples/codice.ts', new Date().toLocaleDateString()), media('print.css'), media('code.css'), syntaxCss, ':root { --md-size-code: 9pt; --md-tab-size: 4; }'],
 	heading: `samples/codice.ts  ·  lines ${FIRST_LINE}–${FIRST_LINE + rows.length - 1}`,
 	body: transformAlerts(`${QUOTE}\n${ALERTS}`)
 		+ `\n<h2>Code numbered from ${FIRST_LINE}</h2>\n`

@@ -6,7 +6,7 @@
     "type": "git",
     "url": "https://github.com/mmontagnana/basic-print.git"
   },
-  "version": "0.13.1",
+  "version": "0.14.0",
   "private": true,
   "publisher": "mmontagnana",
   "license": "MIT",
@@ -153,10 +153,20 @@
           "default": true,
           "description": "Print the file path as a heading at the top of the document."
         },
-        "basicprint.pageNumbers": {
-          "type": "boolean",
-          "default": true,
-          "description": "Number the pages in the bottom margin, \"3 / 12\". Printed by Edge and Chrome; Safari and Firefox leave it out. With it, Edge's print dialog keeps custom right and bottom margins at zero: turn it off to set custom margins."
+        "basicprint.footer": {
+          "type": "string",
+          "enum": [
+            "pageNumber",
+            "full",
+            "none"
+          ],
+          "enumDescriptions": [
+            "The page number in the middle, \"3 / 12\".",
+            "The file on the left, the date and the page number on the right.",
+            "No footer. Edge's custom margins need it: with a footer, its print dialog keeps the right and bottom ones at zero."
+          ],
+          "default": "pageNumber",
+          "description": "What prints in the bottom margin of every page. Printed by Edge and Chrome; Safari and Firefox leave it out."
         }
       }
     }

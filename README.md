@@ -161,7 +161,7 @@ setting empty it opens in the application macOS opens PDFs with, usually Preview
 | `basicprint.colors`          | `github`| Colours of code and diagrams: `github`, or `editor` for those of the theme on screen if light, else of `workbench.preferredLightColorTheme`, as the Markdown preview colours diagrams.     |
 | `basicprint.csvRainbow`      | `auto`  | Columns of CSV source coloured as Rainbow CSV does, with `Print Source`: `auto` when Rainbow CSV is installed, `on`, `off`.                                                               |
 | `basicprint.filePathHeading` | `true`  | Print the file path at the top.                                                                                                                                                            |
-| `basicprint.pageNumbers`     | `true`  | Number the pages in the bottom margin, `3 / 12`. Off for custom margins in Edge's print dialog.                                                                                            |
+| `basicprint.footer`          | `pageNumber` | The bottom margin of every page: `pageNumber`, `3 / 12` in the middle; `full`, the file on the left and the date and page number on the right; `none`, needed for custom margins in Edge's print dialog. |
 
 ## Stylesheets
 
@@ -179,12 +179,15 @@ Paper size, orientation and margins are chosen in the browser's print
 dialog: the stylesheet sets none of them. A tall Mermaid diagram is shrunk to
 fit the page, whatever the paper.
 
-Every page carries its number in the bottom margin, `3 / 12`, from an
-`@page` rule in `page-numbers.css`. Edge and Chrome print it; Safari and Firefox
-leave it out. The print dialog's own *Headers and footers* can stay off.
-Set `basicprint.pageNumbers` to `false` to print without it. Edge's *Custom*
-margins need it off: with a page number in the margin, Edge keeps the right
-and bottom ones at zero and leaves the number out of the preview.
+Every page carries its number in the bottom margin, `3 / 12`. With
+`basicprint.footer` set to `full` the file is on the left and the date and the
+page number on the right, `10/12/2026  ·  3 / 12`, so loose pages still say
+where they come from; the date as the Mac's region writes it. Edge and Chrome
+print the footer; Safari and Firefox leave it out. The print dialog's own
+*Headers and footers* can stay off: they show the temporary file's address,
+not the file's. Edge's *Custom* margins need `basicprint.footer` set to
+`none`: with a footer in the margin, Edge keeps the right and bottom ones at
+zero and leaves the footer out of the preview.
 
 ## Working on the stylesheets
 

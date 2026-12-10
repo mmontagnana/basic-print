@@ -54,8 +54,8 @@
    -------------------------------------------------------------------------- */
 /* No @page size or margin: paper, orientation and margins are the print
    dialog's to choose. Either here would override the dialog, which would go
-   on showing its own choice, and make its custom margins uneditable. The page
-   number is in page-numbers.css. */
+   on showing its own choice, and make its custom margins uneditable. The
+   footer is in footer.css. */
 
 /* Without this Chrome/Edge do NOT print backgrounds (code, tables). */
 html, body {

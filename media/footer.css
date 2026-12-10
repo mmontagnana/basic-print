@@ -1,0 +1,32 @@
+/* The footer's look. Its content, the page number or the file, the date and
+   the page number, is written by the extension (footer.ts) after this sheet,
+   and before the stylesheet, so a custom one can restyle it. Nothing of it
+   when basicprint.footer is none.
+
+   Margin boxes, so they exist on paper only and never on screen. Chromium
+   (Edge, Chrome) prints them; Safari and Firefox ignore them. The browser's own
+   "Headers and footers" can stay off: they add the date and the temp file's
+   URL, not the file's.
+
+   With a margin box, even an empty one, Edge's print dialog keeps custom right
+   and bottom margins at zero and leaves the box out of the preview (Edge,
+   2026-12): hence none at all when the footer is off. */
+@page {
+  @bottom-left {
+    font-family: var(--md-font-mono);
+    font-size: 8pt;
+    color: var(--md-fg-muted);
+  }
+  @bottom-center {
+    font-family: var(--md-font-mono);
+    font-size: 8pt;
+    color: var(--md-fg-muted);
+    white-space: nowrap;           /* the file on the left gives way instead */
+  }
+  @bottom-right {
+    font-family: var(--md-font-mono);
+    font-size: 8pt;
+    color: var(--md-fg-muted);
+    white-space: nowrap;           /* the file on the left gives way instead */
+  }
+}

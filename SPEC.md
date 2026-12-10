@@ -484,7 +484,7 @@ Configuration:
 | `basicprint.colors` | string | `github` | Colours of code and diagrams: `github`, or `editor` for those of `workbench.preferredLightColorTheme` (see Colours). |
 | `basicprint.csvRainbow` | string | `auto` | Colour the columns of CSV source as Rainbow CSV does: `auto` (when Rainbow CSV is installed), `on`, `off`. |
 | `basicprint.filePathHeading` | boolean | `true` | Print the file path as a heading at the top of the document. |
-| `basicprint.pageNumbers` | boolean | `true` | Number the pages in the bottom margin, with `media/page-numbers.css` before the stylesheet. Off leaves it out, and Edge's custom margins work. |
+| `basicprint.footer` | string | `pageNumber` | The bottom margin of every page: `pageNumber` (`3 / 12` in the middle), `full` (the file left, the date and page number right), `none` (nothing, and Edge's custom margins work). See Stylesheets. |
 
 `activationEvents`: rely on `onCommand` inference; do not use `*`.
 
@@ -520,6 +520,7 @@ render. Nothing beyond that — no stylesheet, no fonts.
 - Keep it small and flat. Roughly: `extension.ts` (commands and wiring),
   `render.ts` (the two step-1 paths), `lines.ts` (the splitter, pure and tested),
   `csv.ts` (the CSV parser and table, pure and tested),
+  `footer.ts` (the footer's CSS and the date, tested),
   `alerts.ts` (the alert rewrite, pure and tested), `html.ts` (step 2),
   `open.ts` (step 3). No class hierarchy, no service layer, no abstraction over
   the browser launcher.
@@ -538,13 +539,20 @@ Ship `media/print.css`:
   the print dialog's. A `size` in the CSS overrides the dialog's Paper size
   and Layout, a `margin` its Margins, while Edge keeps showing its own choice
   and leaves custom margins uneditable (verified on Edge, 2026-12).
-- A footer with the page number, `3 / 12`, as an `@bottom-center` margin box
-  on `@page` with `counter(page)` and `counter(pages)`, in its own
-  `media/page-numbers.css`. Pure CSS, so it needs no markup. The extension
-  adds it before the stylesheet, so a custom one can restyle it, and only when
-  `basicprint.pageNumbers` is on: any margin box, even an empty one, makes
-  Edge's dialog keep custom right and bottom margins at zero and leave the
-  number out of the preview (verified on Edge, 2026-12), so off means none.
+- A footer in margin boxes, as `basicprint.footer` asks: the page number,
+  `3 / 12` from `counter(page)` and `counter(pages)`, in `@bottom-center`;
+  or, with `full`, the file in `@bottom-left` and the date and page number in
+  `@bottom-right`, the middle left free so the file has room. Pure CSS, so it
+  needs no markup: `media/footer.css` styles the boxes, `footer.ts` writes
+  their `content`, the file as a CSS string, cut at the start to 70
+  characters (`…/docs/guida.md`), and the date as the Mac's region writes it,
+  read from `defaults read -g AppleLocale` (`en_US@rg=itzzzz` is English with
+  Italian dates, 10/12/2026), since Node sees only the language. The right
+  box does not wrap; the file does, on narrow paper. Both go before the
+  stylesheet, so a custom one can restyle them, and nothing at all with
+  `none`: any margin box, even an empty one, makes Edge's dialog keep custom
+  right and bottom margins at zero and leave the footer out of the preview
+  (verified on Edge, 2026-12).
   Chromium prints margin boxes (verified on Edge 154); Safari and Firefox
   ignore them, which leaves pages unnumbered, not broken. `var()` resolves
   inside the margin box, so it shares the sheet's muted colour and mono font.
