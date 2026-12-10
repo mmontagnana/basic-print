@@ -497,7 +497,10 @@ support them:
   therefore no include/exclude glob lists and no binary-file detection.
 - Diagram rendering other than Mermaid (PlantUML, Kroki).
 - An embedded web server or session management.
-- Remote / SSH / Codespaces workspace support.
+- Remote / SSH / Codespaces workspace support. In a remote window
+  (`vscode.env.remoteName` set) the extension runs on the remote machine,
+  where it would write the page and open the browser; printing shows an error
+  instead.
 - Windows and Linux support.
 - Matching the editor's colour theme. Printing is on white paper; the
   highlighting theme is a light theme, always.

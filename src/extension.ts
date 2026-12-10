@@ -43,6 +43,13 @@ export function activate(context: vscode.ExtensionContext) {
 	void cleanOldTempFiles();
 
 	const print = (useSelection: boolean, asSource = false) => async () => {
+		// In a remote window the extension runs on the remote machine, so the page
+		// would be written there and the browser opened there, out of sight.
+		if (vscode.env.remoteName) {
+			vscode.window.showErrorMessage(`Basic Print cannot print in a remote window (${vscode.env.remoteName}): `
+				+ 'the page and the browser would be on the remote machine. Open the file in a local window to print it.');
+			return;
+		}
 		try {
 			// A PDF is printable already: it goes to the browser as it is.
 			const pdf = activePdf();

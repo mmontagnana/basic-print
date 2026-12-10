@@ -214,7 +214,7 @@ verbatim renderer output, not invented markup.
 ## Not supported
 
 macOS only. No printing of folders or multiple files, no PlantUML or other
-diagrams beyond Mermaid, no remote or SSH workspaces, no dark colours — paper is white, so the colours
+diagrams beyond Mermaid, no remote windows (SSH, WSL, containers, Codespaces: printing there says so and stops), no dark colours — paper is white, so the colours
 follow your light theme even when the editor shows a dark one.
 
 [`SPEC.md`](SPEC.md) has the full design and the reasoning behind it.

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.1
+
+- In a remote window, over SSH, in WSL, a container or a codespace, printing says it cannot print there, and why. It wrote the page on the remote machine and opened the browser there, or failed with an error about `open`.
+
 ## 0.13.0
 
 - Paper size, orientation and margins are chosen in the browser's print dialog. The page asked for A4 portrait with its own margins, and Edge printed that whatever its dialog showed; custom margins could not be edited. A CSV table too wide for portrait still prints in landscape, now on the paper chosen in the dialog. Margins left at Default are now the browser's, narrower than the 16–20 mm of before. Custom margins need `basicprint.pageNumbers` off: with the page number in the margin, Edge keeps the right and bottom ones at zero.
