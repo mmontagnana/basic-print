@@ -1,7 +1,7 @@
 {
   "name": "basic-print",
   "displayName": "Basic Print",
-  "description": "Print Markdown (Mermaid diagrams included), CSV and source code, using VS Code's own Markdown renderer.",
+  "description": "Print Markdown (Mermaid diagrams included), CSV, source code and diffs, using VS Code's own Markdown renderer, with line numbers that match the editor.",
   "repository": {
     "type": "git",
     "url": "https://github.com/mmontagnana/basic-print.git"
@@ -15,6 +15,20 @@
   },
   "categories": [
     "Other"
+  ],
+  "keywords": [
+    "print",
+    "printing",
+    "pdf",
+    "markdown",
+    "mermaid",
+    "csv",
+    "tsv",
+    "diff",
+    "source code",
+    "line numbers",
+    "github alerts",
+    "macos"
   ],
   "icon": "media/icon.png",
   "main": "./out/extension.js",
