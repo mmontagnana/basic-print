@@ -122,10 +122,10 @@ async function printDocument(
 		// Tables are set as in Markdown, at 0.85 of the text size.
 		styles.push(readMedia(context, 'csv.css'),
 			`:root { --md-size-base: ${config.get<number>('markdownFontSize', 11)}pt; }`);
-		// A page size in the CSS takes the orientation away from the print
-		// dialog, so a table too wide for portrait has to ask for landscape here.
+		// Turned without being sized: the paper stays the print dialog's choice,
+		// the orientation is the table's, whatever the dialog shows.
 		if (table.landscape) {
-			styles.push('@page { size: A4 landscape; }');
+			styles.push('@page { size: landscape; }');
 		}
 		body = table.html;
 	} else {
@@ -285,11 +285,9 @@ function pageStyles(
 	isMarkdown: boolean,
 	tabSize: number,
 ): string[] {
-	const styles = [readStylesheet(context, config, isMarkdown), colorsCss, `:root { --md-tab-size: ${tabSize}; }`];
-	// The footer is a margin box in print.css; a later @page rule empties it.
-	if (!config.get<boolean>('pageNumbers', true)) {
-		styles.push('@page { @bottom-center { content: none; } }');
-	}
+	// The page number first, so that a custom stylesheet can restyle it.
+	const styles = config.get<boolean>('pageNumbers', true) ? [readMedia(context, 'page-numbers.css')] : [];
+	styles.push(readStylesheet(context, config, isMarkdown), colorsCss, `:root { --md-tab-size: ${tabSize}; }`);
 	return styles;
 }
 

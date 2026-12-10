@@ -140,7 +140,8 @@ page is removed.
 Mermaid caps each drawing, inline, at its natural width: `mermaid.css` must not
 override that, or a narrow diagram is blown up to the column width. It only
 caps the height on paper and keeps a diagram from breaking across pages. The cap
-is a page (259 mm) less 7em, room for the heading that introduces the diagram:
+is a page less 7em — `100vh`, which on paper is the page inside its margins,
+whatever paper the print dialog has chosen — room for the heading that introduces the diagram:
 headings are kept with what follows, and a heading and a diagram taller than a
 page together overflow by a sliver, which pushes a `<div class="page-break">`
 after the diagram one page further and leaves a page all but blank. A forced
@@ -232,10 +233,11 @@ a table. The content alone never makes a file a CSV.
   column of codes: a value with a leading zero (`00195`, `06`), or integers all
   of one length, four digits or more. Cell text is never converted, so leading
   zeros always print.
-- **Orientation.** `@page { size: A4 }` makes Chromium hide the print dialog's
-  orientation choice, so the extension decides: when the columns' widths —
-  each its longest cell, capped at 20 characters, plus padding — add up to more
-  than 100, it appends `@page { size: A4 landscape; }`.
+- **Orientation.** When the columns' widths — each its longest cell, capped
+  at 20 characters, plus padding — add up to more than 100, about what fits
+  across portrait A4, the extension appends `@page { size: landscape; }`. An
+  orientation with no size leaves the paper to the print dialog; Edge goes on
+  showing its own orientation, but prints the page's (verified on Edge, 2026-12).
 - **Long words.** Only a cell with a 30-character run and no space or hyphen is
   set `overflow-wrap: anywhere`. On every cell it would let the table squeeze
   columns until short words break.
@@ -482,7 +484,7 @@ Configuration:
 | `basicprint.colors` | string | `github` | Colours of code and diagrams: `github`, or `editor` for those of `workbench.preferredLightColorTheme` (see Colours). |
 | `basicprint.csvRainbow` | string | `auto` | Colour the columns of CSV source as Rainbow CSV does: `auto` (when Rainbow CSV is installed), `on`, `off`. |
 | `basicprint.filePathHeading` | boolean | `true` | Print the file path as a heading at the top of the document. |
-| `basicprint.pageNumbers` | boolean | `true` | Number the pages in the bottom margin. Off appends `@page { @bottom-center { content: none; } }` after the stylesheet. |
+| `basicprint.pageNumbers` | boolean | `true` | Number the pages in the bottom margin, with `media/page-numbers.css` before the stylesheet. Off leaves it out, and Edge's custom margins work. |
 
 `activationEvents`: rely on `onCommand` inference; do not use `*`.
 
@@ -529,11 +531,17 @@ render. Nothing beyond that — no stylesheet, no fonts.
 
 Ship `media/print.css`:
 
-- `@page { size: A4; margin: 2cm; }`.
+- No `size` and no `margin` on `@page`: paper, orientation and margins are
+  the print dialog's. A `size` in the CSS overrides the dialog's Paper size
+  and Layout, a `margin` its Margins, while Edge keeps showing its own choice
+  and leaves custom margins uneditable (verified on Edge, 2026-12).
 - A footer with the page number, `3 / 12`, as an `@bottom-center` margin box
-  on `@page` with `counter(page)` and `counter(pages)`. Pure CSS, so it needs
-  no markup, and a custom stylesheet can restyle or drop it. The
-  `basicprint.pageNumbers` setting switches it off by emptying the box.
+  on `@page` with `counter(page)` and `counter(pages)`, in its own
+  `media/page-numbers.css`. Pure CSS, so it needs no markup. The extension
+  adds it before the stylesheet, so a custom one can restyle it, and only when
+  `basicprint.pageNumbers` is on: any margin box, even an empty one, makes
+  Edge's dialog keep custom right and bottom margins at zero and leave the
+  number out of the preview (verified on Edge, 2026-12), so off means none.
   Chromium prints margin boxes (verified on Edge 154); Safari and Firefox
   ignore them, which leaves pages unnumbered, not broken. `var()` resolves
   inside the margin box, so it shares the sheet's muted colour and mono font.

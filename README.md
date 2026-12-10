@@ -54,8 +54,8 @@ Quoted fields may hold separators, quotes and line breaks.
 Columns holding numbers only are right-aligned, except codes: values with a
 leading zero (a CAP like `00195`, a prefix like `06`), or integers all of one
 length, four digits or more (CAPs, years). Cells always print exactly as written. A table too wide for portrait
-paper, by a rough count of characters, prints in landscape: the stylesheet
-fixes the page size, which takes the orientation away from the print dialog.
+paper, by a rough count of characters, prints in landscape, whatever the
+print dialog says.
 A selection prints the selected rows under the file's header.
 
 `Print Source` prints the CSV as text instead, each column in its colour as
@@ -161,7 +161,7 @@ setting empty it opens in the application macOS opens PDFs with, usually Preview
 | `basicprint.colors`          | `github`| Colours of code and diagrams: `github`, or `editor` for those of the theme on screen if light, else of `workbench.preferredLightColorTheme`, as the Markdown preview colours diagrams.     |
 | `basicprint.csvRainbow`      | `auto`  | Columns of CSV source coloured as Rainbow CSV does, with `Print Source`: `auto` when Rainbow CSV is installed, `on`, `off`.                                                               |
 | `basicprint.filePathHeading` | `true`  | Print the file path at the top.                                                                                                                                                            |
-| `basicprint.pageNumbers`     | `true`  | Number the pages in the bottom margin, `3 / 12`.                                                                                                                                           |
+| `basicprint.pageNumbers`     | `true`  | Number the pages in the bottom margin, `3 / 12`. Off for custom margins in Edge's print dialog.                                                                                            |
 
 ## Stylesheets
 
@@ -175,10 +175,16 @@ to `editor`, the syntax colours are made from the colour theme instead, any
 too pale for paper darkened. Both lean on italics and weight as well as hue, so
 code stays readable on a monochrome printer.
 
+Paper size, orientation and margins are chosen in the browser's print
+dialog: the stylesheet sets none of them. A tall Mermaid diagram is shrunk to
+fit the page, whatever the paper.
+
 Every page carries its number in the bottom margin, `3 / 12`, from an
-`@page` rule in `print.css`. Edge and Chrome print it; Safari and Firefox
+`@page` rule in `page-numbers.css`. Edge and Chrome print it; Safari and Firefox
 leave it out. The print dialog's own *Headers and footers* can stay off.
-Set `basicprint.pageNumbers` to `false` to print without it.
+Set `basicprint.pageNumbers` to `false` to print without it. Edge's *Custom*
+margins need it off: with a page number in the margin, Edge keeps the right
+and bottom ones at zero and leaves the number out of the preview.
 
 ## Working on the stylesheets
 

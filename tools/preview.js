@@ -70,7 +70,7 @@ const syntaxCss = themeFile
 fs.writeFileSync(out, buildDocument({
 	title: 'Print preview',
 	baseHref: `file://${root}/`,
-	styles: [media('print.css'), media('code.css'), syntaxCss, ':root { --md-size-code: 9pt; --md-tab-size: 4; }'],
+	styles: [media('page-numbers.css'), media('print.css'), media('code.css'), syntaxCss, ':root { --md-size-code: 9pt; --md-tab-size: 4; }'],
 	heading: `samples/codice.ts  ·  lines ${FIRST_LINE}–${FIRST_LINE + rows.length - 1}`,
 	body: transformAlerts(`${QUOTE}\n${ALERTS}`)
 		+ `\n<h2>Code numbered from ${FIRST_LINE}</h2>\n`

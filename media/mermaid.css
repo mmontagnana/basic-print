@@ -22,13 +22,14 @@
   font-family: var(--md-font-mono);
 }
 
-/* A tall flowchart is scaled to one page, A4 less its margins (259 mm), less
+/* A tall flowchart is scaled to one page, less its margins, whatever paper the
+   print dialog has chosen (on paper 100vh is the page inside its margins), less
    room for the heading that usually introduces it and for its own margins:
    that heading is kept with what follows, and a pair taller than a page would
    overflow by a sliver, pushing whatever comes next, a forced page break
    included, one page further and leaving a page all but blank. */
 @media print {
   .mermaid svg {
-    max-height: calc(259mm - 7em);
+    max-height: calc(100vh - 7em);
   }
 }

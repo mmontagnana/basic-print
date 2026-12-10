@@ -6,7 +6,7 @@
     "type": "git",
     "url": "https://github.com/mmontagnana/basic-print.git"
   },
-  "version": "0.12.1",
+  "version": "0.13.0",
   "private": true,
   "publisher": "mmontagnana",
   "license": "MIT",
@@ -156,7 +156,7 @@
         "basicprint.pageNumbers": {
           "type": "boolean",
           "default": true,
-          "description": "Number the pages in the bottom margin, \"3 / 12\". Printed by Edge and Chrome; Safari and Firefox leave it out."
+          "description": "Number the pages in the bottom margin, \"3 / 12\". Printed by Edge and Chrome; Safari and Firefox leave it out. With it, Edge's print dialog keeps custom right and bottom margins at zero: turn it off to set custom margins."
         }
       }
     }

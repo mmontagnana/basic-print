@@ -1,8 +1,9 @@
 # Changelog
 
-## 0.12.1
+## 0.13.0
 
-- The publisher is now `mmontagnana`, the GitHub account, instead of `marcom`, so the identifier is now `mmontagnana.basic-print`. VS Code sees it as a different extension: uninstall `marcom.basic-print`, and update settings that name the extension by identifier, such as `extensions.supportAgentsWindow`. The `basicprint.*` settings are unchanged.
+- Paper size, orientation and margins are chosen in the browser's print dialog. The page asked for A4 portrait with its own margins, and Edge printed that whatever its dialog showed; custom margins could not be edited. A CSV table too wide for portrait still prints in landscape, now on the paper chosen in the dialog. Margins left at Default are now the browser's, narrower than the 16–20 mm of before. Custom margins need `basicprint.pageNumbers` off: with the page number in the margin, Edge keeps the right and bottom ones at zero.
+- A tall Mermaid diagram is shrunk to fit the page, whatever the paper and orientation; it was sized for portrait A4.
 
 ## 0.12.0
 
