@@ -18,14 +18,9 @@ const INFO_STRINGS: Record<string, string> = {
 // the stable API: it can change between VS Code releases. Verified on 1.134.
 const RENDER_COMMAND = 'markdown.api.render';
 
+// The command activates the extension, wherever it runs: on the remote machine,
+// in a remote window, where this extension cannot see it.
 async function render(input: vscode.TextDocument | string): Promise<string> {
-	const markdown = vscode.extensions.getExtension('vscode.markdown-language-features');
-	if (!markdown) {
-		throw new Error('The built-in Markdown extension is not available.');
-	}
-	if (!markdown.isActive) {
-		await markdown.activate();
-	}
 	const html = await vscode.commands.executeCommand<string>(RENDER_COMMAND, input);
 	if (typeof html !== 'string') {
 		throw new Error(`${RENDER_COMMAND} did not return HTML.`);

@@ -5,10 +5,11 @@ import { csvKind, csvTable, hasHeader, parseCsv, sniffDelimiter } from './csv';
 import { rainbowCsv } from './csvSource';
 import { diffRows, diffTable } from './diff';
 import { footerCss, printDate } from './footer';
+import { imageType, inlineImages } from './images';
 import { completeFromGit, DiffFile } from './git';
 import { buildDocument, escapeHtml } from './html';
 import { mermaidScripts, transformMermaid } from './mermaid';
-import { cleanOldTempFiles, openForPrinting, openInBrowser } from './open';
+import { cleanOldTempFiles, openForPrinting, openInBrowser, openPdfCopy } from './open';
 import { codeTable, highlightLines, renderCode, renderMarkdown } from './render';
 import { splitHighlightedLines } from './lines';
 import { diffColorsCss, highlightCss, loadTheme, mermaidThemeVariables } from './theme';
@@ -44,18 +45,21 @@ export function activate(context: vscode.ExtensionContext) {
 	void cleanOldTempFiles();
 
 	const print = (useSelection: boolean, asSource = false) => async () => {
-		// In a remote window the extension runs on the remote machine, so the page
-		// would be written there and the browser opened there, out of sight.
-		if (vscode.env.remoteName) {
-			vscode.window.showErrorMessage(`Basic Print cannot print in a remote window (${vscode.env.remoteName}): `
-				+ 'the page and the browser would be on the remote machine. Open the file in a local window to print it.');
+		// The manifest asks for this computer, remote windows included; the remote
+		// machine only when there is no other, as in a codespace in a web browser.
+		// There the page would be written, and the browser opened, out of sight.
+		if (vscode.env.remoteName && context.extension.extensionKind === vscode.ExtensionKind.Workspace) {
+			vscode.window.showErrorMessage(`Basic Print cannot print here: it is running on the remote machine (${vscode.env.remoteName}), `
+				+ 'where it cannot open your browser. It prints from VS Code on your computer, installed there.');
 			return;
 		}
 		try {
 			// A PDF is printable already: it goes to the browser as it is.
 			const pdf = activePdf();
 			if (pdf) {
-				await openInBrowser(pdf.fsPath, vscode.workspace.getConfiguration('basicprint').get<string>('browserPath', ''));
+				const browserPath = vscode.workspace.getConfiguration('basicprint').get<string>('browserPath', '');
+				await (pdf.scheme === 'file' ? openInBrowser(pdf.fsPath, browserPath)
+					: openPdfCopy(await vscode.workspace.fs.readFile(pdf), path.basename(pdf.path), browserPath));
 				return;
 			}
 			// A diff prints as a diff, whichever side has the focus.
@@ -108,8 +112,10 @@ async function printDocument(
 		// Code runs two points under the text, as in the stylesheet's own defaults.
 		const textSize = config.get<number>('markdownFontSize', 11);
 		styles.push(`:root { --md-size-base: ${textSize}pt; --md-size-code: ${textSize - 2}pt; }`);
-		const mermaid = transformMermaid(await renderMarkdown(range ? source : doc));
-		body = mermaid.html;
+		// In a remote window the renderer runs on the remote machine, and a document
+		// does not travel there: its text does.
+		const mermaid = transformMermaid(await renderMarkdown(range || vscode.env.remoteName ? source : doc));
+		body = isLocal(doc.uri) ? mermaid.html : await inlineImages(mermaid.html, src => readImage(doc.uri, src));
 		// Mermaid is 5 MB: linked from the extension, not copied into every printout.
 		if (mermaid.diagrams > 0) {
 			styles.push(readMedia(context, 'mermaid.css'));
@@ -228,8 +234,7 @@ async function diffSection(
 	editor: vscode.TextEditor | undefined,
 ): Promise<DiffSection> {
 	const uri = (modified ?? original)!;
-	const file = uri.scheme === 'untitled' ? uri.path
-		: vscode.workspace.asRelativePath(uri.scheme === 'file' ? uri : vscode.Uri.file(uri.path), false);
+	const file = uri.scheme === 'untitled' ? uri.path : vscode.workspace.asRelativePath(fileOf(uri), false);
 	const status = !original ? 'added' : !modified ? 'deleted' : undefined;
 	let oldDoc: vscode.TextDocument | undefined;
 	let newDoc: vscode.TextDocument | undefined;
@@ -354,7 +359,7 @@ function activePdf(): vscode.Uri | undefined {
 	const input = vscode.window.tabGroups.activeTabGroup.activeTab?.input;
 	const uri = input instanceof vscode.TabInputCustom || input instanceof vscode.TabInputText ? input.uri
 		: input instanceof vscode.TabInputTextDiff ? input.modified : undefined;
-	return uri?.scheme === 'file' && /\.pdf$/i.test(uri.path) ? uri : undefined;
+	return uri && uri.scheme !== 'untitled' && /\.pdf$/i.test(uri.path) ? uri : undefined;
 }
 
 async function activeDiff(): Promise<DiffTarget | undefined> {
@@ -406,6 +411,41 @@ function tabSizeOf(editor: vscode.TextEditor): number {
 function configuredTabSize(doc: vscode.TextDocument): number {
 	const size = Number(vscode.workspace.getConfiguration('editor', doc.uri).get('tabSize'));
 	return Number.isFinite(size) && size > 0 ? Math.round(size) : 4;
+}
+
+/**
+ * The file a diff side is a version of. A `git:` URI carries the file's path;
+ * the workspace folder gives the rest, `vscode-remote:` in a remote window.
+ */
+function fileOf(uri: vscode.Uri): vscode.Uri {
+	if (uri.scheme !== 'git') {
+		return uri;
+	}
+	const folder = vscode.workspace.workspaceFolders?.[0]?.uri;
+	return folder ? folder.with({ path: uri.path, query: '', fragment: '' }) : vscode.Uri.file(uri.path);
+}
+
+/** Whether the browser can read the document's folder: a file on this computer, or none at all. */
+function isLocal(uri: vscode.Uri): boolean {
+	return uri.scheme === 'file' || uri.scheme === 'untitled';
+}
+
+/**
+ * A picture of a document on a remote machine, as a `data:` URL: read through
+ * VS Code, from the document's folder, or from the root of its machine for a
+ * path starting with `/`.
+ */
+async function readImage(doc: vscode.Uri, src: string): Promise<string | undefined> {
+	const [file] = src.split(/[?#]/);
+	const type = imageType(file);
+	if (!type) {
+		return undefined;
+	}
+	const decoded = decodeURIComponent(file);
+	const uri = decoded.startsWith('/') ? doc.with({ path: decoded, query: '', fragment: '' })
+		: vscode.Uri.joinPath(doc, '..', decoded);
+	const data = await vscode.workspace.fs.readFile(uri);
+	return `data:${type};base64,${Buffer.from(data).toString('base64')}`;
 }
 
 function baseHrefFor(doc: vscode.TextDocument): string {

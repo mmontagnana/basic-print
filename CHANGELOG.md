@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.15.0
+
+- Remote windows print: over SSH, in a container or in WSL, with the extension installed on the Mac only. It runs on the Mac, where it writes the page and opens the browser, and reads what it prints from the remote machine through VS Code: Markdown with its pictures and diagrams, source, CSV, diffs, PDFs. It had to be installed on the remote machine, only to say it could not print there. That message is left for a codespace in a web browser, where there is no Mac to print from. A multi-file diff in a remote window leaves out the files added or deleted, which only Git there knows of.
+
 ## 0.14.0
 
 - New setting `basicprint.footer`, for what prints in the bottom margin of every page: `pageNumber`, the default, the page number in the middle as before; `full`, the file on the left, and the date and the page number on the right, `10/12/2026  ·  3 / 12`, so loose pages still say where they come from; `none`, nothing. The date is written as the Mac's region has it, in System Settings > General > Language & Region. A long path is cut at the start, `…/docs/guida.md`. It replaces `basicprint.pageNumbers`: `false` there is `none` here.

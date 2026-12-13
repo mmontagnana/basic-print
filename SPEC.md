@@ -497,10 +497,9 @@ support them:
   therefore no include/exclude glob lists and no binary-file detection.
 - Diagram rendering other than Mermaid (PlantUML, Kroki).
 - An embedded web server or session management.
-- Remote / SSH / Codespaces workspace support. In a remote window
-  (`vscode.env.remoteName` set) the extension runs on the remote machine,
-  where it would write the page and open the browser; printing shows an error
-  instead.
+- Codespaces in a web browser, or any window with no computer of the user's
+  behind it to write the page on and open the browser. Remote windows of the
+  desktop app are supported: see Remote windows.
 - Windows and Linux support.
 - Matching the editor's colour theme. Printing is on white paper; the
   highlighting theme is a light theme, always.
@@ -531,7 +530,27 @@ render. Nothing beyond that — no stylesheet, no fonts.
   `markdown.api.render` fragility, the tag re-opening in the splitter, the fence
   length. Do not comment the obvious.
 
-## Stylesheets
+## Remote windows
+
+`"extensionKind": ["ui", "workspace"]`: the extension runs on the user's
+computer, remote windows (SSH, containers, WSL) included, so the page is
+written and the browser opened there, and nothing is installed on the remote
+machine. Only where there is no such computer, a codespace in a web browser,
+does it run on the remote machine; `context.extension.extensionKind` is then
+`Workspace` and printing shows an error instead. On this computer, in a remote
+window:
+
+- The built-in Markdown extension runs on the remote machine. Its
+  `markdown.api.render` is reached all the same — commands cross between
+  extension hosts, and the command activates it — but a `TextDocument` does
+  not survive the crossing: the text is sent instead.
+- Documents are `vscode-remote:` URIs, which the browser cannot load. Pictures
+  in Markdown are read through `vscode.workspace.fs` and written into the page
+  as `data:` URLs (`images.ts`); a PDF is copied to the temp directory first.
+- Git's API is on the remote machine, out of reach: a multi-file diff prints
+  without the files added or deleted that VS Code leaves out. Rainbow CSV
+  installed only there is not seen by `csvRainbow: auto`.
+
 
 Ship `media/print.css`:
 

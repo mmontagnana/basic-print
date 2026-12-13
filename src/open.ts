@@ -8,10 +8,21 @@ const PREFIX = 'basicprint-';
 const MAX_AGE_MS = 60 * 60 * 1000;
 
 export async function openForPrinting(html: string, basename: string, browserPath: string): Promise<void> {
-	const safe = basename.replace(/[^\w.\-]+/g, '_').slice(0, 60) || 'document';
-	const file = path.join(os.tmpdir(), `${PREFIX}${safe}-${Date.now()}.html`);
+	const file = tempFile(basename, 'html');
 	await fs.promises.writeFile(file, html, 'utf8');
 	await openInBrowser(file, browserPath);
+}
+
+/** A PDF the browser cannot reach, on a remote machine: copied here first. */
+export async function openPdfCopy(data: Uint8Array, basename: string, browserPath: string): Promise<void> {
+	const file = tempFile(basename.replace(/\.pdf$/i, ''), 'pdf');
+	await fs.promises.writeFile(file, data);
+	await openInBrowser(file, browserPath);
+}
+
+function tempFile(basename: string, extension: string): string {
+	const safe = basename.replace(/[^\w.\-]+/g, '_').slice(0, 60) || 'document';
+	return path.join(os.tmpdir(), `${PREFIX}${safe}-${Date.now()}.${extension}`);
 }
 
 /**
@@ -45,7 +56,7 @@ export async function cleanOldTempFiles(): Promise<void> {
 	}
 	const cutoff = Date.now() - MAX_AGE_MS;
 	for (const entry of entries) {
-		if (!entry.startsWith(PREFIX) || !entry.endsWith('.html')) {
+		if (!entry.startsWith(PREFIX) || !/\.(html|pdf)$/.test(entry)) {
 			continue;
 		}
 		const file = path.join(dir, entry);
