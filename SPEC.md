@@ -1,21 +1,25 @@
-# SPEC — Minimal print extension for VS Code (Markdown + source code)
+# SPEC — Basic Print, a print extension for VS Code
 
 ## Purpose
 
-A personal VS Code extension that prints two things:
+A personal VS Code extension that prints:
 
 1. **Markdown**, rendered the way the built-in preview renders it — including
    GitHub alerts (`> [!TIP]`, `> [!NOTE]`, `> [!IMPORTANT]`, `> [!WARNING]`,
-   `> [!CAUTION]`).
+   `> [!CAUTION]`) and Mermaid diagrams.
 2. **Source code**, with syntax highlighting and line numbers that match the
    line numbers shown in the editor.
+3. **CSV**, as a table; **diffs**, inline, as the diff editor shows them; and
+   **PDFs**, sent to the browser as they are.
 
-Either the whole document or the current selection.
+Either the whole document or the current selection, from the editor, the
+Markdown preview, the diff editor or the Explorer.
 
-The goal is to fully replace `pdconsec.vscode-print` for this user, which will be
-uninstalled once this works. Print does not support GitHub alerts because it uses
-its own markdown-it pipeline; this extension takes the opposite approach and
-reuses VS Code's own renderer.
+It started as a replacement for `pdconsec.vscode-print`, since uninstalled,
+which does not support GitHub alerts because it uses its own markdown-it
+pipeline; this extension takes the opposite approach and reuses VS Code's own
+renderer. How the work is done — build, checks, versions — is in
+[`CLAUDE.md`](CLAUDE.md).
 
 **Alerts are not VS Code's doing.** Verified on 1.134: the renderer leaves
 `> [!TIP]` as literal text inside an ordinary blockquote, and the string
@@ -27,11 +31,12 @@ while that extension is installed — but the printout would lose them silently
 the day it is not. This extension therefore produces the alert markup itself
 (see *Alerts*, below) rather than depending on another extension.
 
-Target platform: macOS only. Single user. Not intended for the Marketplace.
+Target platform: macOS only. Written for one user; publishing it on the
+Marketplace is being considered, not decided.
 
 ## Architecture
 
-Three steps, for both document kinds:
+Three steps, for every kind of document:
 
 1. Produce an HTML fragment.
 2. Wrap it in a standalone HTML document with a print stylesheet and a `<base>` tag.
@@ -42,7 +47,8 @@ There is **no** embedded web server and **no** webview. Printing from a webview
 is not possible in VS Code — `window.print()` does not open a print dialog — so
 an external browser is the only route to a print dialog.
 
-Steps 2 and 3 are shared. Only step 1 differs between Markdown and code.
+Steps 2 and 3 are shared. Only step 1 differs from one kind to the next:
+Markdown, code, CSV and diffs each have a path of their own below.
 
 ## Step 1 — Rendering
 
@@ -416,6 +422,22 @@ Commands:
 | `basicprint.print`        | `Print`            |
 | `basicprint.printSelection` | `Print Selection` |
 | `basicprint.printSource`  | `Print Source`     |
+| `basicprint.printFiles`   | `Print`            |
+| `basicprint.printFilesSource` | `Print Source` |
+
+The last two are the Explorer's, hidden from the Command Palette (`when:
+false` under `commandPalette`). They are separate commands because a menu
+passes its command the resource: the toolbar button would hand
+`basicprint.print` the file of the tab, and the code would have to tell a
+click in the Explorer from one on the toolbar. Here the arguments are the
+Explorer's own — the file clicked, and the whole selection when there is one,
+which includes it — and each file is printed on its own, whole, through
+`openTextDocument`, which loads it without showing it: the same path as from
+its editor, the tab size from `editor.tabSize`, there being no editor to ask.
+A PDF goes to the browser as from its preview. A folder in the selection is
+passed over; a file VS Code will not open as text (an image, an archive) is
+reported by name, with VS Code's reason less the URI it repeats, and the
+others print. Past ten files a modal asks first, each being a browser tab.
 
 `basicprint.printSource` is `basicprint.print` with the Markdown and CSV paths
 disabled: a `.md` or `.csv` file goes down the code path, numbered, so the source
@@ -471,6 +493,12 @@ Menus:
   of rendered, so the two entries side by side are near-duplicates in scope if
   not in output. Kept in the menu regardless: hiding it on `editorHasSelection`
   was tried and rolled back.
+- `explorer/context` — `basicprint.printFiles` on files, not folders
+  (`!explorerResourceIsFolder`), and `basicprint.printFilesSource` on Markdown
+  and CSV, by `resourceLangId` and `resourceExtname` as in the editor menu. In
+  `9_print` as there: the Explorer's own groups end at `7_modification`, so the
+  entries come last, under a separator, after Rename and Delete, where they
+  are in the editor menu too, rather than lost among the Open entries.
 
 Configuration:
 
@@ -493,8 +521,10 @@ Configuration:
 Explicitly out of scope. Do not implement these, and do not add dependencies to
 support them:
 
-- Printing folders, multi-file jobs, or file-explorer context menus, and
-  therefore no include/exclude glob lists and no binary-file detection.
+- Printing folders, or several files as one printout: the Explorer's `Print`
+  prints each file of a selection on its own and passes folders over, so no
+  include/exclude glob lists. No binary-file detection of its own either:
+  VS Code's refusal to open a file as text is what is reported.
 - Diagram rendering other than Mermaid (PlantUML, Kroki).
 - An embedded web server or session management.
 - Codespaces in a web browser, or any window with no computer of the user's
@@ -503,7 +533,7 @@ support them:
 - Windows and Linux support.
 - Matching the editor's colour theme. Printing is on white paper; the
   highlighting theme is a light theme, always.
-- Marketplace packaging metadata, telemetry, or analytics.
+- Telemetry or analytics.
 
 KaTeX is not a goal. The renderer produces it natively, but not for free: two
 lines of CSS suppress the duplicate HTML fallback and let the native MathML
@@ -511,18 +541,23 @@ render. Nothing beyond that — no stylesheet, no fonts.
 
 ## Constraints
 
-- TypeScript, scaffolded with `yo code` (TypeScript + esbuild).
+- TypeScript, compiled by `tsc` into `out/`; no bundler.
 - **Zero runtime dependencies.** Node built-ins (`fs`, `os`, `path`,
   `child_process`) and the `vscode` API only. If a dependency seems necessary,
   stop and explain why before adding it. A dev dependency for the unit tests is
   fine.
-- Keep it small and flat. Roughly: `extension.ts` (commands and wiring),
-  `render.ts` (the two step-1 paths), `lines.ts` (the splitter, pure and tested),
-  `csv.ts` (the CSV parser and table, pure and tested),
-  `footer.ts` (the footer's CSS and the date, tested),
-  `alerts.ts` (the alert rewrite, pure and tested), `html.ts` (step 2),
-  `open.ts` (step 3). No class hierarchy, no service layer, no abstraction over
-  the browser launcher.
+- Keep it small and flat: `extension.ts` (commands and wiring), `render.ts`
+  (the renderer, for Markdown and highlighting), `html.ts` (step 2), `open.ts`
+  (step 3, and the temp files), and beside them, each pure and tested unless
+  noted: `lines.ts` (the splitter), `alerts.ts` (the alert rewrite),
+  `mermaid.ts` (the diagram blocks and their script), `markdownSource.ts`
+  (Markdown printed as source), `csv.ts` (the CSV parser and table),
+  `csvSource.ts` (CSV source in Rainbow CSV's colours), `diff.ts` (the line
+  and word diff and its table), `git.ts` (the files a multi-file diff leaves
+  out; not tested, it asks Git), `theme.ts` (colours from a colour theme),
+  `footer.ts` (the footer's CSS and the date), `images.ts` (pictures written
+  into the page, for remote documents). No class hierarchy, no service layer,
+  no abstraction over the browser launcher.
 - English everywhere the user can read it: notifications, the printed heading,
   settings descriptions, command titles. The documentation is in English and the
   extension should not be half in Italian.
@@ -675,15 +710,55 @@ preview:
 11. A file containing a line of three backticks prints in full, without the
     block terminating early.
 
+**Mermaid** (`samples/mermaid.md`)
+
+12. Every diagram is drawn, in the colours of `basicprint.colors`, none split
+    across pages nor showing its source — but the last, wrong on purpose,
+    which prints as source with no error drawing left at the end of the page.
+    A `Note over A,B` longer than the gap between A and B overflows its box:
+    Mermaid's doing, the preview shows it too.
+
+**CSV** (`samples/dati.csv`)
+
+13. `Print` gives a table, numbers right-aligned, the header repeated on each
+    page; one too wide for portrait turns landscape. `Print Source` gives the
+    text, numbered, its columns coloured when Rainbow CSV is installed.
+
+**Diffs**
+
+14. A file changed under Git, printed from its diff: removed lines red, added
+    green, the changed words darker, both line numbers, "⋯ n unchanged lines"
+    between the changes. From a multi-file diff (a commit, "View All
+    Changes"), every file under its path, added and deleted ones marked.
+
+**PDFs and the Explorer**
+
+15. A PDF, from its preview or from the Explorer, opens in the browser as it is.
+16. In the Explorer, `Print` and `Print Source` sit last in the menu, under a
+    separator; not on folders. A file prints without opening in the editor;
+    a selection of several opens one browser tab each; an image among them
+    gives an error naming it, and the others print.
+
+**Page and print dialog**
+
+17. In Edge's print dialog, Paper size, Layout and Margins all change the
+    preview — custom margins only with `basicprint.footer` set to `none` — and
+    a wide CSV table stays landscape whatever Layout says.
+18. `basicprint.footer`: `pageNumber` prints `3 / 12` in the middle; `full`
+    the file on the left, the date as the Mac's region writes it and the page
+    on the right; `none` nothing.
+
+**Where it runs**
+
+19. In the Agents window, printing works as in an ordinary window.
+20. In a remote window over SSH, with the extension installed on the Mac only:
+    source, Markdown with a picture and a diagram, CSV, a diff and a PDF on the
+    remote machine all print.
+
 ## Development workflow
 
-- `F5` launches the Extension Development Host. Test there, not in the main
-  window.
-- `npx @vscode/vsce package` produces the `.vsix`.
-- Install with `code --install-extension <file>.vsix`.
-- Uninstall `pdconsec.vscode-print` only after criteria 1–11 all pass. Until
-  then, keep both installed and disable `print.editorTitleMenuButtonPrint` to
-  avoid two print buttons in the toolbar.
+Build, install, the Extension Development Host, checking printouts and the
+rules for versions, changelog and commits: see [`CLAUDE.md`](CLAUDE.md).
 
 ## Repository hygiene
 

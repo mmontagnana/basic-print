@@ -6,7 +6,7 @@
     "type": "git",
     "url": "https://github.com/mmontagnana/basic-print.git"
   },
-  "version": "0.15.0",
+  "version": "0.16.0",
   "private": true,
   "publisher": "mmontagnana",
   "license": "MIT",
@@ -64,9 +64,41 @@
           "light": "media/printer-light.svg",
           "dark": "media/printer-dark.svg"
         }
+      },
+      {
+        "command": "basicprint.printFiles",
+        "title": "Print",
+        "category": "Basic Print"
+      },
+      {
+        "command": "basicprint.printFilesSource",
+        "title": "Print Source",
+        "category": "Basic Print"
       }
     ],
     "menus": {
+      "commandPalette": [
+        {
+          "command": "basicprint.printFiles",
+          "when": "false"
+        },
+        {
+          "command": "basicprint.printFilesSource",
+          "when": "false"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "basicprint.printFiles",
+          "when": "!explorerResourceIsFolder",
+          "group": "9_print@100"
+        },
+        {
+          "command": "basicprint.printFilesSource",
+          "when": "!explorerResourceIsFolder && (resourceLangId == markdown || resourceLangId =~ /^(csv|tsv)/ || resourceExtname =~ /^\\.(csv|tsv|tab|psv)$/i)",
+          "group": "9_print@101"
+        }
+      ],
       "editor/title": [
         {
           "command": "basicprint.print",

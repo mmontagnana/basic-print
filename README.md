@@ -1,6 +1,6 @@
 # Basic Print
 
-Prints Markdown, Mermaid diagrams included, CSV and source code from VS Code, on macOS.
+Prints Markdown, Mermaid diagrams included, CSV, source code, diffs and PDFs from VS Code, on macOS.
 
 Markdown is rendered by **VS Code's own Markdown engine**, so the printout
 matches the preview: same tables, same footnotes, same anything a Markdown
@@ -111,7 +111,14 @@ npm install
 npm run compile
 ```
 
-Then `F5` for a development window, or build and install a package:
+Then try it in a development window, which runs the compiled code without
+touching the installed extension:
+
+```sh
+code --extensionDevelopmentPath="$PWD" "$PWD/samples"
+```
+
+or build and install a package:
 
 ```sh
 npx @vscode/vsce package
@@ -147,6 +154,12 @@ both `Print` and `Print Source` are in the preview's own right-click menu.
 A PDF, in VS Code's own preview since 1.149 or in another extension's, is sent
 to the browser of `basicprint.browserPath` as it is, ready for `Cmd+P`. With the
 setting empty it opens in the application macOS opens PDFs with, usually Preview.
+
+Files print from the Explorer too, without being opened: right-click one, or a
+selection of several, and choose `Print`, or `Print Source` on Markdown and CSV.
+Each file opens in a browser tab of its own, the whole file, as it would print
+from its editor; past ten files at once, it asks first. Folders are passed over,
+and a file VS Code cannot open as text, such as an image, is named in an error.
 
 ## Settings
 
@@ -208,15 +221,20 @@ code takes that theme's colours, as with `basicprint.colors` set to `editor`.
 npm test
 ```
 
-Covers the two pieces with real edge cases: the line splitter (highlight spans
+Covers the pieces with real edge cases: the line splitter (highlight spans
 that cross newlines, nested spans, CRLF, no trailing newline) and the alert
-rewrite, plus the CSV reader, the Mermaid block rewrite and the colour theme
-reader. The fixtures are
-verbatim renderer output, not invented markup.
+rewrite, whose fixtures are verbatim renderer output, not invented markup; then
+the CSV reader and table, CSV and Markdown source, the Mermaid block rewrite,
+the line and word diff, the colour theme reader, the footer and its date, and
+the pictures written into the page for remote documents.
+
+What a unit test cannot see — the page in the browser, the print dialog, the
+menus, remote windows — is checked by hand: the list is in
+[`SPEC.md`](SPEC.md), under Acceptance criteria.
 
 ## Not supported
 
-macOS only. No printing of folders or multiple files, no PlantUML or other
+macOS only. No printing of folders, nor of several files as one printout, no PlantUML or other
 diagrams beyond Mermaid, no codespaces in a web browser (remote windows of VS Code on the Mac, over SSH or in a container, print as local ones, the extension installed on the Mac only), no dark colours — paper is white, so the colours
 follow your light theme even when the editor shows a dark one.
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.16.0
+
+- Files print from the Explorer, without being opened: right-click one, or a selection, and choose `Print`, or `Print Source` on Markdown and CSV files. Each file opens in a browser tab of its own, printed whole, as from its editor; PDFs go to the browser as they are. Past ten files at once it asks first. Folders are passed over, and a file that is not text, such as an image, is named in an error while the others print.
+
 ## 0.15.0
 
 - Remote windows print: over SSH, in a container or in WSL, with the extension installed on the Mac only. It runs on the Mac, where it writes the page and opens the browser, and reads what it prints from the remote machine through VS Code: Markdown with its pictures and diagrams, source, CSV, diffs, PDFs. It had to be installed on the remote machine, only to say it could not print there. That message is left for a codespace in a web browser, where there is no Mac to print from. A multi-file diff in a remote window leaves out the files added or deleted, which only Git there knows of.

@@ -45,21 +45,14 @@ export function activate(context: vscode.ExtensionContext) {
 	void cleanOldTempFiles();
 
 	const print = (useSelection: boolean, asSource = false) => async () => {
-		// The manifest asks for this computer, remote windows included; the remote
-		// machine only when there is no other, as in a codespace in a web browser.
-		// There the page would be written, and the browser opened, out of sight.
-		if (vscode.env.remoteName && context.extension.extensionKind === vscode.ExtensionKind.Workspace) {
-			vscode.window.showErrorMessage(`Basic Print cannot print here: it is running on the remote machine (${vscode.env.remoteName}), `
-				+ 'where it cannot open your browser. It prints from VS Code on your computer, installed there.');
+		if (runsRemotely(context)) {
 			return;
 		}
 		try {
 			// A PDF is printable already: it goes to the browser as it is.
 			const pdf = activePdf();
 			if (pdf) {
-				const browserPath = vscode.workspace.getConfiguration('basicprint').get<string>('browserPath', '');
-				await (pdf.scheme === 'file' ? openInBrowser(pdf.fsPath, browserPath)
-					: openPdfCopy(await vscode.workspace.fs.readFile(pdf), path.basename(pdf.path), browserPath));
+				await openPdf(pdf);
 				return;
 			}
 			// A diff prints as a diff, whichever side has the focus.
@@ -80,11 +73,80 @@ export function activate(context: vscode.ExtensionContext) {
 		}
 	};
 
+	/**
+	 * The Explorer's: the files right-clicked, without opening them, each in a
+	 * browser tab of its own. The Explorer passes the file clicked and, when
+	 * there is one, the whole selection, which includes it.
+	 */
+	const printFiles = (asSource: boolean) => async (clicked?: vscode.Uri, selected?: vscode.Uri[]) => {
+		if (runsRemotely(context)) {
+			return;
+		}
+		const uris = selected && selected.length > 0 ? selected : clicked ? [clicked] : [];
+		if (uris.length > MANY_FILES) {
+			const answer = await vscode.window.showWarningMessage(`Print ${uris.length} files? Each opens in a browser tab of its own.`,
+				{ modal: true }, 'Print');
+			if (answer !== 'Print') {
+				return;
+			}
+		}
+		for (const uri of uris) {
+			try {
+				await printFile(context, uri, asSource);
+			} catch (error) {
+				// VS Code will not open a binary file as text: an image, an archive. Its
+				// message repeats the file's whole URI, already named here.
+				const reason = (error instanceof Error ? error.message : String(error)).replace(/^cannot open \S+\. Detail: /i, '');
+				vscode.window.showErrorMessage(`Cannot print ${path.basename(uri.path)}: ${reason}`);
+			}
+		}
+	};
+
 	context.subscriptions.push(
 		vscode.commands.registerCommand('basicprint.print', print(false)),
 		vscode.commands.registerCommand('basicprint.printSelection', print(true)),
 		vscode.commands.registerCommand('basicprint.printSource', print(false, true)),
+		vscode.commands.registerCommand('basicprint.printFiles', printFiles(false)),
+		vscode.commands.registerCommand('basicprint.printFilesSource', printFiles(true)),
 	);
+}
+
+/** Files printed at one go past which the Explorer's Print asks first: each is a browser tab. */
+const MANY_FILES = 10;
+
+/**
+ * The manifest asks for this computer, remote windows included; the remote
+ * machine only when there is no other, as in a codespace in a web browser.
+ * There the page would be written, and the browser opened, out of sight:
+ * printing says so instead.
+ */
+function runsRemotely(context: vscode.ExtensionContext): boolean {
+	if (vscode.env.remoteName && context.extension.extensionKind === vscode.ExtensionKind.Workspace) {
+		vscode.window.showErrorMessage(`Basic Print cannot print here: it is running on the remote machine (${vscode.env.remoteName}), `
+			+ 'where it cannot open your browser. It prints from VS Code on your computer, installed there.');
+		return true;
+	}
+	return false;
+}
+
+/** A PDF goes to the browser as it is, copied here first from a remote machine. */
+async function openPdf(pdf: vscode.Uri): Promise<void> {
+	const browserPath = vscode.workspace.getConfiguration('basicprint').get<string>('browserPath', '');
+	await (pdf.scheme === 'file' ? openInBrowser(pdf.fsPath, browserPath)
+		: openPdfCopy(await vscode.workspace.fs.readFile(pdf), path.basename(pdf.path), browserPath));
+}
+
+/** One file from the Explorer, whole, as it would print from its editor. A folder is passed over. */
+async function printFile(context: vscode.ExtensionContext, uri: vscode.Uri, asSource: boolean): Promise<void> {
+	if ((await vscode.workspace.fs.stat(uri)).type & vscode.FileType.Directory) {
+		return;
+	}
+	if (/\.pdf$/i.test(uri.path)) {
+		await openPdf(uri);
+		return;
+	}
+	const doc = await vscode.workspace.openTextDocument(uri);
+	await printDocument(context, { doc, tabSize: configuredTabSize(doc) }, asSource);
 }
 
 async function printDocument(

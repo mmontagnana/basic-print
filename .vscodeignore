@@ -9,4 +9,5 @@ package-lock.json
 tsconfig.json
 preview.html
 SPEC.md
+CLAUDE.md
 **/*.map
