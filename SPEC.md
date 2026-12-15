@@ -9,11 +9,12 @@ A personal VS Code extension that prints:
    `> [!CAUTION]`) and Mermaid diagrams.
 2. **Source code**, with syntax highlighting and line numbers that match the
    line numbers shown in the editor.
-3. **CSV**, as a table; **diffs**, inline, as the diff editor shows them; and
-   **PDFs**, sent to the browser as they are.
+3. **CSV**, as a table; **diffs**, inline, as the diff editor shows them;
+   **Jupyter notebooks**, as the notebook editor shows them; and **PDFs**, sent
+   to the browser as they are.
 
 Either the whole document or the current selection, from the editor, the
-Markdown preview, the diff editor or the Explorer.
+Markdown preview, the diff editor, the notebook editor or the Explorer.
 
 It started as a replacement for `pdconsec.vscode-print`, since uninstalled,
 which does not support GitHub alerts because it uses its own markdown-it
@@ -48,7 +49,7 @@ is not possible in VS Code — `window.print()` does not open a print dialog —
 an external browser is the only route to a print dialog.
 
 Steps 2 and 3 are shared. Only step 1 differs from one kind to the next:
-Markdown, code, CSV and diffs each have a path of their own below.
+Markdown, code, CSV, diffs and notebooks each have a path of their own below.
 
 ## Step 1 — Rendering
 
@@ -332,6 +333,63 @@ for light themes where the theme has none; translucent colours stay translucent,
 so a word's shade lies over its line's as on screen. The heading is the file's
 path and the tab's label without the file name: `changes (Working Tree)`.
 
+### Notebook path
+
+A tab with a `TabInputNotebook` input prints the notebook, whichever cell has
+the focus: inside a cell the active text editor is that cell's, and would print
+it alone. Its cells are read from the `NotebookDocument`, unsaved edits
+included; from the Explorer, a `.ipynb` is opened with `openNotebookDocument`,
+which loads it without showing it. Not from the file's JSON: VS Code's ipynb
+extension has already turned outputs into MIME items, pictures into bytes,
+streams and errors into VS Code's own types (`application/vnd.code.notebook.stdout`,
+`.stderr`, `.error`, the last `{ name, message, stack }`, the stack being
+Jupyter's traceback). Jupyter's own output metadata, the size a picture is
+shown at, is one level down, in `metadata.metadata`; a Markdown cell's pasted
+pictures in `metadata.attachments`. Read from VS Code 1.151's ipynb extension.
+
+`notebook.ts`, pure and unit-tested, lays the page out as the notebook editor
+does:
+
+- **Markdown cells** are rendered one by one, as the Markdown path renders a
+  selection, and Mermaid and alerts with them. They are not wrapped, so their
+  headings are siblings and `print.css`'s first-`h1` rule holds across cells.
+  `attachment:name` pictures are written into the page.
+- **Code cells** are highlighted in their cell's language and set in a box, the
+  colour of a fenced block. Numbered, each cell from 1, when
+  `notebook.lineNumbers` is `on`, as the editor numbers them; not otherwise.
+  A cell that has run carries its `[n]` to the left of the box; when any does,
+  every cell moves right, Markdown included, so all share one left edge.
+  A raw cell is a code cell in a language nobody highlights.
+- **Outputs** follow their cell, lined up with the code in the box, each in
+  the first form paper can carry: a picture (SVG, PNG, JPEG…, as an `<img>`,
+  so an SVG's styles and ids stay its own; at the size Jupyter gives), then
+  HTML, then Markdown, LaTeX (through the renderer, wrapped in `$$` when it has
+  no dollars), JSON, text. A picture comes before HTML, which may need scripts
+  that do not run here. HTML loses its scripts and event handlers: nothing on
+  paper is interactive, and a notebook from anywhere should not run code in the
+  page. When nothing is left of it, the next form is printed. A widget
+  (`application/vnd.jupyter.widget-view+json`), or an output with nothing
+  static at all, prints "Interactive output, not printable."
+- **Terminal text.** Streams, tracebacks and plain text go through `ansi.ts`,
+  pure and unit-tested: colours and weights as spans, in the sixteen colours of
+  VS Code's terminal on a light theme, as notebook outputs show them, and the
+  256-colour and true-colour codes IPython's tracebacks use; backgrounds two
+  thirds of the way to white, since IPython marks the failing call in yellow
+  (#949800) and the grey on it would not read on paper. A carriage return
+  writes over the line, as a progress bar redraws itself; other escape
+  sequences are dropped. Outputs are printed whole, however long:
+  `notebook.output.textLineLimit` is the screen's.
+
+The text is set as Markdown is, at `basicprint.markdownFontSize`, code two
+points under it; `basicprint.stylesheetPath` applies. `media/notebook.css`
+adds the box, the counts, the outputs, and rules pandas tables, whose
+`border="1"` would draw a grid, as content tables.
+
+`Print Source` prints the cells without their outputs, the heading saying so.
+Several cells selected print by themselves, as several lines do in a text
+editor, the heading counting them (`3 of 17 cells`); `Print Selection` prints
+the selected cells, even one.
+
 ## Line numbers
 
 This is the hardest part of the extension and the main reason Print is worth
@@ -340,7 +398,8 @@ the printout is line 1145 in the editor, so the user can hit Cmd+G and land on
 it. This holds for selections too — a selection starting at editor line 200 is
 numbered from 200, not from 1.
 
-Only source code gets line numbers. Markdown never does.
+Only source code gets line numbers. Markdown never does; a notebook's code
+cells do as the notebook editor numbers them (see Notebook path).
 
 ### The problem
 
@@ -441,9 +500,10 @@ others print. Past ten files a modal asks first, each being a browser tab.
 
 `basicprint.printSource` is `basicprint.print` with the Markdown and CSV paths
 disabled: a `.md` or `.csv` file goes down the code path, numbered, so the source
-can be printed instead of the rendered document or the table. For every other
-language the two commands do the same thing, which is why only Markdown and CSV
-get the menu entry. A
+can be printed instead of the rendered document or the table. A notebook prints
+without its outputs. For every other
+language the two commands do the same thing, which is why only Markdown, CSV
+and notebooks get the menu entry. A
 choice per invocation, not a setting: which of the two is wanted changes from one
 printout to the next.
 
@@ -458,9 +518,10 @@ Menus:
 - `editor/title` — with an icon, so it appears next to the tabs. No `when`
   clause restricting the language: this extension now handles all text documents.
   But one restricting the editor, so the button is not offered where pressing it
-  could only fail — images, Settings, extension pages, notebooks, chats. It is
+  could only fail — images, Settings, extension pages, chats. It is
   shown on a text editor (`activeEditor` is the text file, text resource or text
-  diff editor: untitled files, `git:` versions and diffs included), on a Markdown
+  diff editor: untitled files, `git:` versions and diffs included), on a notebook
+  (`workbench.editor.notebook`), on a Markdown
   preview (`activeCustomEditorId` or `activeWebviewPanelId` matching `/markdown/i`,
   as the code matches the tab's `viewType`), and on a PDF (`resourceExtname`).
   Ids read from VS Code 1.149's workbench bundle.
@@ -470,6 +531,12 @@ Menus:
   run, since a PDF needs nothing to be printable.
   The icon is a pair of shipped SVGs, light and dark: VS Code 1.134 has no
   `printer` or `print` codicon, and `$(printer)` renders as an empty square.
+- `notebook/cell/title` — a notebook cell's right-click menu, on its margin or
+  around its editor, which is also the cell toolbar's `…` menu (VS Code 1.151
+  shows it for both): `basicprint.print` and `basicprint.printSource`, in
+  `9_print`, out of the `navigation` group, which would put them on the
+  toolbar. No `Print Selection`: no context key tells one selected cell from
+  several, and `Print` already prints several by themselves.
 - `webview/context` — the preview's own right-click menu, which the editor menus
   never reach: `basicprint.print` and `basicprint.printSource`, on `webviewId`.
   Verified against the built-in extension's manifest on 1.134, which contributes
@@ -487,15 +554,16 @@ Menus:
   is always in the menu and neither is ambiguous. `basicprint.printSource` sits
   below them, on Markdown and CSV files: `editorLangId == markdown`, a
   `editorLangId` starting with `csv`/`tsv`, or a `resourceExtname` of `.csv`,
-  `.tsv`, `.tab` or `.psv`. With a multi-line selection
+  `.tsv`, `.tab` or `.psv`; and in a notebook's cells (`activeEditor ==
+  workbench.editor.notebook`). With a multi-line selection
   it prints the same chunk as `Print Selection` — it does not ask for the
   selection, but `targetOfEditor` hands it one anyway — only as source instead
   of rendered, so the two entries side by side are near-duplicates in scope if
   not in output. Kept in the menu regardless: hiding it on `editorHasSelection`
   was tried and rolled back.
 - `explorer/context` — `basicprint.printFiles` on files, not folders
-  (`!explorerResourceIsFolder`), and `basicprint.printFilesSource` on Markdown
-  and CSV, by `resourceLangId` and `resourceExtname` as in the editor menu. In
+  (`!explorerResourceIsFolder`), and `basicprint.printFilesSource` on Markdown,
+  CSV and `.ipynb`, by `resourceLangId` and `resourceExtname` as in the editor menu. In
   `9_print` as there: the Explorer's own groups end at `7_modification`, so the
   entries come last, under a separator, after Rename and Delete, where they
   are in the editor menu too, rather than lost among the Open entries.
@@ -504,11 +572,11 @@ Configuration:
 
 | key | type | default | description |
 | --- | ---- | ------- | ----------- |
-| `basicprint.stylesheetPath` | string | `""` | Absolute path to a CSS file used for printing Markdown. Empty means the bundled default. |
+| `basicprint.stylesheetPath` | string | `""` | Absolute path to a CSS file used for printing Markdown and notebooks. Empty means the bundled default. |
 | `basicprint.browserPath` | string | `""` | macOS application name or path used to open the print preview. Empty means the system default browser. |
-| `basicprint.lineNumbers` | boolean | `true` | Show line numbers when printing source code. |
+| `basicprint.lineNumbers` | boolean | `true` | Show line numbers when printing source code. Notebook cells follow `notebook.lineNumbers`. |
 | `basicprint.fontSize` | number | `9` | Point size for printed source code. |
-| `basicprint.markdownFontSize` | number | `11` | Point size for printed Markdown text. Code in it is printed two points smaller. Written as `:root` variables after the stylesheet. |
+| `basicprint.markdownFontSize` | number | `11` | Point size for printed Markdown text, and notebooks. Code in it is printed two points smaller. Written as `:root` variables after the stylesheet. |
 | `basicprint.colors` | string | `github` | Colours of code and diagrams: `github`, or `editor` for those of `workbench.preferredLightColorTheme` (see Colours). |
 | `basicprint.csvRainbow` | string | `auto` | Colour the columns of CSV source as Rainbow CSV does: `auto` (when Rainbow CSV is installed), `on`, `off`. |
 | `basicprint.filePathHeading` | boolean | `true` | Print the file path as a heading at the top of the document. |
@@ -526,6 +594,9 @@ support them:
   include/exclude glob lists. No binary-file detection of its own either:
   VS Code's refusal to open a file as text is what is reported.
 - Diagram rendering other than Mermaid (PlantUML, Kroki).
+- Running notebooks, or drawing their interactive outputs (widgets, Plotly,
+  anything that needs its scripts): a notebook prints the outputs it has
+  saved, and says where one is interactive.
 - An embedded web server or session management.
 - Codespaces in a web browser, or any window with no computer of the user's
   behind it to write the page on and open the browser. Remote windows of the
@@ -554,7 +625,8 @@ render. Nothing beyond that — no stylesheet, no fonts.
   (Markdown printed as source), `csv.ts` (the CSV parser and table),
   `csvSource.ts` (CSV source in Rainbow CSV's colours), `diff.ts` (the line
   and word diff and its table), `git.ts` (the files a multi-file diff leaves
-  out; not tested, it asks Git), `theme.ts` (colours from a colour theme),
+  out; not tested, it asks Git), `notebook.ts` (a notebook's cells and
+  outputs), `ansi.ts` (terminal colours in outputs), `theme.ts` (colours from a colour theme),
   `footer.ts` (the footer's CSS and the date), `images.ts` (pictures written
   into the page, for remote documents). No class hierarchy, no service layer,
   no abstraction over the browser launcher.
@@ -638,6 +710,9 @@ border under every line of code and zebra-stripe every second one.
 Ship `media/csv.css`: what a CSV table adds to the content-table rules in
 `print.css` — tighter cells, right-aligned numbers, mid-word breaks for the
 cells marked `long`.
+
+Ship `media/notebook.css`: a notebook's code boxes, counts and outputs, after
+`code.css`.
 
 ### Colours
 
@@ -739,21 +814,34 @@ preview:
     a selection of several opens one browser tab each; an image among them
     gives an error naming it, and the others print.
 
+**Notebooks** (`samples/notebook.ipynb`)
+
+17. `Print` gives the Markdown cells as text, an alert, the pasted picture and
+    the one beside the notebook, the diagram drawn; each code cell highlighted
+    in a box, `[n]` to its left, and below it its output: text, a pandas table
+    ruled as a Markdown one, pictures, the traceback in colour, the LaTeX
+    formula, "Interactive output, not printable." for the slider, a progress
+    bar at 100% only; no "A script added this line" under
+    the table, which VS Code shows. `Print Source`
+    leaves the outputs out; several cells selected print alone. The toolbar
+    button is there on the notebook; from the Explorer the `.ipynb` prints the
+    same, not as JSON.
+
 **Page and print dialog**
 
-17. In Edge's print dialog, Paper size, Layout and Margins all change the
+18. In Edge's print dialog, Paper size, Layout and Margins all change the
     preview — custom margins only with `basicprint.footer` set to `none` — and
     a wide CSV table stays landscape whatever Layout says.
-18. `basicprint.footer`: `pageNumber` prints `3 / 12` in the middle; `full`
+19. `basicprint.footer`: `pageNumber` prints `3 / 12` in the middle; `full`
     the file on the left, the date as the Mac's region writes it and the page
     on the right; `none` nothing.
 
 **Where it runs**
 
-19. In the Agents window, printing works as in an ordinary window.
-20. In a remote window over SSH, with the extension installed on the Mac only:
-    source, Markdown with a picture and a diagram, CSV, a diff and a PDF on the
-    remote machine all print.
+20. In the Agents window, printing works as in an ordinary window.
+21. In a remote window over SSH, with the extension installed on the Mac only:
+    source, Markdown with a picture and a diagram, CSV, a diff, a notebook and
+    a PDF on the remote machine all print.
 
 ## Development workflow
 

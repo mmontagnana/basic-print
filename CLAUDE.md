@@ -1,7 +1,7 @@
 # Basic Print — working on it
 
-A VS Code extension that prints Markdown, Mermaid, CSV, source code, diffs and
-PDFs through the browser. [`SPEC.md`](SPEC.md) is the design and the reasons
+A VS Code extension that prints Markdown, Mermaid, Jupyter notebooks, CSV,
+source code, diffs and PDFs through the browser. [`SPEC.md`](SPEC.md) is the design and the reasons
 behind it: read the part you are about to touch before changing it, and keep it
 true afterwards.
 

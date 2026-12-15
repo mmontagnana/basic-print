@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.17.0
+
+- Jupyter notebooks print, as the notebook editor shows them: Markdown cells as text, code cells highlighted in a box with their `[3]` beside it, and each cell's outputs below it, pictures, tables, formulas and tracebacks in colour included. A widget prints as "Interactive output, not printable." `Print Source` leaves the outputs out; several cells selected print by themselves, and `Print Selection` prints the selected cells. The toolbar button is there on notebooks, `Print` and `Print Source` are in a cell's right-click menu, and the Explorer prints a `.ipynb` the same way. There was no button on a notebook, and the Explorer printed its raw JSON.
+
 ## 0.16.0
 
 - Files print from the Explorer, without being opened: right-click one, or a selection, and choose `Print`, or `Print Source` on Markdown and CSV files. Each file opens in a browser tab of its own, printed whole, as from its editor; PDFs go to the browser as they are. Past ten files at once it asks first. Folders are passed over, and a file that is not text, such as an image, is named in an error while the others print.

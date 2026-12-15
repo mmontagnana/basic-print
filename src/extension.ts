@@ -9,6 +9,7 @@ import { imageType, inlineImages } from './images';
 import { completeFromGit, DiffFile } from './git';
 import { buildDocument, escapeHtml } from './html';
 import { mermaidScripts, transformMermaid } from './mermaid';
+import { NotebookCell, notebookHtml } from './notebook';
 import { cleanOldTempFiles, openForPrinting, openInBrowser, openPdfCopy } from './open';
 import { codeTable, highlightLines, renderCode, renderMarkdown } from './render';
 import { splitHighlightedLines } from './lines';
@@ -30,6 +31,12 @@ interface DiffTarget {
 	files: DiffFile[];
 	label: string;
 	multi: boolean;
+}
+
+/** A notebook, and the cells of it to print, by index: all of them when there is no list. */
+interface NotebookTarget {
+	notebook: vscode.NotebookDocument;
+	cells?: number[];
 }
 
 /** One file of a diff, ready to print. */
@@ -59,6 +66,12 @@ export function activate(context: vscode.ExtensionContext) {
 			const diff = await activeDiff();
 			if (diff) {
 				await printDiff(context, diff);
+				return;
+			}
+			// A notebook prints whole, cells and outputs, even from inside one of its cells.
+			const notebook = await activeNotebook(useSelection);
+			if (notebook) {
+				await printNotebook(context, notebook, asSource);
 				return;
 			}
 			const editor = vscode.window.activeTextEditor;
@@ -145,8 +158,12 @@ async function printFile(context: vscode.ExtensionContext, uri: vscode.Uri, asSo
 		await openPdf(uri);
 		return;
 	}
+	if (/\.ipynb$/i.test(uri.path)) {
+		await printNotebook(context, { notebook: await vscode.workspace.openNotebookDocument(uri) }, asSource);
+		return;
+	}
 	const doc = await vscode.workspace.openTextDocument(uri);
-	await printDocument(context, { doc, tabSize: configuredTabSize(doc) }, asSource);
+	await printDocument(context, { doc, tabSize: configuredTabSize(doc.uri) }, asSource);
 }
 
 async function printDocument(
@@ -178,11 +195,9 @@ async function printDocument(
 		// does not travel there: its text does.
 		const mermaid = transformMermaid(await renderMarkdown(range || vscode.env.remoteName ? source : doc));
 		body = isLocal(doc.uri) ? mermaid.html : await inlineImages(mermaid.html, src => readImage(doc.uri, src));
-		// Mermaid is 5 MB: linked from the extension, not copied into every printout.
 		if (mermaid.diagrams > 0) {
 			styles.push(readMedia(context, 'mermaid.css'));
-			scripts = mermaidScripts(vscode.Uri.file(path.join(context.extensionPath, 'media', 'mermaid.min.js')).toString(),
-				textSize * 0.85, colors.mermaid);
+			scripts = mermaidPageScripts(context, textSize, colors.mermaid);
 		}
 	} else if (csv) {
 		// Separator and header are judged on the whole file, not on a selection
@@ -225,7 +240,7 @@ async function printDocument(
 
 	const html = buildDocument({
 		title: path.basename(doc.uri.path),
-		baseHref: baseHrefFor(doc),
+		baseHref: baseHrefFor(doc.uri),
 		styles,
 		heading: config.get<boolean>('filePathHeading', true)
 			? label + (range ? `  ·  lines ${range.start.line + 1}–${range.end.line + 1}` : '')
@@ -235,6 +250,70 @@ async function printDocument(
 		autoPrint: config.get<boolean>('autoPrint', false),
 	});
 	await openForPrinting(html, path.basename(doc.uri.path), config.get<string>('browserPath', ''));
+}
+
+/**
+ * A notebook as the notebook editor shows it, unsaved edits included: Markdown
+ * cells printed as Markdown, code cells highlighted in a box with their `[n]`,
+ * each cell's outputs below it. Without them for `asSource`. Code is numbered
+ * as the editor numbers it, by `notebook.lineNumbers`, each cell from 1.
+ */
+async function printNotebook(context: vscode.ExtensionContext, { notebook, cells }: NotebookTarget, asSource: boolean): Promise<void> {
+	const config = vscode.workspace.getConfiguration('basicprint');
+	const colors = printColors(context, config);
+	const label = notebook.isUntitled ? notebook.uri.path : vscode.workspace.asRelativePath(notebook.uri, false);
+	const tabSize = configuredTabSize(notebook.uri);
+	const textSize = config.get<number>('markdownFontSize', 11);
+	const styles = await pageStyles(context, config, colors.css, true, tabSize, label);
+	// Code runs two points under the text, as in Markdown.
+	styles.push(`:root { --md-size-base: ${textSize}pt; --md-size-code: ${textSize - 2}pt; }`,
+		readMedia(context, 'code.css'), readMedia(context, 'notebook.css'));
+	const lineNumbers = vscode.workspace.getConfiguration('notebook', notebook.uri).get<string>('lineNumbers', 'off') === 'on';
+
+	const chosen = cells ? cells.map(i => notebook.cellAt(i)) : notebook.getCells();
+	const data: NotebookCell[] = chosen.map(cell => ({
+		kind: cell.kind === vscode.NotebookCellKind.Markup ? 'markup' : 'code',
+		source: cell.document.getText(),
+		language: cell.document.languageId,
+		executionOrder: cell.executionSummary?.executionOrder,
+		// The ipynb extension keeps Jupyter's own output metadata one level down.
+		outputs: cell.outputs.map(output => ({
+			items: output.items.map(({ mime, data }) => ({ mime, data })),
+			metadata: output.metadata?.metadata ?? output.metadata,
+		})),
+		attachments: cell.metadata?.attachments ?? cell.metadata?.custom?.attachments,
+	}));
+	const page = await notebookHtml(data, !asSource, {
+		markdown: text => renderMarkdown(text),
+		code: (text, language) => highlightLines(text, language),
+		codeBlock: lines => codeTable(lines, 1, lineNumbers, tabSize),
+	});
+	const body = isLocal(notebook.uri) ? page.html : await inlineImages(page.html, src => readImage(notebook.uri, src));
+	let scripts: string | undefined;
+	if (page.diagrams > 0) {
+		styles.push(readMedia(context, 'mermaid.css'));
+		scripts = mermaidPageScripts(context, textSize, colors.mermaid);
+	}
+
+	const name = path.basename(notebook.uri.path);
+	const html = buildDocument({
+		title: name,
+		baseHref: baseHrefFor(notebook.uri),
+		styles,
+		heading: config.get<boolean>('filePathHeading', true)
+			? label + (cells ? `  ·  ${cells.length} of ${notebook.cellCount} cells` : '') + (asSource ? '  ·  without outputs' : '')
+			: undefined,
+		body,
+		scripts,
+		autoPrint: config.get<boolean>('autoPrint', false),
+	});
+	await openForPrinting(html, name, config.get<string>('browserPath', ''));
+}
+
+/** Mermaid is 5 MB: linked from the extension, not copied into every printout. */
+function mermaidPageScripts(context: vscode.ExtensionContext, textSize: number, colors?: Record<string, string>): string {
+	return mermaidScripts(vscode.Uri.file(path.join(context.extensionPath, 'media', 'mermaid.min.js')).toString(),
+		textSize * 0.85, colors);
 }
 
 /**
@@ -308,7 +387,7 @@ async function diffSection(
 		return { uri, file, status, tabSize: 4, html: `<p class="basicprint-diff-note">Not shown: ${escapeHtml(reason)}</p>` };
 	}
 	const doc = (newDoc ?? oldDoc)!;
-	const tabSize = editor ? tabSizeOf(editor) : configuredTabSize(doc);
+	const tabSize = editor ? tabSizeOf(editor) : configuredTabSize(doc.uri);
 
 	const settings = vscode.workspace.getConfiguration('diffEditor', uri);
 	const options = {
@@ -393,7 +472,7 @@ async function targetOfActiveMarkdownPreview(): Promise<Target | undefined> {
 	// on the tab, so the document can be read without touching the layout.
 	if (input instanceof vscode.TabInputCustom && /markdown/i.test(input.viewType)) {
 		const doc = await vscode.workspace.openTextDocument(input.uri);
-		return { doc, tabSize: configuredTabSize(doc) };
+		return { doc, tabSize: configuredTabSize(doc.uri) };
 	}
 	// A preview opened from the command is a webview panel instead, and a webview
 	// tab carries no URI. The built-in `markdown.showSource` is then the only
@@ -422,6 +501,27 @@ function activePdf(): vscode.Uri | undefined {
 	const uri = input instanceof vscode.TabInputCustom || input instanceof vscode.TabInputText ? input.uri
 		: input instanceof vscode.TabInputTextDiff ? input.modified : undefined;
 	return uri && uri.scheme !== 'untitled' && /\.pdf$/i.test(uri.path) ? uri : undefined;
+}
+
+/**
+ * The notebook in the active tab. Inside a cell the active text editor is that
+ * cell's, and would print it alone. Several cells selected print by
+ * themselves, as several lines do in a text editor; with `useSelection`, even
+ * one does.
+ */
+async function activeNotebook(useSelection: boolean): Promise<NotebookTarget | undefined> {
+	const input = vscode.window.tabGroups.activeTabGroup.activeTab?.input;
+	if (!(input instanceof vscode.TabInputNotebook)) {
+		return undefined;
+	}
+	const editor = vscode.window.activeNotebookEditor;
+	if (!editor || editor.notebook.uri.toString() !== input.uri.toString()) {
+		return { notebook: await vscode.workspace.openNotebookDocument(input.uri) };
+	}
+	const selected = [...new Set(editor.selections.flatMap(range =>
+		Array.from({ length: range.end - range.start }, (_, i) => range.start + i)))].sort((a, b) => a - b);
+	const wanted = useSelection ? selected.length > 0 : selected.length > 1;
+	return { notebook: editor.notebook, cells: wanted ? selected : undefined };
 }
 
 async function activeDiff(): Promise<DiffTarget | undefined> {
@@ -470,8 +570,8 @@ function tabSizeOf(editor: vscode.TextEditor): number {
 }
 
 /** Printing from a preview leaves no editor to ask, so the setting has to do. */
-function configuredTabSize(doc: vscode.TextDocument): number {
-	const size = Number(vscode.workspace.getConfiguration('editor', doc.uri).get('tabSize'));
+function configuredTabSize(uri: vscode.Uri): number {
+	const size = Number(vscode.workspace.getConfiguration('editor', uri).get('tabSize'));
 	return Number.isFinite(size) && size > 0 ? Math.round(size) : 4;
 }
 
@@ -510,9 +610,9 @@ async function readImage(doc: vscode.Uri, src: string): Promise<string | undefin
 	return `data:${type};base64,${Buffer.from(data).toString('base64')}`;
 }
 
-function baseHrefFor(doc: vscode.TextDocument): string {
-	const folder = doc.uri.scheme === 'file'
-		? vscode.Uri.file(path.dirname(doc.uri.fsPath))
+function baseHrefFor(uri: vscode.Uri): string {
+	const folder = uri.scheme === 'file'
+		? vscode.Uri.file(path.dirname(uri.fsPath))
 		: vscode.workspace.workspaceFolders?.[0]?.uri;
 	// Uri.toString() percent-encodes the path, which folder names with spaces need.
 	return folder ? `${folder.toString()}/` : 'file:///';

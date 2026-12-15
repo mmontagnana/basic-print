@@ -1,6 +1,6 @@
 # Basic Print
 
-Prints Markdown, Mermaid diagrams included, CSV, source code, diffs and PDFs from VS Code, on macOS.
+Prints Markdown, Mermaid diagrams included, Jupyter notebooks, CSV, source code, diffs and PDFs from VS Code, on macOS.
 
 Markdown is rendered by **VS Code's own Markdown engine**, so the printout
 matches the preview: same tables, same footnotes, same anything a Markdown
@@ -104,6 +104,24 @@ The extension compares the two versions itself, as `git diff` does: VS Code does
 not lend its own comparison to extensions. It nearly always marks the same
 lines; on a block heavily rewritten it may group them a little differently.
 
+### Notebooks
+
+A Jupyter notebook prints as the notebook editor shows it, unsaved edits
+included: Markdown cells as text, the way a Markdown file prints, alerts,
+pictures and diagrams included; code cells highlighted in a light box, with
+their `[3]` to the left when they have run; below each cell its outputs.
+Text, tables, pictures, formulas and tracebacks print in their colours, and a
+progress bar only as it ended. Outputs print whole, even those VS Code
+truncates on screen. An interactive output, such as a widget's slider, prints
+as "Interactive output, not printable."; a notebook is not run, it prints what
+it has saved. Code cells are numbered, each from 1, when the editor numbers
+them, by `notebook.lineNumbers`.
+
+`Print Source` prints the cells without their outputs. Several cells selected
+(Shift+click) print by themselves; `Print Selection` prints the selected
+cells, even one. Both `Print` and `Print Source` are in a cell's right-click
+menu, inside its code and on its margin.
+
 ## Install
 
 ```sh
@@ -129,12 +147,12 @@ code --install-extension basic-print-*.vsix --force
 
 | Command | What it prints |
 | --- | --- |
-| `Basic Print: Print` | The whole document, or the selection if it spans several lines |
-| `Basic Print: Print Selection` | The selection |
-| `Basic Print: Print Source` | The same, but Markdown and CSV are printed as source rather than rendered |
+| `Basic Print: Print` | The whole document, or the selection if it spans several lines or several notebook cells |
+| `Basic Print: Print Selection` | The selection, or the selected notebook cells |
+| `Basic Print: Print Source` | The same, but Markdown and CSV are printed as source rather than rendered, and notebooks without their outputs |
 
 `Print` is the toolbar button next to the tabs, there only on what it can
-print: text files, Markdown previews and PDFs. The context menu, next to
+print: text files, Markdown previews, notebooks and PDFs. The context menu, next to
 Paste, shows whichever of the two fits: `Print Selection` when something is
 selected, `Print` when nothing is.
 
@@ -142,7 +160,8 @@ selected, `Print` when nothing is.
 the pipe tables, the fences, the link syntax — printed highlighted and with line
 numbers, like any other source file. The same goes for a CSV, printed as the
 text it is instead of a table. It joins the context menu on Markdown and CSV
-files only; elsewhere `Print` already prints the source. With a multi-line selection
+files only, and in notebooks, where it leaves the outputs out; elsewhere `Print`
+already prints the source. With a multi-line selection
 it prints the same chunk `Print Selection` does, as source instead of rendered.
 Bind it to a key if it turns out to be a daily thing.
 
@@ -156,7 +175,8 @@ to the browser of `basicprint.browserPath` as it is, ready for `Cmd+P`. With the
 setting empty it opens in the application macOS opens PDFs with, usually Preview.
 
 Files print from the Explorer too, without being opened: right-click one, or a
-selection of several, and choose `Print`, or `Print Source` on Markdown and CSV.
+selection of several, and choose `Print`, or `Print Source` on Markdown, CSV
+and notebooks.
 Each file opens in a browser tab of its own, the whole file, as it would print
 from its editor; past ten files at once, it asks first. Folders are passed over,
 and a file VS Code cannot open as text, such as an image, is named in an error.
@@ -166,11 +186,11 @@ and a file VS Code cannot open as text, such as an image, is named in an error.
 | Key                          | Default | Meaning                                                                                                                                                                                    |
 | ---------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `basicprint.browserPath`     | `""`    | Application used for the print preview. Empty means the default browser — **set this**: Safari mangles `file:` URLs and refuses local fonts. `Microsoft Edge` and Firefox print correctly. |
-| `basicprint.stylesheetPath`  | `""`    | A CSS file to use for Markdown instead of the bundled one.                                                                                                                                 |
+| `basicprint.stylesheetPath`  | `""`    | A CSS file to use for Markdown and notebooks instead of the bundled one.                                                                                                                   |
 | `basicprint.autoPrint`       | `false` | Open the browser's print dialog as soon as the page has loaded. Off by default: the page is also useful just to look at.                                                                   |
-| `basicprint.lineNumbers`     | `true`  | Line numbers when printing source code.                                                                                                                                                    |
+| `basicprint.lineNumbers`     | `true`  | Line numbers when printing source code. Notebook cells follow `notebook.lineNumbers` instead, as on screen.                                                                               |
 | `basicprint.fontSize`        | `9`     | Point size for printed source code.                                                                                                                                                        |
-| `basicprint.markdownFontSize`| `11`    | Point size for printed Markdown text; its code is two points smaller.                                                                                                                      |
+| `basicprint.markdownFontSize`| `11`    | Point size for printed Markdown text, and for notebooks; their code is two points smaller.                                                                                                 |
 | `basicprint.colors`          | `github`| Colours of code and diagrams: `github`, or `editor` for those of the theme on screen if light, else of `workbench.preferredLightColorTheme`, as the Markdown preview colours diagrams.     |
 | `basicprint.csvRainbow`      | `auto`  | Columns of CSV source coloured as Rainbow CSV does, with `Print Source`: `auto` when Rainbow CSV is installed, `on`, `off`.                                                               |
 | `basicprint.filePathHeading` | `true`  | Print the file path at the top.                                                                                                                                                            |
@@ -182,7 +202,7 @@ Everything visual lives in [`media/`](media) and is inlined into the printed
 page — edit it and the next print picks it up, no reload needed.
 `print.css` covers Markdown and page layout, `code.css` the line-number table,
 `csv.css` the touches CSV tables add to the Markdown ones, `mermaid.css` the
-diagrams,
+diagrams, `notebook.css` a notebook's cells and outputs,
 `highlight-github.css` the GitHub syntax colours. With `basicprint.colors` set
 to `editor`, the syntax colours are made from the colour theme instead, any
 too pale for paper darkened. Both lean on italics and weight as well as hue, so
@@ -225,6 +245,7 @@ Covers the pieces with real edge cases: the line splitter (highlight spans
 that cross newlines, nested spans, CRLF, no trailing newline) and the alert
 rewrite, whose fixtures are verbatim renderer output, not invented markup; then
 the CSV reader and table, CSV and Markdown source, the Mermaid block rewrite,
+the notebook layout and its outputs, terminal colours,
 the line and word diff, the colour theme reader, the footer and its date, and
 the pictures written into the page for remote documents.
 
@@ -235,7 +256,7 @@ menus, remote windows — is checked by hand: the list is in
 ## Not supported
 
 macOS only. No printing of folders, nor of several files as one printout, no PlantUML or other
-diagrams beyond Mermaid, no codespaces in a web browser (remote windows of VS Code on the Mac, over SSH or in a container, print as local ones, the extension installed on the Mac only), no dark colours — paper is white, so the colours
+diagrams beyond Mermaid, no running notebooks nor drawing their interactive outputs, no codespaces in a web browser (remote windows of VS Code on the Mac, over SSH or in a container, print as local ones, the extension installed on the Mac only), no dark colours — paper is white, so the colours
 follow your light theme even when the editor shows a dark one.
 
 [`SPEC.md`](SPEC.md) has the full design and the reasoning behind it.

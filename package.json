@@ -1,12 +1,12 @@
 {
   "name": "basic-print",
   "displayName": "Basic Print",
-  "description": "Print Markdown (Mermaid diagrams included), CSV, source code and diffs, using VS Code's own Markdown renderer, with line numbers that match the editor.",
+  "description": "Print Markdown (Mermaid diagrams included), Jupyter notebooks, CSV, source code and diffs, using VS Code's own Markdown renderer, with line numbers that match the editor.",
   "repository": {
     "type": "git",
     "url": "https://github.com/mmontagnana/basic-print.git"
   },
-  "version": "0.16.0",
+  "version": "0.17.0",
   "private": true,
   "publisher": "mmontagnana",
   "license": "MIT",
@@ -22,6 +22,8 @@
     "pdf",
     "markdown",
     "mermaid",
+    "jupyter",
+    "notebook",
     "csv",
     "tsv",
     "diff",
@@ -95,14 +97,14 @@
         },
         {
           "command": "basicprint.printFilesSource",
-          "when": "!explorerResourceIsFolder && (resourceLangId == markdown || resourceLangId =~ /^(csv|tsv)/ || resourceExtname =~ /^\\.(csv|tsv|tab|psv)$/i)",
+          "when": "!explorerResourceIsFolder && (resourceLangId == markdown || resourceLangId =~ /^(csv|tsv)/ || resourceExtname =~ /^\\.(csv|tsv|tab|psv|ipynb)$/i)",
           "group": "9_print@101"
         }
       ],
       "editor/title": [
         {
           "command": "basicprint.print",
-          "when": "activeEditor == workbench.editors.files.textFileEditor || activeEditor == workbench.editors.textResourceEditor || activeEditor == workbench.editors.textDiffEditor || activeEditor == multiDiffEditor || activeCustomEditorId =~ /markdown/i || activeWebviewPanelId =~ /markdown/i || resourceExtname =~ /^\\.pdf$/i",
+          "when": "activeEditor == workbench.editors.files.textFileEditor || activeEditor == workbench.editors.textResourceEditor || activeEditor == workbench.editors.textDiffEditor || activeEditor == multiDiffEditor || activeEditor == workbench.editor.notebook || activeCustomEditorId =~ /markdown/i || activeWebviewPanelId =~ /markdown/i || resourceExtname =~ /^\\.pdf$/i",
           "group": "navigation@100"
         }
       ],
@@ -119,7 +121,17 @@
         },
         {
           "command": "basicprint.printSource",
-          "when": "editorLangId == markdown || editorLangId =~ /^(csv|tsv)/ || resourceExtname =~ /^\\.(csv|tsv|tab|psv)$/i",
+          "when": "editorLangId == markdown || editorLangId =~ /^(csv|tsv)/ || resourceExtname =~ /^\\.(csv|tsv|tab|psv)$/i || activeEditor == workbench.editor.notebook",
+          "group": "9_print@101"
+        }
+      ],
+      "notebook/cell/title": [
+        {
+          "command": "basicprint.print",
+          "group": "9_print@100"
+        },
+        {
+          "command": "basicprint.printSource",
           "group": "9_print@101"
         }
       ],
@@ -142,7 +154,7 @@
         "basicprint.stylesheetPath": {
           "type": "string",
           "default": "",
-          "markdownDescription": "Absolute path to a CSS file used for printing Markdown. Empty means the bundled default. A custom sheet should style `.basicprint-header` if the file path heading is enabled."
+          "markdownDescription": "Absolute path to a CSS file used for printing Markdown and notebooks. Empty means the bundled default. A custom sheet should style `.basicprint-header` if the file path heading is enabled."
         },
         "basicprint.browserPath": {
           "type": "string",
@@ -157,7 +169,7 @@
         "basicprint.lineNumbers": {
           "type": "boolean",
           "default": true,
-          "description": "Show line numbers when printing source code. Numbers match the editor, selections included."
+          "markdownDescription": "Show line numbers when printing source code. Numbers match the editor, selections included. Notebook cells follow `#notebook.lineNumbers#` instead, as on screen."
         },
         "basicprint.fontSize": {
           "type": "number",
@@ -168,7 +180,7 @@
           "type": "number",
           "default": 11,
           "minimum": 6,
-          "description": "Point size for printed Markdown text. Code in it, inline and in blocks, is printed two points smaller; headings and tables scale along."
+          "description": "Point size for printed Markdown text, and for notebooks. Code in it, inline, in blocks and in notebook cells, is printed two points smaller; headings and tables scale along."
         },
         "basicprint.colors": {
           "type": "string",
@@ -181,7 +193,7 @@
             "GitHub's light palette for code, Mermaid's own colours for diagrams.",
             "The colours of the theme on screen if it is a light one, else of the light theme in `workbench.preferredLightColorTheme`, for code and diagrams alike, as VS Code's Markdown preview colours diagrams."
           ],
-          "markdownDescription": "Colours of highlighted code, in source printouts and in Markdown code blocks, and of Mermaid diagrams. Always light ones: paper is white. Code colours too pale for paper are darkened."
+          "markdownDescription": "Colours of highlighted code, in source printouts, Markdown code blocks and notebook cells, and of Mermaid diagrams. Always light ones: paper is white. Code colours too pale for paper are darkened."
         },
         "basicprint.csvRainbow": {
           "type": "string",

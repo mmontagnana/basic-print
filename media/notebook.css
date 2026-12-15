@@ -1,0 +1,109 @@
+/* --------------------------------------------------------------------------
+   Jupyter notebooks, as VS Code's notebook editor shows them: Markdown cells
+   as text, code cells in a box with their [n] to the left, outputs below the
+   box. After print.css and code.css.
+   -------------------------------------------------------------------------- */
+
+/* When any cell has run, everything moves right to leave room for the [n],
+   Markdown cells too, so that all cells share one left edge, as on screen. */
+.nb-counted {
+  padding-left: 3.2em;
+}
+
+.nb-cell {
+  position: relative;
+  margin: 0 0 1em;
+}
+
+.nb-count {
+  position: absolute;
+  right: calc(100% + 0.6em);
+  top: calc(0.6em + 1px);
+  font-family: var(--md-font-mono);
+  font-size: var(--md-size-code);
+  line-height: 1.45;
+  color: var(--md-fg-muted);
+  white-space: nowrap;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* The box: the code.css block, plain or numbered, on the colour of fenced
+   blocks. A long cell breaks across pages; its lines never do. */
+.nb-source {
+  background: var(--md-surface);
+  border: var(--md-rule);
+  border-radius: var(--md-radius);
+  padding: 0.6em 0.9em;
+}
+
+.nb-source pre.basicprint-plain {
+  margin: 0;
+  line-height: 1.45;
+  min-height: 1.45em;
+}
+
+/* Outputs line up with the code inside the box. */
+.nb-outputs {
+  margin-top: 0.5em;
+  padding-left: calc(0.9em + 1px);
+}
+
+.nb-outputs > * {
+  margin: 0 0 0.5em;
+}
+
+.nb-outputs > :last-child {
+  margin-bottom: 0;
+}
+
+/* Text and tracebacks: as written, without the box of a code block. */
+pre.nb-text {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  font-size: var(--md-size-code);
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  break-inside: auto;
+}
+
+.nb-image img {
+  display: block;
+}
+
+.nb-note {
+  font-style: italic;
+  color: var(--md-fg-muted);
+  font-size: 0.9em;
+}
+
+/* pandas: its own stylesheet, scoped in the output, only aligns cells, and
+   its border="1" would draw a grid. Ruled as a content table instead, the row
+   labels, headers in the body, in bold. */
+.nb-html table.dataframe {
+  width: auto;
+  border: 0;
+}
+
+.nb-html table.dataframe th,
+.nb-html table.dataframe td {
+  border: 0;
+  border-bottom: var(--md-rule);
+}
+
+.nb-html table.dataframe thead th {
+  border-bottom: var(--md-rule-thick);
+}
+
+.nb-html table.dataframe tbody th {
+  font-weight: 600;
+  text-align: left;
+}
+
+.nb-html table.dataframe td,
+.nb-html table.dataframe thead th {
+  text-align: right;
+}
