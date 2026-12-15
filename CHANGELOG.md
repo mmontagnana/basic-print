@@ -14,15 +14,15 @@
 
 ## 0.14.0
 
-- New setting `basicprint.footer`, for what prints in the bottom margin of every page: `pageNumber`, the default, the page number in the middle as before; `full`, the file on the left, and the date and the page number on the right, `10/12/2026  ·  3 / 12`, so loose pages still say where they come from; `none`, nothing. The date is written as the Mac's region has it, in System Settings > General > Language & Region. A long path is cut at the start, `…/docs/guida.md`. It replaces `basicprint.pageNumbers`: `false` there is `none` here.
+- New setting `basicprint.footer`, for what prints in the bottom margin of every page: `pageNumber`, the default, the page number in the middle as before; `full`, the file on the left, and the date and the page number on the right, `10/12/2026  ·  3 / 12`, so loose pages still say where they come from; `none`, nothing, which Edge's custom margins need: with a footer in the margin, its print dialog keeps the right and bottom ones at zero. The date is written as the Mac's region has it, in System Settings > General > Language & Region. A long path is cut at the start, `…/docs/guida.md`.
 
 ## 0.13.1
 
-- In a remote window, over SSH, in WSL, a container or a codespace, printing says it cannot print there, and why. It wrote the page on the remote machine and opened the browser there, or failed with an error about `open`.
+- In a codespace in a web browser, printing says it cannot print there, and why. It wrote the page on the remote machine and opened the browser there, or failed with an error about `open`.
 
 ## 0.13.0
 
-- Paper size, orientation and margins are chosen in the browser's print dialog. The page asked for A4 portrait with its own margins, and Edge printed that whatever its dialog showed; custom margins could not be edited. A CSV table too wide for portrait still prints in landscape, now on the paper chosen in the dialog. Margins left at Default are now the browser's, narrower than the 16–20 mm of before. Custom margins need `basicprint.pageNumbers` off: with the page number in the margin, Edge keeps the right and bottom ones at zero.
+- Paper size, orientation and margins are chosen in the browser's print dialog. The page asked for A4 portrait with its own margins, and Edge printed that whatever its dialog showed; custom margins could not be edited. A CSV table too wide for portrait still prints in landscape, now on the paper chosen in the dialog. Margins left at Default are now the browser's, narrower than the 16–20 mm of before.
 - A tall Mermaid diagram is shrunk to fit the page, whatever the paper and orientation; it was sized for portrait A4.
 
 ## 0.12.0
@@ -30,7 +30,7 @@
 - A PDF prints too: `Print`, on VS Code 1.149's new PDF preview or on another extension's, opens the file as it is in the browser of `basicprint.browserPath`, ready for `Cmd+P`. It warned that there was no active editor to print.
 - A diff prints as a diff: removed lines in red, added lines in green, the words changed in them darker, inline, with the old and the new line numbers. Only the changes, with three lines around each, as the diff editor's `hideUnchangedRegions` settings have it; a stretch left out prints as "⋯ 120 unchanged lines". Changes in blanks at the ends of lines are left out, as `diffEditor.ignoreTrimWhitespace` asks by default. The colours follow `basicprint.colors`. It printed the side that had the focus, usually the new version.
 - The multi-file diff editor, a commit's changes or "View All Changes", prints all its files in one printout, each under its path, marked *added* or *deleted* when it is: those two VS Code leaves out of what it tells extensions, so they are asked of Git.
-- The toolbar button shows only where there is something it can print: text files, Markdown previews, PDFs. On images, Settings, extension pages, notebooks and chats it is gone.
+- The toolbar button shows only where there is something it can print: text files, Markdown previews, PDFs. On images, Settings, extension pages and chats it is gone.
 
 ## 0.11.0
 
@@ -46,7 +46,7 @@
 
 ## 0.10.0
 
-- New setting `basicprint.colors`, in place of `basicprint.syntaxTheme`, for the colours of code and of Mermaid diagrams together. `github`, the default, prints as before: GitHub's colours for code, Mermaid's own for diagrams. `editor` takes both from your colour theme, any theme, built-in or from an extension: code in the theme's syntax colours, those too pale for white paper darkened, and diagrams as VS Code's Markdown preview colours them. The theme on screen if it is a light one; when the editor shows a dark one, the light theme set in `workbench.preferredLightColorTheme`: paper is white. `syntaxTheme: claude` is gone: `editor` with Claude Light V2 gives the same colours.
+- New setting `basicprint.colors`, for the colours of code and of Mermaid diagrams together. `github`, the default, prints as before: GitHub's colours for code, Mermaid's own for diagrams. `editor` takes both from your colour theme, any theme, built-in or from an extension: code in the theme's syntax colours, those too pale for white paper darkened, and diagrams as VS Code's Markdown preview colours them. The theme on screen if it is a light one; when the editor shows a dark one, the light theme set in `workbench.preferredLightColorTheme`: paper is white. Either way comments stay italic, and keywords and function names bold, so code survives a black-and-white printer.
 - A diagram that asks for its own theme, such as `theme: 'neutral'` in its front matter, prints in that theme alone. The page's colours were laid over it.
 - A diagram Mermaid cannot read prints as its source, set as code.
 
@@ -72,11 +72,6 @@
 - CSV files print as a table: `.csv`, `.tsv`, `.tab` and `.psv`, and files a CSV extension has given a `csv` or `tsv` language. The first line is the header, repeated on every page, unless it looks like a row of data; the separator of a `.csv` (comma, semicolon, tab or pipe) is guessed from the content; columns of numbers are right-aligned, codes such as CAPs and phone prefixes are not; a table too wide for portrait prints in landscape. **Print Source** prints the CSV as text instead, and is in the context menu of CSV files.
 - The icon matches Basic Theme's: the printer in cream on a clay tile with rounded corners.
 
-## 0.6.0
-
-- New setting `basicprint.syntaxTheme` for the colours of highlighted code, in source printouts and in Markdown code blocks: `github` (the default, as before) or `claude`, the Claude Light palette of the Basic Theme extension. Both keep comments italic and keywords and function names bold, so they survive a black-and-white printer.
-- The extension is renamed from `basic-vscode-print` to `basic-print`, and its publisher from `local` to `marcom`, so its identifier is now `marcom.basic-print`. Settings that name the extension by identifier, such as `extensions.supportAgentsWindow`, need the new one. The `basicprint.*` settings are unchanged.
-
 ## 0.5.1
 
 - Quotes and callouts are drawn as a left bar only, with no frame, curled at the ends as on GitHub Docs.
@@ -85,11 +80,9 @@
 ## 0.5.0
 
 - New setting `basicprint.markdownFontSize` (default 11 pt): the point size of printed Markdown text. Code in it, inline and in blocks, is printed two points smaller; headings and tables scale along.
-- `npm run package` builds the `.vsix`, with `vsce` as a devDependency.
 
 ## 0.4.0
 
-- New setting `basicprint.pageNumbers` (on by default) to print without the page numbers.
 - Added the MIT license text.
 
 ## 0.3.0
