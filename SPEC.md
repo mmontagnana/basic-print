@@ -521,12 +521,15 @@ Then open it:
 - If it is empty, and Safari opens web pages: in the first Chromium-based
   browser installed, by `open -b <bundle id>`, which fails for one that is
   not; the list and its order are in `browser.ts`, Chrome and Edge first.
-  Which app opens pages is read at every printout, from LaunchServices'
-  preferences (`com.apple.launchservices.secure.plist`, through `plutil`):
-  the handler of `public.html`, else of `https`, else none, which means
-  Safari. A notification says so once, with a button to the setting; with
-  no Chromium browser the page goes to Safari, and another notification,
-  once, says what to expect. Both remembered in `globalState`.
+  Which app would open the page is asked of macOS at every printout, for
+  that very file, through JavaScript for Automation (`osascript -l
+  JavaScript`, `NSWorkspace.URLForApplicationToOpenURL`, 0.1 s): the live
+  answer. LaunchServices' preferences file, read first, was not: a printout
+  made after switching to Edge was still taken for Safari's. A notification
+  says so once, with a button to the setting; with no Chromium browser the
+  page goes to Safari, and another notification, once, says what to expect.
+  Both remembered in `globalState`, which the Agents window keeps apart, in a
+  profile of its own: so once there too.
 - Otherwise: `vscode.env.openExternal(...)` on a `vscode.Uri.file(...)` of
   the temp file.
 

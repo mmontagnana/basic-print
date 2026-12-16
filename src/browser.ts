@@ -19,27 +19,20 @@ export const CHROMIUM_BROWSERS: { id: string; name: string }[] = [
 	{ id: 'org.chromium.Chromium', name: 'Chromium' },
 ];
 
-interface Handler {
-	LSHandlerContentType?: string;
-	LSHandlerURLScheme?: string;
-	LSHandlerRoleAll?: string;
-	LSHandlerRoleViewer?: string;
+/** Whether an app, by its bundle identifier, is Safari: Technology Preview included. */
+export function isSafari(bundleId: string): boolean {
+	return bundleId.toLowerCase().startsWith('com.apple.safari');
 }
 
 /**
- * Whether Safari opens web pages, by the handlers of LaunchServices'
- * preferences (`com.apple.launchservices.secure.plist`, as JSON): the one for
- * HTML files, which is what is opened, else the one for `https`. With neither,
- * macOS has never been told otherwise, and Safari it is. Safari Technology
- * Preview counts as Safari.
+ * Asks macOS, through JavaScript for Automation, which app it would open a
+ * file with, and prints its bundle identifier: the live answer, a default
+ * browser changed a moment ago included. LaunchServices' preferences file,
+ * read directly, need not be: with it, a printout made after switching to Edge
+ * was still taken for Safari's (2026-12-16). About 0.1 s.
  */
-export function safariOpensPages(preferences: unknown): boolean {
-	const handlers = (preferences as { LSHandlers?: Handler[] } | undefined)?.LSHandlers ?? [];
-	const app = (find: (handler: Handler) => boolean) => {
-		const handler = handlers.find(find);
-		return handler?.LSHandlerRoleAll ?? handler?.LSHandlerRoleViewer;
-	};
-	const opener = app(handler => handler.LSHandlerContentType === 'public.html')
-		?? app(handler => handler.LSHandlerURLScheme === 'https');
-	return opener === undefined || opener.toLowerCase().startsWith('com.apple.safari');
-}
+export const OPENER_SCRIPT = `ObjC.import('AppKit');
+function run(argv) {
+	const app = $.NSWorkspace.sharedWorkspace.URLForApplicationToOpenURL($.NSURL.fileURLWithPath(argv[0]));
+	return app.isNil() ? '' : $.NSBundle.bundleWithURL(app).bundleIdentifier.js;
+}`;

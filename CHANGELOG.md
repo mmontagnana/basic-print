@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.1
+
+- The default browser is the one macOS has at the moment of printing. A printout made just after switching from Safari to another browser could still go by Safari, and say so.
+
 ## 0.19.0
 
 - With `basicprint.browserPath` empty and Safari as the default browser, printouts open in the first Chromium-based browser installed (Chrome, Edge, Brave, Arc, Dia, Vivaldi, Opera, Comet, Chromium), and a notification says so once. Safari leaves out the footer, splits diagrams across pages and misnumbers equations; without another browser it is still used, and a notification says what to expect. They opened in Safari, with nothing said.

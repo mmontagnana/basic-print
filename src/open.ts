@@ -3,11 +3,10 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import * as vscode from 'vscode';
-import { CHROMIUM_BROWSERS, safariOpensPages } from './browser';
+import { CHROMIUM_BROWSERS, isSafari, OPENER_SCRIPT } from './browser';
 
 const PREFIX = 'basicprint-';
 const MAX_AGE_MS = 60 * 60 * 1000;
-const LAUNCH_SERVICES = path.join(os.homedir(), 'Library/Preferences/com.apple.LaunchServices/com.apple.launchservices.secure.plist');
 
 /** Where the Safari notices remember they were shown: set on activation. */
 let notices: vscode.Memento | undefined;
@@ -19,7 +18,7 @@ export function rememberNoticesIn(state: vscode.Memento): void {
 export async function openForPrinting(html: string, basename: string, browserPath: string): Promise<void> {
 	const file = tempFile(basename, 'html');
 	await fs.promises.writeFile(file, html, 'utf8');
-	if (browserPath.trim() === '' && await safariIsDefault()) {
+	if (browserPath.trim() === '' && await safariWouldOpen(file)) {
 		const browser = await openInChromium(file);
 		void noticeSafari(browser?.name);
 		if (browser) {
@@ -29,18 +28,11 @@ export async function openForPrinting(html: string, basename: string, browserPat
 	await openInBrowser(file, browserPath);
 }
 
-/** Asked at every printout, not once: the default browser may change meanwhile. */
-async function safariIsDefault(): Promise<boolean> {
-	if (!fs.existsSync(LAUNCH_SERVICES)) {
-		return true;
-	}
+/** Asked at every printout, of the page itself: the default browser may change meanwhile. */
+async function safariWouldOpen(file: string): Promise<boolean> {
 	return new Promise(resolve => {
-		child_process.execFile('plutil', ['-convert', 'json', '-o', '-', LAUNCH_SERVICES], (error, stdout) => {
-			try {
-				resolve(!error && safariOpensPages(JSON.parse(stdout)));
-			} catch {
-				resolve(false);
-			}
+		child_process.execFile('osascript', ['-l', 'JavaScript', '-e', OPENER_SCRIPT, file], (error, stdout) => {
+			resolve(!error && isSafari(stdout.trim()));
 		});
 	});
 }
