@@ -1,6 +1,6 @@
 # Basic Print
 
-Prints Markdown, Mermaid diagrams included, Jupyter notebooks, CSV, source code, diffs and PDFs from VS Code, on macOS.
+Prints Markdown, Mermaid diagrams and formulas included, Jupyter notebooks, CSV, source code, diffs and PDFs from VS Code, on macOS.
 
 Markdown is rendered by **VS Code's own Markdown engine**, so the printout
 matches the preview: same tables, same footnotes, same anything a Markdown

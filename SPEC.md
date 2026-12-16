@@ -6,7 +6,7 @@ A personal VS Code extension that prints:
 
 1. **Markdown**, rendered the way the built-in preview renders it — including
    GitHub alerts (`> [!TIP]`, `> [!NOTE]`, `> [!IMPORTANT]`, `> [!WARNING]`,
-   `> [!CAUTION]`) and Mermaid diagrams.
+   `> [!CAUTION]`), Mermaid diagrams and formulas.
 2. **Source code**, with syntax highlighting and line numbers that match the
    line numbers shown in the editor.
 3. **CSV**, as a table; **diffs**, inline, as the diff editor shows them;

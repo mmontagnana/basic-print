@@ -1,7 +1,7 @@
 {
   "name": "basic-print",
   "displayName": "Basic Print",
-  "description": "Print Markdown (Mermaid diagrams included), Jupyter notebooks, CSV, source code and diffs, using VS Code's own Markdown renderer, with line numbers that match the editor.",
+  "description": "Print Markdown (Mermaid diagrams and formulas included), Jupyter notebooks, CSV, source code and diffs, using VS Code's own Markdown renderer, with line numbers that match the editor.",
   "repository": {
     "type": "git",
     "url": "https://github.com/mmontagnana/basic-print.git"
@@ -22,6 +22,9 @@
     "pdf",
     "markdown",
     "mermaid",
+    "math",
+    "latex",
+    "katex",
     "jupyter",
     "notebook",
     "csv",
