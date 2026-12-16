@@ -163,6 +163,8 @@ npx @vscode/vsce package
 code --install-extension basic-print-*.vsix --force
 ```
 
+It runs in VS Code's Agents window too, as in an ordinary one.
+
 ## Commands
 
 | Command | What it prints |
@@ -206,7 +208,7 @@ and a file VS Code cannot open as text, such as an image, is named in an error.
 
 | Key                          | Default | Meaning                                                                                                                                                                                    |
 | ---------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `basicprint.browserPath`     | `""`    | Application used for the print preview. Empty means the default browser — **set this**: Safari mangles `file:` URLs and refuses local fonts. `Microsoft Edge` and Firefox print correctly. |
+| `basicprint.browserPath`     | `""`    | Application used for the print preview, e.g. `Google Chrome`. Empty means the default browser, unless it is Safari: then the first Chromium-based browser installed, Chrome, Edge, Brave, Arc, Dia, Vivaldi, Opera, Comet or Chromium, and a notification says so once. Safari leaves out the footer, splits diagrams across pages and misnumbers equations. |
 | `basicprint.stylesheetPath`  | `""`    | A CSS file to use for Markdown and notebooks instead of the bundled one.                                                                                                                   |
 | `basicprint.autoPrint`       | `false` | Open the browser's print dialog as soon as the page has loaded. Off by default: the page is also useful just to look at.                                                                   |
 | `basicprint.lineNumbers`     | `true`  | Line numbers when printing source code. Notebook cells follow `notebook.lineNumbers` instead, as on screen.                                                                               |

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.19.0
+
+- With `basicprint.browserPath` empty and Safari as the default browser, printouts open in the first Chromium-based browser installed (Chrome, Edge, Brave, Arc, Dia, Vivaldi, Opera, Comet, Chromium), and a notification says so once. Safari leaves out the footer, splits diagrams across pages and misnumbers equations; without another browser it is still used, and a notification says what to expect. They opened in Safari, with nothing said.
+- Basic Print runs in VS Code's Agents window as soon as it is installed. It was left out there unless `extensions.supportAgentsWindow` named it in the settings.
+
 ## 0.18.0
 
 - Formulas in Markdown and notebooks print as the preview draws them, with VS Code's own KaTeX, fonts included: equation numbers, double-struck and calligraphic letters, matrices with their brackets, `\boxed`, `\cancel`, `\vec` and colours come out as on screen, and a formula KaTeX cannot read shows its error in red. A formula on its own line wider than the page is scaled down to fit it. They were left to the browser, which drew them without numbers, boxes or special letters, and cut wide ones at the edge of the page.

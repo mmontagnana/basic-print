@@ -6,12 +6,6 @@ changed belongs in CHANGELOG.md, how it works in SPEC.md.
 
 ## Before publishing
 
-- **Safari as the default browser.** Many Macs have it, and it prints `file:`
-  pages poorly and leaves the footer out: a first try that looks bad loses the
-  user. Options: use Edge or Chrome on its own when Safari is the default and
-  one of them is installed; a first-use notification suggesting
-  `basicprint.browserPath`; a line in the README. Proposed: the first, with the
-  notification as a fallback. Not decided.
 - **macOS only, at first.** A platform-specific package (`vsce package
   --target darwin-arm64`, `darwin-x64`), so the Marketplace does not offer it
   on Windows and Linux. Porting comes after (below).

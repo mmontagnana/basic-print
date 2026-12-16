@@ -11,7 +11,7 @@ import { completeFromGit, DiffFile } from './git';
 import { buildDocument, escapeHtml } from './html';
 import { mermaidScripts, transformMermaid } from './mermaid';
 import { NotebookCell, notebookHtml } from './notebook';
-import { cleanOldTempFiles, openForPrinting, openInBrowser, openPdfCopy } from './open';
+import { cleanOldTempFiles, openForPrinting, openInBrowser, openPdfCopy, rememberNoticesIn } from './open';
 import { codeTable, highlightLines, renderCode, renderMarkdown } from './render';
 import { splitHighlightedLines } from './lines';
 import { diffColorsCss, highlightCss, loadTheme, mermaidThemeVariables } from './theme';
@@ -51,6 +51,7 @@ interface DiffSection {
 
 export function activate(context: vscode.ExtensionContext) {
 	void cleanOldTempFiles();
+	rememberNoticesIn(context.globalState);
 
 	const print = (useSelection: boolean, asSource = false) => async () => {
 		if (runsRemotely(context)) {

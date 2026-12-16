@@ -6,7 +6,7 @@
     "type": "git",
     "url": "https://github.com/mmontagnana/basic-print.git"
   },
-  "version": "0.18.0",
+  "version": "0.19.0",
   "private": true,
   "publisher": "mmontagnana",
   "license": "MIT",
@@ -41,6 +41,11 @@
     "ui",
     "workspace"
   ],
+  "capabilities": {
+    "agentsWindow": {
+      "supported": true
+    }
+  },
   "contributes": {
     "commands": [
       {
@@ -162,7 +167,7 @@
         "basicprint.browserPath": {
           "type": "string",
           "default": "",
-          "markdownDescription": "macOS application name or path used to open the print preview, e.g. `Google Chrome`. Empty means the system default browser. Safari prints `file:` URLs poorly and ignores non-system local fonts; Chromium-based browsers and Firefox print correctly."
+          "markdownDescription": "macOS application name or path used to open the print preview, e.g. `Google Chrome` or `Safari`. Empty means the default browser, unless it is Safari, which leaves out the footer, splits diagrams across pages and misnumbers equations: then the first of Chrome, Edge, Brave, Arc, Dia, Vivaldi, Opera, Comet and Chromium that is installed, else Safari all the same."
         },
         "basicprint.autoPrint": {
           "type": "boolean",

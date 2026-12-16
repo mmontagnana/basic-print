@@ -516,14 +516,30 @@ Write to `path.join(os.tmpdir(), <basename>-<timestamp>.html)`.
 
 Then open it:
 
-- If `basicprint.browserPath` is empty: `vscode.env.openExternal(...)` on a
-  `vscode.Uri.file(...)` of the temp file.
-- If it is set: `child_process.execFile('open', ['-a', browserPath, tempFile])`.
+- If `basicprint.browserPath` is set: `child_process.execFile('open', ['-a',
+  browserPath, tempFile])`. It always wins.
+- If it is empty, and Safari opens web pages: in the first Chromium-based
+  browser installed, by `open -b <bundle id>`, which fails for one that is
+  not; the list and its order are in `browser.ts`, Chrome and Edge first.
+  Which app opens pages is read at every printout, from LaunchServices'
+  preferences (`com.apple.launchservices.secure.plist`, through `plutil`):
+  the handler of `public.html`, else of `https`, else none, which means
+  Safari. A notification says so once, with a button to the setting; with
+  no Chromium browser the page goes to Safari, and another notification,
+  once, says what to expect. Both remembered in `globalState`.
+- Otherwise: `vscode.env.openExternal(...)` on a `vscode.Uri.file(...)` of
+  the temp file.
 
-The `browserPath` setting exists because the user's default browser is Safari,
-and Safari handles printing poorly — it mangles `file:` URLs and will not use
-non-system local fonts. Chromium-based browsers and Firefox print correctly.
-Document this in the setting's description.
+Why not Safari, as printed from Safari 27.2 (2026-12-16): it leaves out the
+footer, having no `@page` margin boxes; it splits Mermaid diagrams across
+pages, and leaves their headings alone at the foot of one; it numbers every
+equation (1), and cuts display formulas wider than the page. Markdown, code,
+tables, callouts, pictures and page breaks print right, KaTeX's fonts
+included. Firefox prints all but the footer, and is left alone. PDFs go to
+the app macOS opens them with, as before.
+
+Not writing the setting itself: it would travel with Settings Sync to Macs
+without that browser, and outlive a change of default browser.
 
 Do not delete the temp file immediately; the browser may still be loading it.
 Delete temp files older than one hour on extension activation instead.
@@ -629,7 +645,7 @@ Configuration:
 | key | type | default | description |
 | --- | ---- | ------- | ----------- |
 | `basicprint.stylesheetPath` | string | `""` | Absolute path to a CSS file used for printing Markdown and notebooks. Empty means the bundled default. |
-| `basicprint.browserPath` | string | `""` | macOS application name or path used to open the print preview. Empty means the system default browser. |
+| `basicprint.browserPath` | string | `""` | macOS application name or path used to open the print preview. Empty means the system default browser, or, when that is Safari, the first Chromium-based browser installed (see Step 3). |
 | `basicprint.lineNumbers` | boolean | `true` | Show line numbers when printing source code. Notebook cells follow `notebook.lineNumbers`. |
 | `basicprint.fontSize` | number | `9` | Point size for printed source code. |
 | `basicprint.markdownFontSize` | number | `11` | Point size for printed Markdown text, and notebooks. Code in it is printed two points smaller. Written as `:root` variables after the stylesheet. |
@@ -639,6 +655,12 @@ Configuration:
 | `basicprint.footer` | string | `pageNumber` | The bottom margin of every page: `pageNumber` (`3 / 12` in the middle), `full` (the file left, the date and page number right), `none` (nothing, and Edge's custom margins work). See Stylesheets. |
 
 `activationEvents`: rely on `onCommand` inference; do not use `*`.
+
+`capabilities.agentsWindow.supported: true`: VS Code's Agents window leaves out
+extensions with code (`main`) unless they declare support, or the user names
+them in `extensions.supportAgentsWindow`. The commands, menus and the Markdown
+renderer all work there (criterion 21); no views, debuggers or walkthroughs,
+which the Agents window lacks.
 
 ## Non-goals
 
@@ -678,7 +700,8 @@ copy of KaTeX of its own, and no other math renderer (MathJax).
   `lines.ts` (the splitter), `alerts.ts` (the alert rewrite), `mermaid.ts` (the
   diagram blocks and their script), `katex.ts` (formulas: the stylesheet and the
   fitting script), `markdownSource.ts` (Markdown printed as source),
-  `mathSource.ts` (formulas in it), `csv.ts` (the CSV parser and table),
+  `mathSource.ts` (formulas in it), `browser.ts` (the default browser, and the
+  Chromium ones to use instead of Safari), `csv.ts` (the CSV parser and table),
   `csvSource.ts` (CSV source in Rainbow CSV's colours), `diff.ts` (the line and
   word diff and its table), `git.ts` (the files a multi-file diff leaves out;
   not tested, it asks Git), `notebook.ts` (a notebook's cells and outputs),
@@ -914,10 +937,16 @@ preview:
 
 **Where it runs**
 
-21. In the Agents window, printing works as in an ordinary window.
+21. In the Agents window, printing works as in an ordinary window, with no
+    `extensions.supportAgentsWindow` in the settings.
 22. In a remote window over SSH, with the extension installed on the Mac only:
     source, Markdown with a picture and a diagram, CSV, a diff, a notebook and
     a PDF on the remote machine all print.
+23. Safari as the default browser (System Settings > Desktop & Dock), and
+    `basicprint.browserPath` empty: a printout opens in Chrome or Edge, and
+    the notification naming it shows the first time only. With
+    `basicprint.browserPath` set to `Safari`, it opens in Safari, with no
+    notification.
 
 ## Development workflow
 
