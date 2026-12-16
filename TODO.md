@@ -22,7 +22,8 @@ changed belongs in CHANGELOG.md, how it works in SPEC.md.
 - **Repo made public.** Nothing private found in the history (checked on
   2026-12-16): an old stylesheet, since removed, holds a path to a home folder,
   and commits carry a personal email. Both harmless.
-- **Version 1.0.0** at the release, or a 0.x: not decided.
+- **Version 1.0.0** at the release, decided on 2026-12-16: bumped when the
+  documentation is reviewed for the public.
 - **Publisher account.** A personal Microsoft account, the `mmontagnana`
   publisher on the Marketplace, a token for `vsce publish`. Optionally Open
   VSX too, for Cursor and VSCodium.
@@ -38,10 +39,24 @@ Roughly by usefulness. Gathered on 2026-12-16 from what users ask of
   black, with italics and bold in place of colours, for office and school
   printers.
 - **Wide line spacing** for source code, leaving room to annotate by hand.
-- **Bracket pair colours.** The editor colours `()`, `[]` and `{}` by depth
-  (`editor.bracketPairColorization`, on by default, in the theme's
-  `editorBracketHighlight.foreground1`–`6`); printed source has them in one
-  colour, in every language.
+- **Bracket pair colours.** The editor colours brackets by depth
+  (`editor.bracketPairColorization.enabled`, on by default, and
+  `independentColorPoolPerBracketType`), in the theme's
+  `editorBracketHighlight.foreground1`–`6` (light defaults `#0431FA`,
+  `#319331`, `#7B3814`, then three transparent; unmatched in
+  `unexpectedBracket.foreground`, `#FF1212CC`); printed source has them in one
+  colour. Found on 2026-12-16, VS Code 1.151:
+  - the pairs are each language's, from its `language-configuration.json`:
+    `colorizedBracketPairs`, else `brackets`. Markdown has none: only its
+    formulas (LaTeX, embedded) and fenced code (its language) get colours;
+  - LaTeX's pairs include multi-character ones, `\left(` … `\right)`,
+    `\langle` … `\rangle`, and mixed ones, `[` … `)`;
+  - brackets in strings, comments and regular expressions are skipped;
+  - still to read: how depths past the third cycle, given the transparent
+    `foreground4`–`6`.
+  To check it, the editor's own colouring could be had from the
+  `monaco-editor` package in a headless browser. Open question: with
+  `basicprint.colors` set to `github` too, or only with `editor`.
 - **Several files as one printout**, from a selection in the Explorer. A
   Non-goal today (SPEC): reopening it is a decision to make.
 - **Images from the Explorer**, PNG or SVG fitted to the page.
