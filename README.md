@@ -78,6 +78,26 @@ VS Code's Markdown preview maps them. A
 diagram that asks for a theme of its own, such as `theme: 'neutral'` in its front
 matter, gets that one. A diagram Mermaid cannot read prints as its source.
 
+### Page breaks
+
+Each `#` heading but the first starts a new page. Anywhere else, a line of its
+own does it:
+
+```html
+<div class="page-break"></div>
+```
+
+It shows nothing in VS Code's preview nor on GitHub, and other Markdown
+printers know it too.
+
+### Formulas
+
+`$…$`, `$$…$$` and ` ```math ` blocks print as the preview draws them, by the
+same KaTeX: VS Code's own, stylesheet and fonts included. Equation numbers,
+matrices, `\boxed`, colours and the rest come out as on screen. A formula in
+the text wraps like words; one on its own line, too wide for the page, is
+scaled down to its width rather than cut.
+
 ### Diffs
 
 A diff — the changes of a file in Source Control, a commit, a GitHub pull
@@ -158,7 +178,8 @@ selected, `Print` when nothing is.
 
 `Print Source` is the one to reach for when the Markdown itself is the point —
 the pipe tables, the fences, the link syntax — printed highlighted and with line
-numbers, like any other source file. The same goes for a CSV, printed as the
+numbers, like any other source file, formulas coloured as the editor colours
+them. The same goes for a CSV, printed as the
 text it is instead of a table. It joins the context menu on Markdown and CSV
 files only, and in notebooks, where it leaves the outputs out; elsewhere `Print`
 already prints the source. With a multi-line selection
@@ -202,7 +223,8 @@ Everything visual lives in [`media/`](media) and is inlined into the printed
 page — edit it and the next print picks it up, no reload needed.
 `print.css` covers Markdown and page layout, `code.css` the line-number table,
 `csv.css` the touches CSV tables add to the Markdown ones, `mermaid.css` the
-diagrams, `notebook.css` a notebook's cells and outputs,
+diagrams, `katex.css` the formulas, over VS Code's KaTeX stylesheet,
+`notebook.css` a notebook's cells and outputs,
 `highlight-github.css` the GitHub syntax colours. With `basicprint.colors` set
 to `editor`, the syntax colours are made from the colour theme instead, any
 too pale for paper darkened. Both lean on italics and weight as well as hue, so
@@ -244,7 +266,8 @@ npm test
 Covers the pieces with real edge cases: the line splitter (highlight spans
 that cross newlines, nested spans, CRLF, no trailing newline) and the alert
 rewrite, whose fixtures are verbatim renderer output, not invented markup; then
-the CSV reader and table, CSV and Markdown source, the Mermaid block rewrite,
+the CSV reader and table, CSV and Markdown source, formulas in it as the
+editor finds and colours them, the KaTeX stylesheet, the Mermaid block rewrite,
 the notebook layout and its outputs, terminal colours,
 the line and word diff, the colour theme reader, the footer and its date, and
 the pictures written into the page for remote documents.

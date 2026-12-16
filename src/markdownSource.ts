@@ -1,3 +1,6 @@
+import { splitHighlightedLines } from './lines';
+import { editorColours, highlightMath, mathRanges } from './mathSource';
+
 // highlight.js marks three different things in Markdown with the same
 // `hljs-code` span: code in backticks, an indented block, and a fenced block,
 // fences and all. The editor's grammar tells them apart, and so must a printed
@@ -57,8 +60,34 @@ function fenced(
 		return Promise.resolve(`${opening}${closing}`);
 	}
 	const body = bodyLines.join('\n');
-	const highlighted = language ? highlight(unescapeHtml(body), language) : Promise.resolve(body);
+	// A ```math block is drawn as a formula, and coloured as one.
+	const highlighted = language === 'math' ? Promise.resolve(highlightMath(unescapeHtml(body)))
+		: language ? highlight(unescapeHtml(body), language) : Promise.resolve(body);
 	return highlighted.then(inner => `${opening}\n${inner}${closing}`);
+}
+
+// Where text is Markdown's own, and a reference can sit: not code, nor a link.
+const TEXT_SPANS = new Set(['hljs-quote', 'hljs-section', 'hljs-emphasis', 'hljs-strong']);
+const SHORTCUT = /(?<![\]\\])\[((?:[^\s[\]\\<]|\\[[\]])+?)(?<!\\)\](?![[(])/g;
+
+/**
+ * Marks shortcut references, `[note]` alone, as the editor's grammar does,
+ * a GitHub alert's `[!NOTE]` among them: highlight.js colours a link's text
+ * only before `(…)` or `[…]`. The text takes the colour highlight.js gives
+ * that of a full link, the brackets stay bare as there. No spaces inside, as
+ * the grammar has it: a task's `[ ]` is no reference.
+ */
+export function markShortcutReferences(html: string): string {
+	const open: string[] = [];
+	return html.replace(/(<span class="([^"]*)">|<\/span>)|[^<]+/g, (piece, tag: string | undefined, cls: string | undefined) => {
+		if (tag) {
+			cls === undefined ? open.pop() : open.push(cls);
+			return piece;
+		}
+		return open.every(c => TEXT_SPANS.has(c))
+			? piece.replace(SHORTCUT, (_, title: string) => `[<span class="hljs-string">${title}</span>]`)
+			: piece;
+	});
 }
 
 /** The text highlight.js escaped: it escapes these five characters and no other. */
@@ -69,4 +98,46 @@ export function unescapeHtml(text: string): string {
 		.replace(/&quot;/g, '"')
 		.replace(/&#x27;|&#39;/g, "'")
 		.replace(/&amp;/g, '&');
+}
+
+// Private-use characters: no Markdown meaning, and nothing highlight.js escapes.
+const MASK_OPEN = '\uE000';
+const MASK_CLOSE = '\uE001';
+const MASK = new RegExp(`${MASK_OPEN}(\\d+)-(\\d+)${MASK_CLOSE}`, 'g');
+const EMPHASIS: Record<string, string> = { _: '\uE002', '*': '\uE003' };
+const UNMASK_EMPHASIS = /[\uE002\uE003]/g;
+
+/**
+ * Markdown source highlighted as the editor colours it, formulas in LaTeX.
+ * highlight.js knows no formulas in Markdown, and takes an `_` in one for the
+ * start of an emphasis that runs on for lines, headings included. So a formula
+ * the editor colours is masked while the Markdown is highlighted, then put
+ * back coloured in its place: a mask per line, as one across lines could be
+ * cut by a span highlight.js closes at a line end. A formula the editor leaves
+ * to the Markdown around it, in a heading, a table or across lines, only has
+ * its `_` and `*` masked, and takes the colours of what surrounds it.
+ */
+export async function highlightMarkdownSource(
+	text: string,
+	highlight: (code: string, language: string) => Promise<string>,
+): Promise<string> {
+	const ranges = mathRanges(text);
+	let masked = '';
+	let last = 0;
+	const formulas = ranges.map((range, i) => {
+		const formula = text.slice(range.start, range.end);
+		masked += text.slice(last, range.start);
+		last = range.end;
+		if (!editorColours(text, range)) {
+			masked += formula.replace(/[_*]/g, c => EMPHASIS[c]);
+			return [];
+		}
+		masked += formula.split('\n').map((_, k) => `${MASK_OPEN}${i}-${k}${MASK_CLOSE}`).join('\n');
+		return splitHighlightedLines(highlightMath(formula));
+	});
+	masked += text.slice(last);
+	const html = await refineMarkdownSource(markShortcutReferences(await highlight(masked, 'markdown')), highlight);
+	return html
+		.replace(MASK, (_, i: string, k: string) => formulas[Number(i)][Number(k)])
+		.replace(UNMASK_EMPHASIS, c => c === EMPHASIS._ ? '_' : '*');
 }

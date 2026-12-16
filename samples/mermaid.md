@@ -1,26 +1,29 @@
-# Prova di stampa — diagrammi Mermaid
+# Test printout — Mermaid diagrams
 
-Metro di paragone per i diagrammi: si stampa questo file e lo si confronta con
-l'anteprima Markdown di VS Code. I diagrammi devono avere lo stesso disegno
-dell'anteprima. Con `basicprint.colors` a `github` i colori sono quelli chiari di
-Mermaid; con `editor` sono quelli del tema chiaro, come in anteprima quando
-l'editor usa il tema chiaro. Nessun diagramma deve essere spezzato da un salto
-pagina, né mostrare il proprio sorgente al posto del disegno, tranne l'ultimo,
-che è sbagliato apposta.
+A yardstick for diagrams: print this file and compare it with VS Code's
+Markdown preview. The diagrams must be drawn as in the preview. With
+`basicprint.colors` set to `github` the colours are Mermaid's own light ones;
+with `editor` they are the light theme's, as in the preview when the editor
+shows a light theme. No diagram may be split by a page break, nor show its
+source in place of the drawing, but the last, which is wrong on purpose.
 
-I diagrammi sono tanti di proposito: se due ricevessero lo stesso nome, uno
-verrebbe disegnato sopra l'altro e lascerebbe vuoto il proprio spazio.
+There are many diagrams on purpose: were two given the same name, one would be
+drawn over the other and leave its own place empty.
 
-## Flowchart con un riquadro
+> [!NOTE]
+> Some of the diagrams below come from the examples in the playground of
+> [Pele](https://pele.run/), the Mermaid renderer made for Obsidian.
 
-Aspetto "classico": nessuna ombra, angoli vivi. Il titolo "Backend" ha un po'
-d'aria sopra e sotto, e le etichette accentate (Sì, perché) sono corrette.
+## Flowchart with a subgraph
+
+The "classic" look: no shadows, square corners. The "Backend" title has some
+room above and below, and the accented labels (déjà vu, naïve) come out right.
 
 ```mermaid
 flowchart TD
-    A[Richiesta] --> B{Valida?}
-    B -- Sì --> C[Elabora]
-    B -- No, perché incompleta --> D[Rifiuta]
+    A[Request] --> B{Valid?}
+    B -- Yes, déjà vu --> C[Process]
+    B -- No, naïve and incomplete --> D[Reject]
     subgraph Backend
       C --> E[(Database)]
     end
@@ -32,55 +35,55 @@ flowchart TD
 sequenceDiagram
     participant A as Alice
     participant B as Bob
-    A->>B: Ciao Bob, stampiamo?
-    B-->>A: Sì, ma prima l'anteprima
-    A->>B: Fatto, è identica
-    Note over A,B: Le frecce piene e tratteggiate restano distinte
+    A->>B: Hi Bob, shall we print?
+    B-->>A: Yes, but the preview first
+    A->>B: Done, it is the same
+    Note over A,B: Solid and dashed arrows stay distinct
 ```
 
-## Classi
+## Classes
 
 ```mermaid
 classDiagram
-    class Documento {
-      +String titolo
-      +Date creato
-      +stampa()
+    class Document {
+      +String title
+      +Date created
+      +print()
     }
     class Markdown {
       +render()
     }
     class Csv {
-      +String separatore
+      +String separator
     }
-    Documento <|-- Markdown
-    Documento <|-- Csv
+    Document <|-- Markdown
+    Document <|-- Csv
 ```
 
-## Stati
+## States
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Bozza
-    Bozza --> Revisione
-    Revisione --> Bozza: da correggere
-    Revisione --> Pubblicato
-    Pubblicato --> [*]
+    [*] --> Draft
+    Draft --> Review
+    Review --> Draft: to be fixed
+    Review --> Published
+    Published --> [*]
 ```
 
-## Entità e relazioni
+## Entities and relationships
 
 ```mermaid
 erDiagram
-    CLIENTE ||--o{ ORDINE : effettua
-    ORDINE ||--|{ RIGA : contiene
-    PRODOTTO ||--o{ RIGA : "compare in"
+    CUSTOMER ||--o{ ORDER : places
+    ORDER ||--|{ LINE : contains
+    PRODUCT ||--o{ LINE : "appears in"
 ```
 
-## Torta
+## Pie
 
 ```mermaid
-pie title Linguaggi del progetto
+pie title Languages of the project
     "TypeScript" : 60
     "CSS" : 30
     "JavaScript" : 10
@@ -90,50 +93,50 @@ pie title Linguaggi del progetto
 
 ```mermaid
 gantt
-    title Rilascio
+    title Release
     dateFormat YYYY-MM-DD
     axisFormat %d/%m
     tickInterval 1day
     todayMarker off
-    section Sviluppo
+    section Development
     Mermaid 12        :done, m1, 2026-11-10, 2d
-    Prova di stampa   :active, m2, after m1, 1d
-    section Uscita
-    Pacchetto .vsix   :m3, after m2, 1d
+    Test printout     :active, m2, after m1, 1d
+    section Release
+    .vsix package     :m3, after m2, 1d
 ```
 
-## La sintassi `::: mermaid`
+## The `::: mermaid` syntax
 
-L'altra sintassi che l'anteprima di VS Code accetta: deve stamparsi disegnata
-come le altre.
+The other syntax VS Code's preview accepts: it must print drawn, as the others
+do.
 
 ::: mermaid
 flowchart LR
-    Sorgente --> Anteprima
-    Sorgente --> Stampa
+    Source --> Preview
+    Source --> Printout
 :::
 
-## Diagramma più largo della pagina
+## A diagram wider than the page
 
-Deve rimpicciolirsi fino alla larghezza del foglio, senza uscire dal margine
-destro.
+It must shrink to the width of the paper, without running past the right
+margin.
 
 ```mermaid
 flowchart LR
-    A[Apertura del file] --> B[Lettura del Markdown] --> C[Render di VS Code] --> D[Riscrittura dei diagrammi] --> E[Pagina HTML] --> F[Browser] --> G[Disegno dei diagrammi] --> H[Finestra di stampa]
+    A[Opening the file] --> B[Reading the Markdown] --> C[VS Code's render] --> D[Rewriting the diagrams] --> E[HTML page] --> F[Browser] --> G[Drawing the diagrams] --> H[Print dialog]
 ```
 
-## Diagramma più alto della pagina
+## A diagram taller than the page
 
-Deve rimpicciolirsi fino a stare in una pagina sola, senza essere tagliato da
-un salto pagina. Se titolo, paragrafo e diagramma non entrano insieme in una
-pagina, il diagramma passa intero alla successiva.
+It must shrink to fit on one page, without being cut by a page break. If the
+heading, the paragraph and the diagram do not fit on a page together, the
+diagram moves whole to the next one.
 
 ```mermaid
 flowchart TD
-    P1[Passo 1] --> P2[Passo 2] --> P3[Passo 3] --> P4[Passo 4] --> P5[Passo 5]
-    P5 --> P6[Passo 6] --> P7[Passo 7] --> P8[Passo 8] --> P9[Passo 9] --> P10[Passo 10]
-    P10 --> P11[Passo 11] --> P12[Passo 12] --> P13[Passo 13] --> P14[Passo 14] --> P15[Passo 15]
+    P1[Step 1] --> P2[Step 2] --> P3[Step 3] --> P4[Step 4] --> P5[Step 5]
+    P5 --> P6[Step 6] --> P7[Step 7] --> P8[Step 8] --> P9[Step 9] --> P10[Step 10]
+    P10 --> P11[Step 11] --> P12[Step 12] --> P13[Step 13] --> P14[Step 14] --> P15[Step 15]
 ```
 
 ## C4
@@ -179,8 +182,8 @@ C4Component
 
 ## Git graph
 
-Chiede il tema `neutral` nel proprio front matter, e deve averlo: grigi, anche
-con `basicprint.colors` a `editor`.
+It asks for the `neutral` theme in its front matter, and must get it: greys,
+even with `basicprint.colors` set to `editor`.
 
 ```mermaid
 ---
@@ -253,6 +256,7 @@ mindmap
             Hula and lei
             ʻUkulele
 ```
+
 ## Sankey
 
 ```mermaid
@@ -270,10 +274,10 @@ Electricity grid,Industry,342.165
 Electricity grid,Losses,56.691
 ```
 
-## Diagramma sbagliato
+## A wrong diagram
 
-Mermaid non lo sa leggere: deve stamparsi come sorgente, in carattere da codice,
-senza lasciare disegni d'errore in fondo alla pagina.
+Mermaid cannot read it: it must print as its source, in the code font, with no
+error drawing left at the end of the page.
 
 ```mermaid
 flowchart TD

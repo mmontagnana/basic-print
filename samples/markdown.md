@@ -1,100 +1,118 @@
-# Prova di stampa — criteri 1-5
+# Test printout — criteria 1-5
 
-Testo con accenti italiani: perché, città, così, è già, più, però. Se questi
-caratteri appaiono corretti, la dichiarazione del charset funziona (criterio 5).
+Accented text, in Italian and more: perché, città, così, è già, più, però,
+déjà vu, naïve, Zürich, São Paulo, Київ. If these characters come out right,
+the charset declaration works (criterion 5).
 
-> Questo è un blockquote "normale". Si utilizza per una citazione, o qualcosa da evidenziare ma non come un callout definito dalle estensioni GitHub.
+> This is a "plain" blockquote. It is for a quotation, or something to set apart that is not one of GitHub's callouts.
 
 > [!NOTE]
-> Una nota. Deve apparire come riquadro colorato, non come citazione grigia.
+> A note. It must print as a coloured box, not as a grey quotation.
 
 > [!TIP]
-> Un suggerimento, con del **grassetto** e del `codice inline`.
+> A tip, with some **bold** and some `inline code`.
 
 > [!IMPORTANT]
-> Qualcosa di importante.
+> Something important.
 
 > [!WARNING]
-> Un avvertimento.
+> A warning.
 
 > [!CAUTION]
-> Cautela. Nessuno di questi cinque riquadri deve essere spezzato da un salto
-> pagina (criterio 1).
+> Caution. None of these five boxes may be split by a page break
+> (criterion 1).
 
-## Immagine relativa (criterio 2)
+## A relative image (criterion 2)
 
-![strisce diagonali](images/foo.png)
+![diagonal stripes](images/foo.png)
 
-L'immagine sta in `samples/images/`, il file HTML stampato sta in `/tmp`:
-se si vede, il tag `<base>` sta facendo il suo lavoro.
+The image is in `samples/images/`, the printed HTML file in the temp
+directory: if it shows, the `<base>` tag is doing its job.
 
-## Blocco di codice dentro il Markdown
+<div class="page-break"></div>
+
+## Page break
+
+A `<div class="page-break"></div>` on a line of its own: this section must
+start on a new page.
+
+## A code block in the Markdown
 
 ```ts
-const saluto: string = `ciao ${nome}`;
-// il commento deve essere in corsivo, la parola chiave in neretto
+const greeting: string = `hello ${name}`;
+// the comment must be in italics, the keyword in bold
 ```
 
-## Tabella lunga (criterio 3)
+## A long table (criterion 3)
 
-| # | Descrizione | Valore |
+| # | Description | Value |
 | - | ----------- | ------ |
-| 1 | Riga di prova numero 1, serve a superare il fondo pagina | 137 |
-| 2 | Riga di prova numero 2, serve a superare il fondo pagina | 274 |
-| 3 | Riga di prova numero 3, serve a superare il fondo pagina | 411 |
-| 4 | Riga di prova numero 4, serve a superare il fondo pagina | 548 |
-| 5 | Riga di prova numero 5, serve a superare il fondo pagina | 685 |
-| 6 | Riga di prova numero 6, serve a superare il fondo pagina | 822 |
-| 7 | Riga di prova numero 7, serve a superare il fondo pagina | 959 |
-| 8 | Riga di prova numero 8, serve a superare il fondo pagina | 96 |
-| 9 | Riga di prova numero 9, serve a superare il fondo pagina | 233 |
-| 10 | Riga di prova numero 10, serve a superare il fondo pagina | 370 |
-| 11 | Riga di prova numero 11, serve a superare il fondo pagina | 507 |
-| 12 | Riga di prova numero 12, serve a superare il fondo pagina | 644 |
-| 13 | Riga di prova numero 13, serve a superare il fondo pagina | 781 |
-| 14 | Riga di prova numero 14, serve a superare il fondo pagina | 918 |
-| 15 | Riga di prova numero 15, serve a superare il fondo pagina | 55 |
-| 16 | Riga di prova numero 16, serve a superare il fondo pagina | 192 |
-| 17 | Riga di prova numero 17, serve a superare il fondo pagina | 329 |
-| 18 | Riga di prova numero 18, serve a superare il fondo pagina | 466 |
-| 19 | Riga di prova numero 19, serve a superare il fondo pagina | 603 |
-| 20 | Riga di prova numero 20, serve a superare il fondo pagina | 740 |
-| 21 | Riga di prova numero 21, serve a superare il fondo pagina | 877 |
-| 22 | Riga di prova numero 22, serve a superare il fondo pagina | 14 |
-| 23 | Riga di prova numero 23, serve a superare il fondo pagina | 151 |
-| 24 | Riga di prova numero 24, serve a superare il fondo pagina | 288 |
-| 25 | Riga di prova numero 25, serve a superare il fondo pagina | 425 |
-| 26 | Riga di prova numero 26, serve a superare il fondo pagina | 562 |
-| 27 | Riga di prova numero 27, serve a superare il fondo pagina | 699 |
-| 28 | Riga di prova numero 28, serve a superare il fondo pagina | 836 |
-| 29 | Riga di prova numero 29, serve a superare il fondo pagina | 973 |
-| 30 | Riga di prova numero 30, serve a superare il fondo pagina | 110 |
-| 31 | Riga di prova numero 31, serve a superare il fondo pagina | 247 |
-| 32 | Riga di prova numero 32, serve a superare il fondo pagina | 384 |
-| 33 | Riga di prova numero 33, serve a superare il fondo pagina | 521 |
-| 34 | Riga di prova numero 34, serve a superare il fondo pagina | 658 |
-| 35 | Riga di prova numero 35, serve a superare il fondo pagina | 795 |
-| 36 | Riga di prova numero 36, serve a superare il fondo pagina | 932 |
-| 37 | Riga di prova numero 37, serve a superare il fondo pagina | 69 |
-| 38 | Riga di prova numero 38, serve a superare il fondo pagina | 206 |
-| 39 | Riga di prova numero 39, serve a superare il fondo pagina | 343 |
-| 40 | Riga di prova numero 40, serve a superare il fondo pagina | 480 |
-| 41 | Riga di prova numero 41, serve a superare il fondo pagina | 617 |
-| 42 | Riga di prova numero 42, serve a superare il fondo pagina | 754 |
+| 1 | Test row number 1, there to run past the foot of the page | 137 |
+| 2 | Test row number 2, there to run past the foot of the page | 274 |
+| 3 | Test row number 3, there to run past the foot of the page | 411 |
+| 4 | Test row number 4, there to run past the foot of the page | 548 |
+| 5 | Test row number 5, there to run past the foot of the page | 685 |
+| 6 | Test row number 6, there to run past the foot of the page | 822 |
+| 7 | Test row number 7, there to run past the foot of the page | 959 |
+| 8 | Test row number 8, there to run past the foot of the page | 96 |
+| 9 | Test row number 9, there to run past the foot of the page | 233 |
+| 10 | Test row number 10, there to run past the foot of the page | 370 |
+| 11 | Test row number 11, there to run past the foot of the page | 507 |
+| 12 | Test row number 12, there to run past the foot of the page | 644 |
+| 13 | Test row number 13, there to run past the foot of the page | 781 |
+| 14 | Test row number 14, there to run past the foot of the page | 918 |
+| 15 | Test row number 15, there to run past the foot of the page | 55 |
+| 16 | Test row number 16, there to run past the foot of the page | 192 |
+| 17 | Test row number 17, there to run past the foot of the page | 329 |
+| 18 | Test row number 18, there to run past the foot of the page | 466 |
+| 19 | Test row number 19, there to run past the foot of the page | 603 |
+| 20 | Test row number 20, there to run past the foot of the page | 740 |
+| 21 | Test row number 21, there to run past the foot of the page | 877 |
+| 22 | Test row number 22, there to run past the foot of the page | 14 |
+| 23 | Test row number 23, there to run past the foot of the page | 151 |
+| 24 | Test row number 24, there to run past the foot of the page | 288 |
+| 25 | Test row number 25, there to run past the foot of the page | 425 |
+| 26 | Test row number 26, there to run past the foot of the page | 562 |
+| 27 | Test row number 27, there to run past the foot of the page | 699 |
+| 28 | Test row number 28, there to run past the foot of the page | 836 |
+| 29 | Test row number 29, there to run past the foot of the page | 973 |
+| 30 | Test row number 30, there to run past the foot of the page | 110 |
+| 31 | Test row number 31, there to run past the foot of the page | 247 |
+| 32 | Test row number 32, there to run past the foot of the page | 384 |
+| 33 | Test row number 33, there to run past the foot of the page | 521 |
+| 34 | Test row number 34, there to run past the foot of the page | 658 |
+| 35 | Test row number 35, there to run past the foot of the page | 795 |
+| 36 | Test row number 36, there to run past the foot of the page | 932 |
+| 37 | Test row number 37, there to run past the foot of the page | 69 |
+| 38 | Test row number 38, there to run past the foot of the page | 206 |
+| 39 | Test row number 39, there to run past the foot of the page | 343 |
+| 40 | Test row number 40, there to run past the foot of the page | 480 |
+| 41 | Test row number 41, there to run past the foot of the page | 617 |
+| 42 | Test row number 42, there to run past the foot of the page | 754 |
+| 43 | Test row number 43, there to run past the foot of the page | 603 |
+| 44 | Test row number 44, there to run past the foot of the page | 740 |
+| 45 | Test row number 45, there to run past the foot of the page | 877 |
+| 46 | Test row number 46, there to run past the foot of the page | 14 |
+| 47 | Test row number 47, there to run past the foot of the page | 151 |
+| 48 | Test row number 48, there to run past the foot of the page | 288 |
+| 49 | Test row number 49, there to run past the foot of the page | 425 |
+| 50 | Test row number 50, there to run past the foot of the page | 836 |
+| 51 | Test row number 51, there to run past the foot of the page | 96 |
+| 52 | Test row number 52, there to run past the foot of the page | 233 |
 
-La tabella qui sopra deve spezzarsi **tra le righe**, mai a metà di una riga.
+The table above must break **between rows**, never halfway through one.
 
-## Titolo a ridosso del salto pagina (criterio 4)
+## A heading just before a page break (criterion 4)
 
-Questo titolo non deve restare da solo in fondo a una pagina: deve scendere
-alla pagina successiva insieme al paragrafo che lo segue. Se lo vedi isolato,
-la regola `break-after: avoid` non sta funzionando.
+This heading must not be left alone at the foot of a page: it must move to the
+next page with the paragraph after it. If you see it on its own, the
+`break-after: avoid` rule is not working.
 
-## Chiusura con una lista
+## Closing with a list
 
-- [x] Un check attivo
-- [ ] Un check disattivo
+- [x] A ticked box
+- [ ] An empty box
 
-      Box di testo rientrato
-- [x] Un check attivo con un testo lungo, che deve andare su almeno due righe
-      per verificare come viene allineato il testo dopo la prima riga: deve essere indentato, e il check sporgente.
+      Indented text box
+- [x] A ticked box with a long text, which must run to two lines at least, to
+      check how the text after the first line is aligned: it must be indented, and the box must hang out.

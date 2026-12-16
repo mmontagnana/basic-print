@@ -1,0 +1,6 @@
+PROCEDURE test
+    WRITE "a language no highlighter knows"
+    IF value > 10 THEN
+        RETURN value & " <ok>"
+    END IF
+END PROCEDURE

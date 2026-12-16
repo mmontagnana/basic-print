@@ -18,7 +18,7 @@ test('escapes what would end or break a CSS string', () => {
 
 test('cuts a long path at the start, at a folder when it can', () => {
 	assert.equal(shortenPath('src/a.ts'), 'src/a.ts');
-	assert.equal(shortenPath('progetti/clienti/rossi/docs/guida/installazione.md', 30), '…/docs/guida/installazione.md');
+	assert.equal(shortenPath('projects/clients/rossi/docs/guide/installation.md', 30), '…/docs/guide/installation.md');
 	assert.equal(shortenPath('x'.repeat(40) + '.md', 10), '…' + 'x'.repeat(6) + '.md');
 	assert.ok(shortenPath('a/'.repeat(60) + 'b.md').length <= 70);
 });

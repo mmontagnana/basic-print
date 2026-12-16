@@ -81,10 +81,9 @@ stable API.
   the splitter is needed exactly as described below.
 - An unknown language degrades to escaped plain text, no error.
 - Alerts do **not** come out of the box — see *Purpose*.
-- KaTeX is rendered natively by the built-in `markdown-math`, but it emits both
-  MathML and an HTML fallback: without `katex.min.css` a browser shows the
-  formula twice. The stylesheet hides `.katex-html` and lets the native MathML
-  stand. The user does not use math, so this is a safeguard, not a feature.
+- Formulas, `$…$`, `$$…$$` and ` ```math ` blocks, come from the built-in
+  `markdown-math` as KaTeX markup: HTML in KaTeX's fonts, and MathML for
+  screen readers. Without `katex.min.css` a browser shows both. See Formulas.
 - Every render is prefixed with an empty `<span id="markdown-mermaid">` from the
   built-in mermaid extension, and carries `data-line` / `class="code-line"` /
   `dir="auto"` attributes throughout. Harmless; the header span is hidden in CSS.
@@ -155,6 +154,37 @@ after the diagram one page further and leaves a page all but blank. A forced
 break cannot be told to step aside at the top of a page — neither CSS nor a
 script knows where pages fall — so the cap has to prevent the overflow.
 
+### Formulas
+
+The page links KaTeX's stylesheet from VS Code's own `markdown-math`, the
+`katex*.css` of its manifest's `markdown.previewStyles`, under
+`vscode.env.appRoot`: the file the preview links, with its fonts beside it, so
+paper and preview are drawn by the same KaTeX, as diagrams by the same Mermaid.
+Linked with an `@import`, not copied: with its fonts it is 370 kB. Only a page
+with formulas gets it, and `media/katex.css` after it. The local copy serves
+remote windows too: the extension runs on the Mac, and the server is the same
+VS Code version. Without the file the browser draws the MathML on its own,
+`.katex-html` hidden: worse (no equation numbers, no `\boxed`, no `\mathbb`),
+but once.
+
+`media/katex.css`:
+
+- `.katex svg { max-width: none }`. Arrows, roots and braces are SVGs placed
+  absolutely in a box of their own, and the cap that keeps pictures inside the
+  page squashes them to zero width: `\vec` lost its arrow.
+- A formula KaTeX cannot read prints its error in red, as in the preview.
+- A display formula wider than the page shrinks to fit, never cut at its
+  edge, never enlarged. A script measures its natural width in ems once the
+  fonts are in (the equation number counted twice, the formula being
+  centred), and the stylesheet sets its size to `min(1.21em, 99.5cqi / ems)`,
+  the body being an inline-size container: container units follow the paper's
+  width when printing, so the fit holds whatever paper and orientation the
+  print dialog chooses. `basicprintReady` waits for it. Formulas in the text
+  wrap as words do.
+- The container breaks KaTeX's equation numbers: Edge 159 counts each from 1
+  inside a container whose own `counter-reset` starts them. They are started
+  on `body > :first-child` instead, whose scope covers all that follows.
+
 ### Markdown path
 
 Pass the `TextDocument` directly, or — when printing a selection — the selected
@@ -214,7 +244,33 @@ Two things to get right:
   down to the next blank line; a fenced block has its body highlighted in the
   language of its info string, one more render, as the editor embeds that
   language, and its fences marked `basicprint-fence`, coloured as the theme's
-  Markdown punctuation.
+  Markdown punctuation; ` ```math ` as a formula, below. highlight.js colours
+  a link's text only before `(…)` or `[…]`, the editor's grammar a shortcut
+  reference too, `[note]` alone, without spaces: a GitHub alert's `[!NOTE]`
+  among them. `markShortcutReferences` gives those the link text's
+  `hljs-string`, in Markdown's own text only, not in code.
+- **Formulas in Markdown source.** highlight.js knows none, and takes an `_`
+  in one, `\sum_{k=1}`, for the start of an emphasis that runs on for lines,
+  headings included. `mathSource.ts`, pure and unit-tested, finds them as
+  markdown-math's own parser does (read in its bundle, VS Code 1.151): `$$`
+  blocks opened at the start of a line and closed at the end of one, `$…$`
+  and `$$…$$` in a paragraph or a heading, where a `$` opens after a space, a
+  sign or nothing and closes before one — so "5 $ and 10 $" is a formula
+  there too —, never in code. It colours them by the rules of markdown-math's
+  editor grammar, `md-math.tmLanguage.json`, a dozen of them, rewritten
+  rather than approximated by highlight.js's `latex`, whose classes the
+  editor's colours do not follow: `\name{` a function to the next `}`,
+  `\name` a constant, numbers, operators, braces, `%` comments, each token in
+  a `bp-tex-*` class that theme.ts maps onto the grammar's scopes, innermost
+  first, as for Rainbow CSV. Checked against VS Code's own TextMate engine
+  (`vscode-textmate`, the grammars and four light themes): every character of
+  `samples/math.md` the colour the editor gives it, but those darkened
+  for paper. The editor colours a `$$` block, and a formula in the text only
+  within one line of a paragraph, a list item or a quote: not in a heading, a
+  table row, or across lines, where it leaves the Markdown's colours. So does
+  the printout. A formula it colours is masked while the Markdown is
+  highlighted, a private-use mask per line, then put back coloured; one it
+  does not has only its `_` and `*` masked.
 
 ### CSV path
 
@@ -606,9 +662,8 @@ support them:
   highlighting theme is a light theme, always.
 - Telemetry or analytics.
 
-KaTeX is not a goal. The renderer produces it natively, but not for free: two
-lines of CSS suppress the duplicate HTML fallback and let the native MathML
-render. Nothing beyond that — no stylesheet, no fonts.
+Formulas use VS Code's own KaTeX, stylesheet and fonts (see Formulas): no
+copy of KaTeX of its own, and no other math renderer (MathJax).
 
 ## Constraints
 
@@ -617,19 +672,20 @@ render. Nothing beyond that — no stylesheet, no fonts.
   `child_process`) and the `vscode` API only. If a dependency seems necessary,
   stop and explain why before adding it. A dev dependency for the unit tests is
   fine.
-- Keep it small and flat: `extension.ts` (commands and wiring), `render.ts`
-  (the renderer, for Markdown and highlighting), `html.ts` (step 2), `open.ts`
-  (step 3, and the temp files), and beside them, each pure and tested unless
-  noted: `lines.ts` (the splitter), `alerts.ts` (the alert rewrite),
-  `mermaid.ts` (the diagram blocks and their script), `markdownSource.ts`
-  (Markdown printed as source), `csv.ts` (the CSV parser and table),
-  `csvSource.ts` (CSV source in Rainbow CSV's colours), `diff.ts` (the line
-  and word diff and its table), `git.ts` (the files a multi-file diff leaves
-  out; not tested, it asks Git), `notebook.ts` (a notebook's cells and
-  outputs), `ansi.ts` (terminal colours in outputs), `theme.ts` (colours from a colour theme),
-  `footer.ts` (the footer's CSS and the date), `images.ts` (pictures written
-  into the page, for remote documents). No class hierarchy, no service layer,
-  no abstraction over the browser launcher.
+- Keep it small and flat: `extension.ts` (commands and wiring), `render.ts` (the
+  renderer, for Markdown and highlighting), `html.ts` (step 2), `open.ts` (step
+  3, and the temp files), and beside them, each pure and tested unless noted:
+  `lines.ts` (the splitter), `alerts.ts` (the alert rewrite), `mermaid.ts` (the
+  diagram blocks and their script), `katex.ts` (formulas: the stylesheet and the
+  fitting script), `markdownSource.ts` (Markdown printed as source),
+  `mathSource.ts` (formulas in it), `csv.ts` (the CSV parser and table),
+  `csvSource.ts` (CSV source in Rainbow CSV's colours), `diff.ts` (the line and
+  word diff and its table), `git.ts` (the files a multi-file diff leaves out;
+  not tested, it asks Git), `notebook.ts` (a notebook's cells and outputs),
+  `ansi.ts` (terminal colours in outputs), `theme.ts` (colours from a colour
+  theme), `footer.ts` (the footer's CSS and the date), `images.ts` (pictures
+  written into the page, for remote documents). No class hierarchy, no service
+  layer, no abstraction over the browser launcher.
 - English everywhere the user can read it: notifications, the printed heading,
   settings descriptions, command titles. The documentation is in English and the
   extension should not be half in Italian.
@@ -689,6 +745,12 @@ Ship `media/print.css`:
   `tr`, never on `table`, which must break between rows (criterion 3), and the
   line-number table is one long table.
 - `break-after: avoid` on `h1`–`h4`, so a heading never ends a page.
+- On paper every `h1` but the first starts a page, and so does
+  `<div class="page-break"></div>`, on a line of its own in the Markdown: the
+  convention `pdconsec.vscode-print` and other Markdown printers follow, so
+  documents written for them break where they meant to. An empty `div` shows
+  nothing in the preview nor on GitHub, where a marker such as `\newpage`
+  would show as text.
 - `orphans: 3; widows: 3;` on `p`.
 - `white-space: pre-wrap; word-break: break-word;` on `pre code` and on
   `td.code`, so long lines wrap instead of being clipped.
@@ -762,17 +824,18 @@ italic, keywords and function names bold, so the distinctions survive greyscale.
 Build test files exercising all of these and confirm each in the browser's print
 preview:
 
-**Markdown**
+**Markdown** (`samples/markdown.md`)
 
 1. All five GitHub alert types render as styled boxes, not plain blockquotes,
    and none is split across a page break.
 2. An image referenced by a relative path (`images/foo.png`) loads.
 3. A table longer than a page breaks between rows.
 4. A heading immediately before a page break moves to the next page with its
-   paragraph.
-5. Accented Italian text renders correctly — confirms the charset declaration.
+   paragraph. The section after `<div class="page-break"></div>` starts a new
+   page.
+5. Accented text renders correctly — confirms the charset declaration.
 
-**Code**
+**Code** (`samples/code.ts`, `samples/unknown.zzz`)
 
 6. A TypeScript file prints highlighted, with line numbers matching the editor.
 7. A file containing a multi-line block comment and a multi-line template
@@ -780,7 +843,7 @@ preview:
    boundaries.
 8. A line wider than the page wraps, and its number stays aligned with the
    first visual row.
-9. A selection starting at editor line 200 prints numbered from 200.
+9. A selection starting at editor line 300 prints numbered from 300.
 10. A file in an unrecognised language prints as plain monospace, without error.
 11. A file containing a line of three backticks prints in full, without the
     block terminating early.
@@ -793,30 +856,43 @@ preview:
     A `Note over A,B` longer than the gap between A and B overflows its box:
     Mermaid's doing, the preview shows it too.
 
-**CSV** (`samples/dati.csv`)
+**Formulas** (`samples/math.md`)
 
-13. `Print` gives a table, numbers right-aligned, the header repeated on each
+13. Formulas print as in the preview: in KaTeX's fonts, ℕ ℤ ℝ double-struck,
+    equation numbers on the right counting (1), (2), (3) after a `\tag{P}`,
+    matrices with their brackets, the box of `\boxed`, the arrow of `\vec`,
+    the yellow of `\colorbox`; each once, not twice. The two wrong ones print
+    their error in red. The two wider than the page shrink to fit it, in
+    portrait and in landscape, the numbered one keeping its (4).
+    `Print Source` colours the formulas as the editor does, with
+    `basicprint.colors` set to `editor`: the same colour for every character,
+    but those darkened for paper; none in the table, and no line in italics
+    after an `_`. `[!NOTE]` is coloured as a link's text, as in the editor.
+
+**CSV** (`samples/data.csv`)
+
+14. `Print` gives a table, numbers right-aligned, the header repeated on each
     page; one too wide for portrait turns landscape. `Print Source` gives the
     text, numbered, its columns coloured when Rainbow CSV is installed.
 
 **Diffs**
 
-14. A file changed under Git, printed from its diff: removed lines red, added
+15. A file changed under Git, printed from its diff: removed lines red, added
     green, the changed words darker, both line numbers, "⋯ n unchanged lines"
     between the changes. From a multi-file diff (a commit, "View All
     Changes"), every file under its path, added and deleted ones marked.
 
 **PDFs and the Explorer**
 
-15. A PDF, from its preview or from the Explorer, opens in the browser as it is.
-16. In the Explorer, `Print` and `Print Source` sit last in the menu, under a
+16. A PDF, from its preview or from the Explorer, opens in the browser as it is.
+17. In the Explorer, `Print` and `Print Source` sit last in the menu, under a
     separator; not on folders. A file prints without opening in the editor;
     a selection of several opens one browser tab each; an image among them
     gives an error naming it, and the others print.
 
 **Notebooks** (`samples/notebook.ipynb`)
 
-17. `Print` gives the Markdown cells as text, an alert, the pasted picture and
+18. `Print` gives the Markdown cells as text, an alert, the pasted picture and
     the one beside the notebook, the diagram drawn; each code cell highlighted
     in a box, `[n]` to its left, and below it its output: text, a pandas table
     ruled as a Markdown one, pictures, the traceback in colour, the LaTeX
@@ -829,17 +905,17 @@ preview:
 
 **Page and print dialog**
 
-18. In Edge's print dialog, Paper size, Layout and Margins all change the
+19. In Edge's print dialog, Paper size, Layout and Margins all change the
     preview — custom margins only with `basicprint.footer` set to `none` — and
     a wide CSV table stays landscape whatever Layout says.
-19. `basicprint.footer`: `pageNumber` prints `3 / 12` in the middle; `full`
+20. `basicprint.footer`: `pageNumber` prints `3 / 12` in the middle; `full`
     the file on the left, the date as the Mac's region writes it and the page
     on the right; `none` nothing.
 
 **Where it runs**
 
-20. In the Agents window, printing works as in an ordinary window.
-21. In a remote window over SSH, with the extension installed on the Mac only:
+21. In the Agents window, printing works as in an ordinary window.
+22. In a remote window over SSH, with the extension installed on the Mac only:
     source, Markdown with a picture and a diagram, CSV, a diff, a notebook and
     a PDF on the remote machine all print.
 

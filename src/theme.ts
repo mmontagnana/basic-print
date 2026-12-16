@@ -169,6 +169,27 @@ const CODE_CLASSES: { selectors: string[]; scopes: string[]; style?: string; the
 		'markup.bold.rainbow9', 'invalid.rainbow10',
 	].map((scope, i) => ({ selectors: [`.rainbow${i + 1}`], scopes: [scope], themeStyle: true })),
 	{ selectors: ['.hljs-deletion'], scopes: ['markup.deleted'] },
+	// Not highlight.js's either: formulas in Markdown source, by mathSource.ts,
+	// on the scopes of markdown-math's grammar, innermost first, in the theme's
+	// own style as the editor shows them.
+	{ selectors: ['.bp-tex'], scopes: ['meta.embedded.math.markdown', 'markup.math.inline.markdown'], themeStyle: true },
+	...([
+		['delimiter', 'punctuation.definition.math.begin.markdown', 'markup.math.inline.markdown'],
+		['comment-sign', 'punctuation.definition.comment.math.tex', 'comment.line.math.tex'],
+		['comment', 'comment.line.math.tex'],
+		['separator', 'punctuation.line.separator.math.tex', 'line.separator.math.tex'],
+		['function-sign', 'punctuation.definition.function.math.tex', 'storage.type.function.math.tex', 'meta.function.math.tex'],
+		['function', 'entity.name.function.math.tex', 'storage.type.function.math.tex', 'meta.function.math.tex'],
+		['arguments', 'punctuation.definition.arguments.begin.math.tex', 'meta.function.math.tex'],
+		['constant-sign', 'punctuation.definition.constant.math.tex', 'constant.character.math.tex'],
+		['constant', 'constant.character.math.tex'],
+		['other-sign', 'punctuation.definition.constant.math.tex', 'constant.other.general.math.tex'],
+		['other', 'constant.other.general.math.tex'],
+		['brace', 'punctuation.math.begin.bracket.curly'],
+		['paren', 'punctuation.math.begin.bracket.round'],
+		['number', 'constant.numeric.math.tex'],
+		['operator', 'punctuation.math.operator.latex'],
+	] as const).map(([name, ...scopes]) => ({ selectors: [`.bp-tex-${name}`], scopes: [...scopes], themeStyle: true })),
 ];
 
 /**

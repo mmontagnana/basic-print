@@ -4,9 +4,9 @@ import { mermaidScripts, OWN_THEME, transformMermaid } from '../mermaid';
 
 test('rewrites the built-in mermaid plugin output', () => {
 	const { html, diagrams } = transformMermaid(
-		'<p>Prima</p>\n<pre class="mermaid" style="all: unset;">flowchart TD\n    A --&gt; B</pre>\n<p>Dopo</p>');
+		'<p>Before</p>\n<pre class="mermaid" style="all: unset;">flowchart TD\n    A --&gt; B</pre>\n<p>After</p>');
 	assert.equal(diagrams, 1);
-	assert.equal(html, '<p>Prima</p>\n<div class="mermaid">flowchart TD\n    A --&gt; B</div>\n<p>Dopo</p>');
+	assert.equal(html, '<p>Before</p>\n<div class="mermaid">flowchart TD\n    A --&gt; B</div>\n<p>After</p>');
 });
 
 test('rewrites a plain mermaid code block, when the plugin is missing', () => {
@@ -17,7 +17,7 @@ test('rewrites a plain mermaid code block, when the plugin is missing', () => {
 });
 
 test('counts a ::: mermaid container, already in shape', () => {
-	const input = '<p>Prima</p>\n<div class="mermaid">graph LR\nA --&gt; B</div>\n<p>Dopo</p>';
+	const input = '<p>Before</p>\n<div class="mermaid">graph LR\nA --&gt; B</div>\n<p>After</p>';
 	assert.deepEqual(transformMermaid(input), { html: input, diagrams: 1 });
 });
 
@@ -31,7 +31,7 @@ test('counts every diagram and leaves other code alone', () => {
 });
 
 test('is a no-op without diagrams', () => {
-	const input = '<p>Niente <code>mermaid</code> qui.</p>';
+	const input = '<p>No <code>mermaid</code> here.</p>';
 	assert.deepEqual(transformMermaid(input), { html: input, diagrams: 0 });
 });
 

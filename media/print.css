@@ -428,6 +428,3 @@ details[open] > summary { margin-bottom: 0.5em; }
 /* The empty span the built-in mermaid injects at the head of every render. */
 #markdown-mermaid { display: none; }
 
-/* Without KaTeX's CSS the browser would show the same formula twice: the
-   native MathML and the HTML fallback. The MathML is the one kept. */
-.katex-html { display: none; }

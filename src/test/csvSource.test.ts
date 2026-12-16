@@ -16,11 +16,11 @@ test('starts again from the first colour after the tenth column', () => {
 });
 
 test('keeps a quoted separator, doubled quotes and a line break inside one field', () => {
-	const text = 'A-002;Pera;"Arrivo il 3; lotto ""bio""";2,10\nB-010;"Stagionatura lunga,\ntaglio a mano";x';
+	const text = 'A-002;Pear;"Due on the 3rd; batch ""organic""";2,10\nB-010;"Aged long,\ncut by hand";x';
 	const html = rainbowCsv(text, ';');
 	assert.equal(strip(html), text);
-	assert.match(html, /<span class="rainbow3">&quot;Arrivo il 3; lotto &quot;&quot;bio&quot;&quot;&quot;;<\/span><span class="rainbow4">2,10<\/span>/);
-	assert.match(html, /<span class="rainbow2">&quot;Stagionatura lunga,\ntaglio a mano&quot;;<\/span><span class="rainbow3">x<\/span>/);
+	assert.match(html, /<span class="rainbow3">&quot;Due on the 3rd; batch &quot;&quot;organic&quot;&quot;&quot;;<\/span><span class="rainbow4">2,10<\/span>/);
+	assert.match(html, /<span class="rainbow2">&quot;Aged long,\ncut by hand&quot;;<\/span><span class="rainbow3">x<\/span>/);
 });
 
 test('allows spaces before an opening quote, as Rainbow CSV does', () => {
@@ -28,7 +28,7 @@ test('allows spaces before an opening quote, as Rainbow CSV does', () => {
 });
 
 test('reads a quote inside a field as a character', () => {
-	assert.match(rainbowCsv('pollici 5",b', ','), /<span class="rainbow1">pollici 5&quot;,<\/span><span class="rainbow2">b<\/span>/);
+	assert.match(rainbowCsv('inches 5",b', ','), /<span class="rainbow1">inches 5&quot;,<\/span><span class="rainbow2">b<\/span>/);
 });
 
 test('changes not a character: empty fields, CRLF, tabs, a trailing newline', () => {

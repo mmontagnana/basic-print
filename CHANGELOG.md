@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.18.0
+
+- Formulas in Markdown and notebooks print as the preview draws them, with VS Code's own KaTeX, fonts included: equation numbers, double-struck and calligraphic letters, matrices with their brackets, `\boxed`, `\cancel`, `\vec` and colours come out as on screen, and a formula KaTeX cannot read shows its error in red. A formula on its own line wider than the page is scaled down to fit it. They were left to the browser, which drew them without numbers, boxes or special letters, and cut wide ones at the edge of the page.
+- `Print Source` on Markdown colours formulas as the editor does, ` ```math ` blocks included, in the colours of `basicprint.colors`. It left them uncoloured, and an `_` in a formula, as in `\sum_{k=1}`, set the lines after it in italics, headings included.
+- `Print Source` on Markdown colours a bracketed word on its own, such as an alert's `[!NOTE]` or `[note]`, as the editor does, like the text of a link. It printed it in the colour of the text around it.
+
 ## 0.17.0
 
 - Jupyter notebooks print, as the notebook editor shows them: Markdown cells as text, code cells highlighted in a box with their `[3]` beside it, and each cell's outputs below it, pictures, tables, formulas and tracebacks in colour included. A widget prints as "Interactive output, not printable." `Print Source` leaves the outputs out; several cells selected print by themselves, and `Print Selection` prints the selected cells. The toolbar button is there on notebooks, `Print` and `Print Source` are in a cell's right-click menu, and the Explorer prints a `.ipynb` the same way. There was no button on a notebook, and the Explorer printed its raw JSON.

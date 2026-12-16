@@ -101,3 +101,14 @@
 .rainbow8 { color: #116329; }
 .rainbow9 { font-weight: 600; }
 .rainbow10 { color: #82071e; }
+
+/* Formulas in Markdown source (bp-tex-*, set by the extension), on the scopes
+   of VS Code's math grammar in GitHub's colours: commands taking arguments as
+   functions, the others and numbers as constants. Signs, braces and operators
+   stay the colour of the text around them. */
+.bp-tex-function { color: #6639ba; }
+.bp-tex-constant,
+.bp-tex-other,
+.bp-tex-number { color: #0550ae; }
+.bp-tex-comment,
+.bp-tex-comment-sign { color: #6a737d; font-style: italic; }

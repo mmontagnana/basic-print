@@ -1,0 +1,25 @@
+/* Basic Print — formulas, over KaTeX's own stylesheet. */
+
+/* Arrows, roots and braces are SVGs placed absolutely in a box of their own:
+   the cap that keeps pictures inside the page squashed them to nothing
+   (\vec lost its arrow, Edge 159). */
+.katex svg { max-width: none; }
+
+/* The preview shows a formula KaTeX cannot read in the editor's error colour. */
+.katex-error { color: var(--md-alert-caution, #cf222e); }
+
+/* A display formula wider than the page shrinks to fit it: the script gives
+   its natural width in ems, 1.21em is KaTeX's own size. Container units follow
+   the paper when printing, not the window. The container is the body: one
+   round each formula would keep equation numbers from counting past (1). */
+body { container-type: inline-size; }
+
+/* KaTeX starts its equation numbers on the body, but in a container Edge
+   counts each one from 1 again (Edge 159). Started on the body's first child,
+   whose scope covers everything after it, they count on. */
+body { counter-reset: none; }
+body > :first-child { counter-reset: katexEqnNo mmlEqnNo; }
+
+.katex-display > .katex[style*="--basicprint-ems"] {
+  font-size: min(1.21em, 99.5cqi / var(--basicprint-ems));
+}

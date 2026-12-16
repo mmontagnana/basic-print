@@ -4,12 +4,12 @@ import { splitHighlightedLines, extractCodeInner, fenceFor, indentWidth } from '
 
 /** Verbatim output of markdown.api.render for a TypeScript fence (VS Code 1.134). */
 const REAL_OUTPUT = `<pre><code data-line="0" class="code-line language-typescript" dir="auto"><span class="hljs-comment">/**
- * Commento su
- * piu righe.
+ * A comment over
+ * several lines.
  */</span>
-<span class="hljs-keyword">const</span> tpl = <span class="hljs-string">\`riga uno &lt;a&gt; &amp; b
-riga due <span class="hljs-subst">\${x &gt; <span class="hljs-number">1</span> ? <span class="hljs-string">&quot;si&quot;</span> : <span class="hljs-string">&quot;no&quot;</span>}</span>
-riga tre\`</span>;
+<span class="hljs-keyword">const</span> tpl = <span class="hljs-string">\`line one &lt;a&gt; &amp; b
+line two <span class="hljs-subst">\${x &gt; <span class="hljs-number">1</span> ? <span class="hljs-string">&quot;yes&quot;</span> : <span class="hljs-string">&quot;no&quot;</span>}</span>
+line three\`</span>;
 <span class="hljs-keyword">function</span> <span class="hljs-title function_">f</span>(<span class="hljs-params">a: <span class="hljs-built_in">string</span></span>) { <span class="hljs-keyword">return</span> a; }
 </code></pre>`;
 
@@ -65,15 +65,15 @@ test('preserves escaped entities in a template literal', () => {
 });
 
 test('handles a block with no highlighting at all', () => {
-	const lines = splitHighlightedLines('qualunque cosa &lt;&amp;&gt;\nseconda riga\n');
-	assert.deepEqual(lines, ['qualunque cosa &lt;&amp;&gt;', 'seconda riga']);
+	const lines = splitHighlightedLines('anything at all &lt;&amp;&gt;\nsecond line\n');
+	assert.deepEqual(lines, ['anything at all &lt;&amp;&gt;', 'second line']);
 });
 
 test('treats CRLF as a single break', () => {
-	const lines = splitHighlightedLines('<span class="hljs-comment">uno\r\ndue</span>\r\n');
+	const lines = splitHighlightedLines('<span class="hljs-comment">one\r\ntwo</span>\r\n');
 	assert.equal(lines.length, 2);
-	assert.equal(lines[0], '<span class="hljs-comment">uno</span>');
-	assert.equal(lines[1], '<span class="hljs-comment">due</span>');
+	assert.equal(lines[0], '<span class="hljs-comment">one</span>');
+	assert.equal(lines[1], '<span class="hljs-comment">two</span>');
 });
 
 test('a trailing newline does not add a line', () => {
@@ -90,7 +90,7 @@ test('empty input is one empty line', () => {
 });
 
 test('void elements do not stay on the stack', () => {
-	const lines = splitHighlightedLines('<span class="x">uno<br>\ndue</span>\n');
+	const lines = splitHighlightedLines('<span class="x">one<br>\ntwo</span>\n');
 	lines.forEach((line, i) => assertBalanced(line, `line ${i + 1}`));
 });
 
@@ -121,8 +121,8 @@ test('indentWidth advances a tab to the next stop', () => {
 });
 
 test('indentWidth looks past the tags around the indent', () => {
-	// Due tabulazioni piu lo spazio che precede l'asterisco: nove colonne.
-	assert.equal(indentWidth('<span class="hljs-comment">\t\t * riga</span>', 4), 9);
+	// Two tabs plus the space before the asterisk: nine columns.
+	assert.equal(indentWidth('<span class="hljs-comment">\t\t * line</span>', 4), 9);
 	assert.equal(indentWidth('<span class="hljs-keyword">const</span> x;', 4), 0);
 });
 

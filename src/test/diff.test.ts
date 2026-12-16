@@ -30,8 +30,8 @@ test('a changed line: the old one first, then the new one, in place', () => {
 
 test('a block: all its old lines before all its new ones', () => {
 	const a = ['x', 'one', 'two', 'y'];
-	const b = ['x', 'uno', 'due', 'tre', 'y'];
-	assert.deepEqual(unified(diffRows(a, b, ALL), a, b), [' x', '-one', '-two', '+uno', '+due', '+tre', ' y']);
+	const b = ['x', 'first', 'second', 'third', 'y'];
+	assert.deepEqual(unified(diffRows(a, b, ALL), a, b), [' x', '-one', '-two', '+first', '+second', '+third', ' y']);
 });
 
 test('the edit is the shortest: a line moved is one removal and one addition', () => {

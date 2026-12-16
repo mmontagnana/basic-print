@@ -6,6 +6,7 @@ import { rainbowCsv } from './csvSource';
 import { diffRows, diffTable } from './diff';
 import { footerCss, printDate } from './footer';
 import { imageType, inlineImages } from './images';
+import { FIT_SCRIPT, hasMath, katexStylesheet, mathStyles } from './katex';
 import { completeFromGit, DiffFile } from './git';
 import { buildDocument, escapeHtml } from './html';
 import { mermaidScripts, transformMermaid } from './mermaid';
@@ -199,6 +200,7 @@ async function printDocument(
 			styles.push(readMedia(context, 'mermaid.css'));
 			scripts = mermaidPageScripts(context, textSize, colors.mermaid);
 		}
+		scripts = addMath(context, body, styles, scripts);
 	} else if (csv) {
 		// Separator and header are judged on the whole file, not on a selection
 		// that may be a couple of lines; a selection prints under the file's header.
@@ -294,6 +296,7 @@ async function printNotebook(context: vscode.ExtensionContext, { notebook, cells
 		styles.push(readMedia(context, 'mermaid.css'));
 		scripts = mermaidPageScripts(context, textSize, colors.mermaid);
 	}
+	scripts = addMath(context, body, styles, scripts);
 
 	const name = path.basename(notebook.uri.path);
 	const html = buildDocument({
@@ -308,6 +311,32 @@ async function printNotebook(context: vscode.ExtensionContext, { notebook, cells
 		autoPrint: config.get<boolean>('autoPrint', false),
 	});
 	await openForPrinting(html, name, config.get<string>('browserPath', ''));
+}
+
+/**
+ * A page with formulas gets KaTeX's stylesheet, linked from VS Code's own
+ * markdown-math as Mermaid is from this extension, and the script fitting wide
+ * ones to the page. The local copy is the one: in a remote window this
+ * extension runs here, and the server is the same VS Code version.
+ */
+function addMath(context: vscode.ExtensionContext, body: string, styles: string[], scripts: string | undefined): string | undefined {
+	if (!hasMath(body)) {
+		return scripts;
+	}
+	const css = katexCssUrl();
+	styles.push(...mathStyles(css, readMedia(context, 'katex.css')));
+	return css ? [scripts, FIT_SCRIPT].filter(Boolean).join('\n') : scripts;
+}
+
+function katexCssUrl(): string | undefined {
+	const folder = path.join(vscode.env.appRoot, 'extensions', 'markdown-math');
+	try {
+		const stylesheet = katexStylesheet(JSON.parse(fs.readFileSync(path.join(folder, 'package.json'), 'utf8')));
+		const file = stylesheet && path.join(folder, stylesheet);
+		return file && fs.existsSync(file) ? vscode.Uri.file(file).toString() : undefined;
+	} catch {
+		return undefined;
+	}
 }
 
 /** Mermaid is 5 MB: linked from the extension, not copied into every printout. */

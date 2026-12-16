@@ -2,7 +2,7 @@ import * as vscode from 'vscode';
 import { transformAlerts } from './alerts';
 import { escapeHtml } from './html';
 import { extractCodeInner, fenceFor, indentWidth, splitHighlightedLines } from './lines';
-import { refineMarkdownSource } from './markdownSource';
+import { highlightMarkdownSource } from './markdownSource';
 
 /** languageId values the highlighter knows under another name. */
 const INFO_STRINGS: Record<string, string> = {
@@ -56,11 +56,11 @@ export async function renderCode(
 /** Source highlighted in its language, one HTML string per line. */
 export async function highlightLines(source: string, languageId: string): Promise<string[]> {
 	const text = source.replace(/\r?\n$/, '');
-	let html = await highlight(text, INFO_STRINGS[languageId] ?? languageId);
-	// Markdown source carries code of its own, which highlight.js lumps together.
-	if (languageId === 'markdown') {
-		html = await refineMarkdownSource(html, highlight);
-	}
+	// Markdown source carries code and formulas of its own, which highlight.js
+	// does not tell apart.
+	const html = languageId === 'markdown'
+		? await highlightMarkdownSource(text, highlight)
+		: await highlight(text, INFO_STRINGS[languageId] ?? languageId);
 	return splitHighlightedLines(html);
 }
 
