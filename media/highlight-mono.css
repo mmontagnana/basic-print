@@ -1,0 +1,67 @@
+/* --------------------------------------------------------------------------
+   Black and white (basicprint.colors: monochrome), for printers without colour
+   or ink to spare. Code is black: comments grey and italic, keywords, function
+   names and headings bold, as in the other palettes, which already lean on
+   them. Callouts, links and diffs turn grey too; pictures and the colours an
+   author asks for (`\color` in a formula) are left as they are.
+   -------------------------------------------------------------------------- */
+:root {
+  --md-accent: var(--md-fg);
+  --md-alert-note: #57606a;
+  --md-alert-tip: #57606a;
+  --md-alert-important: #57606a;
+  --md-alert-warning: #57606a;
+  --md-alert-caution: #57606a;
+  /* Inline diffs: two greys apart, the signs and the bold changed words tell
+     which is which. */
+  --diff-inserted-line: #f3f3f3;
+  --diff-removed-line: #e6e6e6;
+  --diff-inserted-text: #d9d9d9;
+  --diff-removed-text: #c2c2c2;
+}
+
+table.basicprint-diff .diff-ins,
+table.basicprint-diff .diff-del { font-weight: 600; }
+
+/* Every highlighted token in the text colour, then the few that differ. */
+[class^="hljs-"], [class*=" hljs-"], [class^="bp-tex"], .basicprint-fence {
+  color: var(--md-fg);
+}
+
+.hljs-comment,
+.bp-tex-comment,
+.bp-tex-comment-sign {
+  color: #59636e;
+  font-style: italic;
+}
+
+.hljs-quote,
+.hljs-code,
+.basicprint-fence {
+  color: #59636e;
+}
+
+.hljs-doctag,
+.hljs-keyword,
+.hljs-formula,
+.hljs-selector-tag,
+.hljs-title,
+.hljs-title.function_,
+.hljs-section,
+.hljs-name {
+  font-weight: 600;
+}
+
+.hljs-emphasis { font-style: italic; }
+.hljs-strong { font-weight: 700; }
+
+/* Terminal colours in a notebook's outputs: bold and italics stay. */
+pre.nb-text span {
+  color: inherit !important;
+  background: none !important;
+}
+
+/* Sankey diagrams colour nodes and flows from a palette of their own, which no
+   theme reaches: greys over it. */
+.mermaid svg[aria-roledescription="sankey"] .node rect { fill: #6e6e6e; }
+.mermaid svg[aria-roledescription="sankey"] .link path { stroke: #bdbdbd; }

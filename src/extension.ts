@@ -341,7 +341,7 @@ function katexCssUrl(): string | undefined {
 }
 
 /** Mermaid is 5 MB: linked from the extension, not copied into every printout. */
-function mermaidPageScripts(context: vscode.ExtensionContext, textSize: number, colors?: Record<string, string>): string {
+function mermaidPageScripts(context: vscode.ExtensionContext, textSize: number, colors?: Record<string, string> | 'monochrome'): string {
 	return mermaidScripts(vscode.Uri.file(path.join(context.extensionPath, 'media', 'mermaid.min.js')).toString(),
 		textSize * 0.85, colors);
 }
@@ -670,6 +670,9 @@ function readStylesheet(
  * shows them so; `on` and `off` whatever is installed.
  */
 function rainbow(config: vscode.WorkspaceConfiguration): boolean {
+	if (config.get<string>('colors', 'github') === 'monochrome') {
+		return false;
+	}
 	const setting = config.get<string>('csvRainbow', 'auto');
 	if (setting === 'on' || setting === 'off') {
 		return setting === 'on';
@@ -688,9 +691,13 @@ function rainbow(config: vscode.WorkspaceConfiguration): boolean {
 function printColors(
 	context: vscode.ExtensionContext,
 	config: vscode.WorkspaceConfiguration,
-): { css: string; mermaid?: Record<string, string> } {
+): { css: string; mermaid?: Record<string, string> | 'monochrome' } {
 	const fallback = { css: readMedia(context, 'highlight-github.css') };
-	if (config.get<string>('colors', 'github') !== 'editor') {
+	const colors = config.get<string>('colors', 'github');
+	if (colors === 'monochrome') {
+		return { css: readMedia(context, 'highlight-mono.css'), mermaid: 'monochrome' };
+	}
+	if (colors !== 'editor') {
 		return fallback;
 	}
 	const workbench = vscode.workspace.getConfiguration('workbench');

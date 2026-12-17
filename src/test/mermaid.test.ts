@@ -51,3 +51,9 @@ test('tells a diagram that names its own theme', () => {
 	assert.ok(!OWN_THEME.test('---\nconfig:\n    sankey:\n        showValues: false\n---\nsankey\n\nA,B,1'));
 	assert.ok(!OWN_THEME.test('flowchart LR\n    A[theme: none] --> B'));
 });
+
+test('draws in Mermaid\'s grey neutral theme in black and white', () => {
+	const scripts = mermaidScripts('file:///m.js', 9, 'monochrome');
+	assert.match(scripts, /const coloured = \{[^\n]*"theme":"neutral"/);
+	assert.doesNotMatch(scripts, /const coloured = \{[^\n]*"primaryColor"/);
+});

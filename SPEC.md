@@ -656,7 +656,7 @@ Configuration:
 | `basicprint.lineNumbers` | boolean | `true` | Show line numbers when printing source code. Notebook cells follow `notebook.lineNumbers`. |
 | `basicprint.fontSize` | number | `9` | Point size for printed source code. |
 | `basicprint.markdownFontSize` | number | `11` | Point size for printed Markdown text, and notebooks. Code in it is printed two points smaller. Written as `:root` variables after the stylesheet. |
-| `basicprint.colors` | string | `github` | Colours of code and diagrams: `github`, or `editor` for those of `workbench.preferredLightColorTheme` (see Colours). |
+| `basicprint.colors` | string | `github` | Colours of code and diagrams: `github`, or `editor` for those of `workbench.preferredLightColorTheme`, or `monochrome`, black and white for the whole page (see Colours). |
 | `basicprint.csvRainbow` | string | `auto` | Colour the columns of CSV source as Rainbow CSV does: `auto` (when Rainbow CSV is installed), `on`, `off`. |
 | `basicprint.filePathHeading` | boolean | `true` | Print the file path as a heading at the top of the document. |
 | `basicprint.footer` | string | `pageNumber` | The bottom margin of every page: `pageNumber` (`3 / 12` in the middle), `full` (the file left, the date and page number right), `none` (nothing, and Edge's custom margins work). See Stylesheets. |
@@ -849,6 +849,26 @@ A theme that cannot be found or read prints in `github`, with a warning.
 Colour alone is not enough on a monochrome printer: in both modes comments are
 italic, keywords and function names bold, so the distinctions survive greyscale.
 
+`monochrome` is black and white for the whole page, for printers without
+colour or ink to spare: `media/highlight-mono.css`, in place of the palette,
+after `print.css`.
+
+- **Code**, `hljs-*` and `bp-tex-*` alike, in the text colour; comments grey
+  and italic, keywords, function names and headings bold; inline code, quotes
+  and fences grey. Terminal colours in a notebook's outputs are dropped, their
+  bold and italics kept.
+- **Page.** The alert colours and the link colour are the root variables'
+  greys; diffs take two greys apart, the changed words bold, the signs saying
+  which is which.
+- **Diagrams** in Mermaid's `neutral` theme. Two kinds ignore themes: C4 takes
+  its element colours from its own `c4` settings, given greys dark enough for
+  its white labels; Sankey colours nodes and flows from a palette of its own,
+  greyed over in the stylesheet. A diagram that names its own theme keeps it,
+  as in the other modes.
+- **CSV source** prints as with `basicprint.csvRainbow` off.
+- Pictures, and colours a formula asks for (`\color`), are the author's, and
+  stay.
+
 ## Acceptance criteria
 
 Build test files exercising all of these and confirm each in the browser's print
@@ -954,6 +974,14 @@ preview:
     the notification naming it shows the first time only. With
     `basicprint.browserPath` set to `Safari`, it opens in Safari, with no
     notification.
+
+**Black and white**
+
+24. With `basicprint.colors` set to `monochrome`: `samples/markdown.md`,
+    `samples/mermaid.md`, `samples/code.ts`, a diff and the notebook print
+    without colour but in the pictures: grey callouts, grey diagrams, C4 and
+    Sankey included, comments in grey italics and keywords bold, a traceback
+    in black.
 
 ## Development workflow
 

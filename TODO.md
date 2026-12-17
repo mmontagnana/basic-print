@@ -35,9 +35,6 @@ changed belongs in CHANGELOG.md, how it works in SPEC.md.
 Roughly by usefulness. Gathered on 2026-12-16 from what users ask of
 `pdconsec.vscode-print`, the main competitor.
 
-- **Black and white.** A `monochrome` choice for `basicprint.colors`: code in
-  black, with italics and bold in place of colours, for office and school
-  printers.
 - **Wide line spacing** for source code, leaving room to annotate by hand.
 - **Bracket pair colours.** The editor colours brackets by depth
   (`editor.bracketPairColorization.enabled`, on by default, and

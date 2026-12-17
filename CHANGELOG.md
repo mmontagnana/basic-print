@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.20.0
+
+- `basicprint.colors` has a third choice, `monochrome`: the whole page in black and greys, for printers without colour or ink to spare. Code in black, with comments in grey italics and keywords in bold; callouts, links and diffs in greys; diagrams in Mermaid's grey `neutral` theme; CSV columns uncoloured, as with `basicprint.csvRainbow` off; terminal colours in notebook outputs dropped. Pictures, and colours a formula asks for, stay as they are. There were only `github` and `editor`, both in colour.
+
 ## 0.19.2
 
 - `Print Source` on Markdown keeps bold, code and the rest coloured after a list item's continuation line indented four spaces, as a nested item's is. From such a line to the next blank one it printed them plain.

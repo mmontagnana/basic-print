@@ -6,7 +6,7 @@
     "type": "git",
     "url": "https://github.com/mmontagnana/basic-print.git"
   },
-  "version": "0.19.2",
+  "version": "0.20.0",
   "private": true,
   "publisher": "mmontagnana",
   "license": "MIT",
@@ -195,13 +195,15 @@
           "default": "github",
           "enum": [
             "github",
-            "editor"
+            "editor",
+            "monochrome"
           ],
           "markdownEnumDescriptions": [
             "GitHub's light palette for code, Mermaid's own colours for diagrams.",
-            "The colours of the theme on screen if it is a light one, else of the light theme in `workbench.preferredLightColorTheme`, for code and diagrams alike, as VS Code's Markdown preview colours diagrams."
+            "The colours of the theme on screen if it is a light one, else of the light theme in `workbench.preferredLightColorTheme`, for code and diagrams alike, as VS Code's Markdown preview colours diagrams.",
+            "Black and white, for printers without colour or ink to spare: code in black, comments in grey italics, keywords in bold; diagrams, callouts, links and diffs in greys; CSV columns uncoloured. Pictures, and colours a formula asks for, stay as they are."
           ],
-          "markdownDescription": "Colours of highlighted code, in source printouts, Markdown code blocks and notebook cells, and of Mermaid diagrams. Always light ones: paper is white. Code colours too pale for paper are darkened."
+          "markdownDescription": "Colours of highlighted code, in source printouts, Markdown code blocks and notebook cells, and of Mermaid diagrams; with `monochrome`, of the whole page but its pictures. Always light ones: paper is white. Code colours too pale for paper are darkened."
         },
         "basicprint.csvRainbow": {
           "type": "string",
@@ -216,7 +218,7 @@
             "Always, Rainbow CSV or not.",
             "Never: CSV source prints in one colour."
           ],
-          "markdownDescription": "Colour each column of CSV source as Rainbow CSV does, when printing with **Print Source**. The colours follow `basicprint.colors`. The table printout is not affected."
+          "markdownDescription": "Colour each column of CSV source as Rainbow CSV does, when printing with **Print Source**. The colours follow `basicprint.colors`, and are off with `monochrome`. The table printout is not affected."
         },
         "basicprint.filePathHeading": {
           "type": "boolean",

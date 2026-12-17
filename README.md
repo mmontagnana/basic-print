@@ -214,7 +214,7 @@ and a file VS Code cannot open as text, such as an image, is named in an error.
 | `basicprint.lineNumbers`     | `true`  | Line numbers when printing source code. Notebook cells follow `notebook.lineNumbers` instead, as on screen.                                                                               |
 | `basicprint.fontSize`        | `9`     | Point size for printed source code.                                                                                                                                                        |
 | `basicprint.markdownFontSize`| `11`    | Point size for printed Markdown text, and for notebooks; their code is two points smaller.                                                                                                 |
-| `basicprint.colors`          | `github`| Colours of code and diagrams: `github`, or `editor` for those of the theme on screen if light, else of `workbench.preferredLightColorTheme`, as the Markdown preview colours diagrams.     |
+| `basicprint.colors`          | `github`| Colours of code and diagrams: `github`, or `editor` for those of the theme on screen if light, else of `workbench.preferredLightColorTheme`, as the Markdown preview colours diagrams; or `monochrome`, black and white for the whole page but its pictures. |
 | `basicprint.csvRainbow`      | `auto`  | Columns of CSV source coloured as Rainbow CSV does, with `Print Source`: `auto` when Rainbow CSV is installed, `on`, `off`.                                                               |
 | `basicprint.filePathHeading` | `true`  | Print the file path at the top.                                                                                                                                                            |
 | `basicprint.footer`          | `pageNumber` | The bottom margin of every page: `pageNumber`, `3 / 12` in the middle; `full`, the file on the left and the date and page number on the right; `none`, needed for custom margins in Edge's print dialog. |
@@ -230,7 +230,11 @@ diagrams, `katex.css` the formulas, over VS Code's KaTeX stylesheet,
 `highlight-github.css` the GitHub syntax colours. With `basicprint.colors` set
 to `editor`, the syntax colours are made from the colour theme instead, any
 too pale for paper darkened. Both lean on italics and weight as well as hue, so
-code stays readable on a monochrome printer.
+code stays readable on a monochrome printer. With `monochrome`,
+`highlight-mono.css` prints the whole page in black and greys, to spare colour
+ink: code in black, comments in grey italics, keywords bold; callouts, links
+and diffs grey, diagrams in Mermaid's `neutral` theme, CSV columns
+uncoloured. Pictures, and colours a formula asks for, stay as they are.
 
 Paper size, orientation and margins are chosen in the browser's print
 dialog: the stylesheet sets none of them. A tall Mermaid diagram is shrunk to
