@@ -56,11 +56,20 @@ Roughly by usefulness. Gathered on 2026-12-16 from what users ask of
 - **Several files as one printout**, from a selection in the Explorer. A
   Non-goal today (SPEC): reopening it is a decision to make.
 - **Images from the Explorer**, PNG or SVG fitted to the page.
-- **A table of contents** at the top of long Markdown documents.
 
-Not worth it: `.tex` files typeset (needs a LaTeX install; its users already
-have a PDF, which prints), diagrams other than Mermaid (Non-goals),
-translations of commands and settings until someone asks.
+Not worth it:
+
+- **`.tex` files typeset.** It needs a LaTeX install, and their users already
+  have a PDF, which prints.
+- **Diagrams other than Mermaid** (Non-goals).
+- **Translations** of commands and settings, until someone asks.
+- **A table of contents** at the top of long documents. No page numbers:
+  `target-counter()` is ignored by Edge 159, and estimated numbers would be
+  wrong as soon as the print dialog changes paper or margins; on paper, a list
+  of headings is little use.
+- **A PDF outline** from the headings. Edge's engine makes one when asked
+  (`page.pdf` with `outline`), but its print dialog has no such option (Edge
+  159), and the dialog is where the PDF is made.
 
 ## Later: Windows and Linux
 
