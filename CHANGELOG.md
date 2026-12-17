@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.22.0
+
+- Pictures print, from VS Code's image preview, with the toolbar button, or from the Explorer: PNG, JPEG, GIF, WebP, AVIF, BMP, ICO and SVG, on a page of their own, under their path and over the footer, fitted to the page and never enlarged, on landscape paper when wider than tall and too wide for portrait paper. There was no button on the image preview, and the Explorer named an image in an error.
+
 ## 0.21.0
 
 - New setting `basicprint.lineSpacing`, to leave room for notes written by hand below each line of code: `normal`, as before, `double`, an empty line's height, or `triple`, two. A line too long for the page keeps its rows together. It spaces source files, Markdown and CSV printed with `Print Source`, diffs and notebook code cells; rendered Markdown and CSV tables keep their spacing. Code printed only with the editor's spacing.

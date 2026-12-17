@@ -5,6 +5,7 @@ import { csvKind, csvTable, hasHeader, parseCsv, sniffDelimiter } from './csv';
 import { rainbowCsv } from './csvSource';
 import { diffRows, diffTable } from './diff';
 import { footerCss, printDate } from './footer';
+import { IMAGE_SCRIPT, imageBody } from './image';
 import { imageType, inlineImages } from './images';
 import { FIT_SCRIPT, hasMath, katexStylesheet, mathStyles } from './katex';
 import { completeFromGit, DiffFile } from './git';
@@ -62,6 +63,11 @@ export function activate(context: vscode.ExtensionContext) {
 			const pdf = activePdf();
 			if (pdf) {
 				await openPdf(pdf);
+				return;
+			}
+			const image = activeImage();
+			if (image) {
+				await printImage(context, image);
 				return;
 			}
 			// A diff prints as a diff, whichever side has the focus.
@@ -162,6 +168,10 @@ async function printFile(context: vscode.ExtensionContext, uri: vscode.Uri, asSo
 	}
 	if (/\.ipynb$/i.test(uri.path)) {
 		await printNotebook(context, { notebook: await vscode.workspace.openNotebookDocument(uri) }, asSource);
+		return;
+	}
+	if (imageType(uri.path)) {
+		await printImage(context, uri);
 		return;
 	}
 	const doc = await vscode.workspace.openTextDocument(uri);
@@ -541,6 +551,44 @@ function activePdf(): vscode.Uri | undefined {
 	const uri = input instanceof vscode.TabInputCustom || input instanceof vscode.TabInputText ? input.uri
 		: input instanceof vscode.TabInputTextDiff ? input.modified : undefined;
 	return uri && uri.scheme !== 'untitled' && /\.pdf$/i.test(uri.path) ? uri : undefined;
+}
+
+/**
+ * The picture in VS Code's image preview, the active tab. Not an SVG open as
+ * text: that prints as the source it is.
+ */
+function activeImage(): vscode.Uri | undefined {
+	const input = vscode.window.tabGroups.activeTabGroup.activeTab?.input;
+	// The image preview became part of VS Code itself in 1.151, its tab no
+	// longer a custom editor's: its input is read for a uri, whatever its class.
+	const uri = input instanceof vscode.TabInputText ? undefined : (input as { uri?: unknown } | undefined)?.uri;
+	return uri instanceof vscode.Uri && imageType(uri.path) ? uri : undefined;
+}
+
+/**
+ * A picture, on a page of its own, as from any other printout: heading,
+ * footer, the browser of the rest. Read through VS Code and written into the
+ * page, wherever it is: from a remote machine the browser cannot reach it,
+ * and from a folder macOS guards, the Desktop or Downloads, the browser would
+ * have to ask for access first (Edge did, 2026-12-17).
+ */
+async function printImage(context: vscode.ExtensionContext, uri: vscode.Uri): Promise<void> {
+	const config = vscode.workspace.getConfiguration('basicprint');
+	const name = path.basename(uri.path);
+	const label = vscode.workspace.asRelativePath(uri, false);
+	const styles = await pageStyles(context, config, printColors(context, config).css, false, 4, label);
+	styles.push(readMedia(context, 'image.css'));
+	const src = `data:${imageType(uri.path)};base64,${Buffer.from(await vscode.workspace.fs.readFile(uri)).toString('base64')}`;
+	const html = buildDocument({
+		title: name,
+		baseHref: baseHrefFor(uri),
+		styles,
+		heading: config.get<boolean>('filePathHeading', true) ? label : undefined,
+		body: imageBody(src, name),
+		scripts: IMAGE_SCRIPT,
+		autoPrint: config.get<boolean>('autoPrint', false),
+	});
+	await openForPrinting(html, name, config.get<string>('browserPath', ''));
 }
 
 /**

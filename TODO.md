@@ -55,7 +55,6 @@ Roughly by usefulness. Gathered on 2026-12-16 from what users ask of
   `basicprint.colors` set to `github` too, or only with `editor`.
 - **Several files as one printout**, from a selection in the Explorer. A
   Non-goal today (SPEC): reopening it is a decision to make.
-- **Images from the Explorer**, PNG or SVG fitted to the page.
 
 Not worth it:
 

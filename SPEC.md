@@ -572,10 +572,30 @@ Explorer's own — the file clicked, and the whole selection when there is one,
 which includes it — and each file is printed on its own, whole, through
 `openTextDocument`, which loads it without showing it: the same path as from
 its editor, the tab size from `editor.tabSize`, there being no editor to ask.
-A PDF goes to the browser as from its preview. A folder in the selection is
-passed over; a file VS Code will not open as text (an image, an archive) is
-reported by name, with VS Code's reason less the URI it repeats, and the
+A PDF goes to the browser as from its preview, a picture prints as from its
+preview (see Pictures). A folder in the selection is passed over; a file
+VS Code will not open as text (an archive) is reported by name, with VS Code's reason less the URI it repeats, and the
 others print. Past ten files a modal asks first, each being a browser tab.
+
+Pictures — the extensions `images.ts` knows: PNG, JPEG, GIF, WebP, AVIF,
+BMP, ICO, SVG — print on a page of their own (`image.ts`, `media/image.css`):
+the path as the heading, the footer, an `<img>` as wide as the page at most and
+no taller than `100vh - 4em`, the page inside its margins on paper less the
+heading, never enlarged past its natural size. A picture wider than tall, and
+wider than portrait paper, about 700 px inside the dialog's default margins,
+turns the paper to landscape, as a wide CSV table does: its size is known only
+once loaded, so a script adds `@page { size: landscape; }` then, and
+`basicprintReady` holds the automatic print back for it; a small one, as
+`samples/images/foo.png`, stays upright. The `src` is always a `data:` URL, the
+file read through VS Code: a remote machine's the browser cannot reach, and one
+in a folder macOS guards, the Desktop or Downloads, would have Edge ask for
+access first. From the image preview
+the tab's input is read for a `uri`, whatever its class: since 1.151 the preview
+is part of VS Code, no longer a custom editor. An SVG open as text is a text
+editor's, and prints as source. `basicprint.colors: monochrome` leaves it in
+colour, as it does every picture. The preview's right-click menu,
+`ImageViewerContext` in 1.151, is not one of the menus extensions can add to:
+no `Print` there.
 
 `basicprint.printSource` is `basicprint.print` with the Markdown and CSV paths
 disabled: a `.md` or `.csv` file goes down the code path, numbered, so the source
@@ -597,13 +617,17 @@ Menus:
 - `editor/title` — with an icon, so it appears next to the tabs. No `when`
   clause restricting the language: this extension now handles all text documents.
   But one restricting the editor, so the button is not offered where pressing it
-  could only fail — images, Settings, extension pages, chats. It is
+  could only fail — videos, Settings, extension pages, chats. It is
   shown on a text editor (`activeEditor` is the text file, text resource or text
   diff editor: untitled files, `git:` versions and diffs included), on a notebook
   (`workbench.editor.notebook`), on a Markdown
   preview (`activeCustomEditorId` or `activeWebviewPanelId` matching `/markdown/i`,
-  as the code matches the tab's `viewType`), and on a PDF (`resourceExtname`).
-  Ids read from VS Code 1.149's workbench bundle.
+  as the code matches the tab's `viewType`), on a PDF (`resourceExtname`), and on
+  a picture in VS Code's image preview (`activeEditor ==
+  workbench.editor.imagePreview`, or `activeCustomEditorId ==
+  imagePreview.previewEditor`, its id while it was the media-preview
+  extension's custom editor). Ids read from VS Code 1.149's workbench bundle,
+  the image preview's from 1.151's, where it became part of VS Code itself.
   A PDF — VS Code's own `vscode.pdfPreview` custom editor, new in 1.149, another
   extension's, or the "file is binary" notice — is not rendered: the file on disk
   goes to `basicprint.browserPath` as it is, whichever of the three commands is
@@ -708,15 +732,16 @@ copy of KaTeX of its own, and no other math renderer (MathJax).
   `lines.ts` (the splitter), `alerts.ts` (the alert rewrite), `mermaid.ts` (the
   diagram blocks and their script), `katex.ts` (formulas: the stylesheet and the
   fitting script), `markdownSource.ts` (Markdown printed as source),
-  `mathSource.ts` (formulas in it), `browser.ts` (the default browser, and the
-  Chromium ones to use instead of Safari), `csv.ts` (the CSV parser and table),
-  `csvSource.ts` (CSV source in Rainbow CSV's colours), `diff.ts` (the line and
-  word diff and its table), `git.ts` (the files a multi-file diff leaves out;
-  not tested, it asks Git), `notebook.ts` (a notebook's cells and outputs),
-  `ansi.ts` (terminal colours in outputs), `theme.ts` (colours from a colour
-  theme), `footer.ts` (the footer's CSS and the date), `images.ts` (pictures
-  written into the page, for remote documents). No class hierarchy, no service
-  layer, no abstraction over the browser launcher.
+  `mathSource.ts` (formulas in it), `image.ts` (a picture's page), `browser.ts`
+  (the default browser, and the Chromium ones to use instead of Safari),
+  `csv.ts` (the CSV parser and table), `csvSource.ts` (CSV source in Rainbow
+  CSV's colours), `diff.ts` (the line and word diff and its table), `git.ts`
+  (the files a multi-file diff leaves out; not tested, it asks Git),
+  `notebook.ts` (a notebook's cells and outputs), `ansi.ts` (terminal colours in
+  outputs), `theme.ts` (colours from a colour theme), `footer.ts` (the footer's
+  CSS and the date), `images.ts` (pictures written into the page, for remote
+  documents). No class hierarchy, no service layer, no abstraction over the
+  browser launcher.
 - English everywhere the user can read it: notifications, the printed heading,
   settings descriptions, command titles. The documentation is in English and the
   extension should not be half in Italian.
@@ -939,7 +964,8 @@ preview:
 17. In the Explorer, `Print` and `Print Source` sit last in the menu, under a
     separator; not on folders. A file prints without opening in the editor;
     a selection of several opens one browser tab each; an image among them
-    gives an error naming it, and the others print.
+    prints on a page of its own, a screenshot on landscape paper, `foo.png`
+    upright at its own size, one from the Desktop with no request for access; an archive gives an error naming it, and the others print.
 
 **Notebooks** (`samples/notebook.ipynb`)
 

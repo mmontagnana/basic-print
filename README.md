@@ -197,12 +197,20 @@ A PDF, in VS Code's own preview since 1.149 or in another extension's, is sent
 to the browser of `basicprint.browserPath` as it is, ready for `Cmd+P`. With the
 setting empty it opens in the application macOS opens PDFs with, usually Preview.
 
+A picture — PNG, JPEG, GIF, WebP, AVIF, BMP, ICO or SVG — prints from VS Code's
+image preview or from the Explorer, on a page of its own: under its path and
+over the footer, as wide or as tall as the page allows, never enlarged past its
+own size, and on paper turned to landscape when it is wider than tall and too
+wide for portrait paper. An SVG open as text prints as its source. The preview's
+own right-click menu is closed to extensions: there, use the toolbar button.
+
 Files print from the Explorer too, without being opened: right-click one, or a
 selection of several, and choose `Print`, or `Print Source` on Markdown, CSV
 and notebooks.
 Each file opens in a browser tab of its own, the whole file, as it would print
 from its editor; past ten files at once, it asks first. Folders are passed over,
-and a file VS Code cannot open as text, such as an image, is named in an error.
+pictures print as above, and a file VS Code cannot open as text, such as an
+archive, is named in an error.
 
 ## Settings
 

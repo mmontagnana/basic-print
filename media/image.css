@@ -1,0 +1,18 @@
+/* --------------------------------------------------------------------------
+   A picture printed on its own: as wide as the page at most, and short enough
+   for one page with the heading above it (100vh is the page inside its
+   margins on paper); never enlarged past its own size.
+   -------------------------------------------------------------------------- */
+figure.basicprint-image {
+  margin: 0;
+  text-align: center;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+figure.basicprint-image img {
+  max-width: 100%;
+  max-height: calc(100vh - 4em);
+  width: auto;
+  height: auto;
+}
