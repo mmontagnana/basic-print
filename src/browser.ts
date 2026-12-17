@@ -29,7 +29,7 @@ export function isSafari(bundleId: string): boolean {
  * file with, and prints its bundle identifier: the live answer, a default
  * browser changed a moment ago included. LaunchServices' preferences file,
  * read directly, need not be: with it, a printout made after switching to Edge
- * was still taken for Safari's (2026-12-16). About 0.1 s.
+ * was still taken for Safari's (macOS 27.2). About 0.1 s.
  */
 export const OPENER_SCRIPT = `ObjC.import('AppKit');
 function run(argv) {

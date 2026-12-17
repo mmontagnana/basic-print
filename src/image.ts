@@ -9,17 +9,20 @@ export function imageBody(src: string, alt: string): string {
 }
 
 /**
- * Turns the paper for a picture wider than tall that portrait paper would
- * shrink, as for a wide CSV table: its size is known only once it has loaded,
- * so a stylesheet is added then, before the print dialog, which
- * `basicprintReady` holds back. Portrait A4 or Letter is about 700 px wide
- * inside the dialog's default margins: a picture narrower prints whole as it
- * is, upright. An SVG with no size of its own stays upright too.
+ * Turns the paper for a picture that prints larger on landscape paper than on
+ * portrait, as for a wide CSV table: its size is known only once it has
+ * loaded, so a stylesheet is added then, before the print dialog, which
+ * `basicprintReady` holds back. The page inside the dialog's default margins,
+ * A4 or Letter alike, is taken as about 720 by 1000 px, less 60 px of heading:
+ * a picture that fits portrait stays upright, at its own size, and one nearly
+ * square stays upright too, landscape paper having less height to give it.
+ * An SVG with no size of its own stays upright.
  */
 export const IMAGE_SCRIPT = `<script>
 window.basicprintReady = new Promise(resolve => addEventListener('load', resolve)).then(() => {
 	const img = document.querySelector('figure.basicprint-image img');
-	if (img && img.naturalWidth > img.naturalHeight && img.naturalWidth > 700) {
+	const scale = (width, height) => Math.min(1, width / img.naturalWidth, (height - 60) / img.naturalHeight);
+	if (img && img.naturalWidth > 0 && img.naturalHeight > 0 && scale(1000, 720) > scale(720, 1000)) {
 		document.head.insertAdjacentHTML('beforeend', '<style>@page { size: landscape; }</style>');
 	}
 });

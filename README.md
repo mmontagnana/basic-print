@@ -200,8 +200,9 @@ setting empty it opens in the application macOS opens PDFs with, usually Preview
 A picture — PNG, JPEG, GIF, WebP, AVIF, BMP, ICO or SVG — prints from VS Code's
 image preview or from the Explorer, on a page of its own: under its path and
 over the footer, as wide or as tall as the page allows, never enlarged past its
-own size, and on paper turned to landscape when it is wider than tall and too
-wide for portrait paper. An SVG open as text prints as its source. The preview's
+own size, and on paper turned to landscape when it prints larger that way. An
+SVG open as text, or printed from the Explorer with `Print Source`, prints as
+its source. The preview's
 own right-click menu is closed to extensions: there, use the toolbar button.
 
 Files print from the Explorer too, without being opened: right-click one, or a
@@ -225,7 +226,7 @@ archive, is named in an error.
 | `basicprint.markdownFontSize`| `11`    | Point size for printed Markdown text, and for notebooks; their code is two points smaller.                                                                                                 |
 | `basicprint.colors`          | `github`| Colours of code and diagrams: `github`, or `editor` for those of the theme on screen if light, else of `workbench.preferredLightColorTheme`, as the Markdown preview colours diagrams; or `monochrome`, black and white for the whole page but its pictures. |
 | `basicprint.csvRainbow`      | `auto`  | Columns of CSV source coloured as Rainbow CSV does, with `Print Source`: `auto` when Rainbow CSV is installed, `on`, `off`.                                                               |
-| `basicprint.filePathHeading` | `true`  | Print the file path at the top.                                                                                                                                                            |
+| `basicprint.filePathHeading` | `true`  | Print the file path at the top. A selection says what part of the file it is, `lines 1–10 of 345` or `3 of 17 cells`, with the setting off too. |
 | `basicprint.footer`          | `pageNumber` | The bottom margin of every page: `pageNumber`, `3 / 12` in the middle; `full`, the file on the left and the date and page number on the right; `none`, needed for custom margins in Edge's print dialog. |
 
 ## Stylesheets

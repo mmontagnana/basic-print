@@ -6,7 +6,7 @@ import { rainbowCsv } from './csvSource';
 import { diffRows, diffTable } from './diff';
 import { footerCss, printDate } from './footer';
 import { IMAGE_SCRIPT, imageBody } from './image';
-import { imageType, inlineImages } from './images';
+import { dataUrl, imageType, inlineImages } from './images';
 import { FIT_SCRIPT, hasMath, katexStylesheet, mathStyles } from './katex';
 import { completeFromGit, DiffFile } from './git';
 import { buildDocument, escapeHtml } from './html';
@@ -115,7 +115,7 @@ export function activate(context: vscode.ExtensionContext) {
 			try {
 				await printFile(context, uri, asSource);
 			} catch (error) {
-				// VS Code will not open a binary file as text: an image, an archive. Its
+				// VS Code will not open a binary file as text: an archive, a video. Its
 				// message repeats the file's whole URI, already named here.
 				const reason = (error instanceof Error ? error.message : String(error)).replace(/^cannot open \S+\. Detail: /i, '');
 				vscode.window.showErrorMessage(`Cannot print ${path.basename(uri.path)}: ${reason}`);
@@ -170,7 +170,8 @@ async function printFile(context: vscode.ExtensionContext, uri: vscode.Uri, asSo
 		await printNotebook(context, { notebook: await vscode.workspace.openNotebookDocument(uri) }, asSource);
 		return;
 	}
-	if (imageType(uri.path)) {
+	// An SVG is text too: Print Source prints what it is written in.
+	if (imageType(uri.path) && !(asSource && /\.svg$/i.test(uri.path))) {
 		await printImage(context, uri);
 		return;
 	}
@@ -243,8 +244,7 @@ async function printDocument(
 			// halfway through a row, or inside a quoted field, still lines up.
 			const all = doc.getText();
 			const lines = splitHighlightedLines(rainbowCsv(all, csvFile.delimiter ?? sniffDelimiter(all)));
-			const last = range && !(range.end.character === 0 && range.end.line > range.start.line)
-				? range.end.line : (range ? range.end.line - 1 : lines.length - 1);
+			const last = range ? lastLineOf(range) : lines.length - 1;
 			body = codeTable(lines.slice(firstLine, last + 1), firstLine + 1, lineNumbers, tabSize);
 		} else {
 			body = await renderCode(source, doc.languageId, firstLine + 1, lineNumbers, tabSize);
@@ -255,9 +255,7 @@ async function printDocument(
 		title: path.basename(doc.uri.path),
 		baseHref: baseHrefFor(doc.uri),
 		styles,
-		heading: config.get<boolean>('filePathHeading', true)
-			? label + (range ? `  ·  lines ${range.start.line + 1}–${range.end.line + 1}` : '')
-			: undefined,
+		heading: heading(config, label, range && `lines ${range.start.line + 1}–${lastLineOf(range) + 1} of ${printedLineCount(doc)}`),
 		body,
 		scripts,
 		autoPrint: config.get<boolean>('autoPrint', false),
@@ -314,9 +312,8 @@ async function printNotebook(context: vscode.ExtensionContext, { notebook, cells
 		title: name,
 		baseHref: baseHrefFor(notebook.uri),
 		styles,
-		heading: config.get<boolean>('filePathHeading', true)
-			? label + (cells ? `  ·  ${cells.length} of ${notebook.cellCount} cells` : '') + (asSource ? '  ·  without outputs' : '')
-			: undefined,
+		heading: heading(config, label + (asSource ? '  ·  without outputs' : ''),
+			cells && `${cells.length} of ${notebook.cellCount} cells`),
 		body,
 		scripts,
 		autoPrint: config.get<boolean>('autoPrint', false),
@@ -554,6 +551,32 @@ function activePdf(): vscode.Uri | undefined {
 }
 
 /**
+ * The line at the top of the page: the file's path, and what part of the file
+ * a selection is. With `basicprint.filePathHeading` off, a whole file has none,
+ * but a selection still says what part it is, so that the page is not taken
+ * for the whole file.
+ */
+function heading(config: vscode.WorkspaceConfiguration, file: string, part: string | undefined): string | undefined {
+	if (config.get<boolean>('filePathHeading', true)) {
+		return part ? `${file}  ·  ${part}` : file;
+	}
+	return part;
+}
+
+/** The lines a whole file prints: the empty one after a final line break is not one. */
+function printedLineCount(doc: vscode.TextDocument): number {
+	return doc.lineCount > 1 && doc.lineAt(doc.lineCount - 1).text === '' ? doc.lineCount - 1 : doc.lineCount;
+}
+
+/**
+ * The last line a selection prints: not the one it ends at the start of, as a
+ * selection made with Shift+Down does, whose text stops at the line break before.
+ */
+function lastLineOf(range: vscode.Range): number {
+	return range.end.character === 0 && range.end.line > range.start.line ? range.end.line - 1 : range.end.line;
+}
+
+/**
  * The picture in VS Code's image preview, the active tab. Not an SVG open as
  * text: that prints as the source it is.
  */
@@ -570,15 +593,16 @@ function activeImage(): vscode.Uri | undefined {
  * footer, the browser of the rest. Read through VS Code and written into the
  * page, wherever it is: from a remote machine the browser cannot reach it,
  * and from a folder macOS guards, the Desktop or Downloads, the browser would
- * have to ask for access first (Edge did, 2026-12-17).
+ * have to ask for access first (Edge 159 did, on macOS 27.2).
  */
 async function printImage(context: vscode.ExtensionContext, uri: vscode.Uri): Promise<void> {
 	const config = vscode.workspace.getConfiguration('basicprint');
 	const name = path.basename(uri.path);
 	const label = vscode.workspace.asRelativePath(uri, false);
-	const styles = await pageStyles(context, config, printColors(context, config).css, false, 4, label);
+	// No colours to print: the theme is not read, nor warned about.
+	const styles = await pageStyles(context, config, '', false, 4, label);
 	styles.push(readMedia(context, 'image.css'));
-	const src = `data:${imageType(uri.path)};base64,${Buffer.from(await vscode.workspace.fs.readFile(uri)).toString('base64')}`;
+	const src = dataUrl(imageType(uri.path) ?? 'image/png', await vscode.workspace.fs.readFile(uri));
 	const html = buildDocument({
 		title: name,
 		baseHref: baseHrefFor(uri),
@@ -694,8 +718,7 @@ async function readImage(doc: vscode.Uri, src: string): Promise<string | undefin
 	const decoded = decodeURIComponent(file);
 	const uri = decoded.startsWith('/') ? doc.with({ path: decoded, query: '', fragment: '' })
 		: vscode.Uri.joinPath(doc, '..', decoded);
-	const data = await vscode.workspace.fs.readFile(uri);
-	return `data:${type};base64,${Buffer.from(data).toString('base64')}`;
+	return dataUrl(type, await vscode.workspace.fs.readFile(uri));
 }
 
 function baseHrefFor(uri: vscode.Uri): string {

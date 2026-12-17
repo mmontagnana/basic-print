@@ -10,7 +10,10 @@ figure.basicprint-image {
   page-break-inside: avoid;
 }
 
+/* A block, not inline: no line's descent below it to spill onto a second page. */
 figure.basicprint-image img {
+  display: block;
+  margin: 0 auto;
   max-width: 100%;
   max-height: calc(100vh - 4em);
   width: auto;

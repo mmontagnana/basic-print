@@ -512,7 +512,11 @@ Build a complete HTML document:
 - The rendered fragment inside `<body>`.
 
 Optionally prepend a heading with the file path, controlled by a setting. When
-printing a selection, the heading should note the line range.
+printing a selection, the heading notes the lines it prints and how many the
+file has, `lines 1–10 of 345` (the empty line after a final line break not
+counted), or for a notebook the cells, `3 of 17 cells`; with the setting off,
+a selection still gets that part alone, so that the page is not taken for the
+whole file.
 
 ## Step 3 — Opening
 
@@ -581,18 +585,23 @@ Pictures — the extensions `images.ts` knows: PNG, JPEG, GIF, WebP, AVIF,
 BMP, ICO, SVG — print on a page of their own (`image.ts`, `media/image.css`):
 the path as the heading, the footer, an `<img>` as wide as the page at most and
 no taller than `100vh - 4em`, the page inside its margins on paper less the
-heading, never enlarged past its natural size. A picture wider than tall, and
-wider than portrait paper, about 700 px inside the dialog's default margins,
-turns the paper to landscape, as a wide CSV table does: its size is known only
-once loaded, so a script adds `@page { size: landscape; }` then, and
-`basicprintReady` holds the automatic print back for it; a small one, as
-`samples/images/foo.png`, stays upright. The `src` is always a `data:` URL, the
+heading, never enlarged past its natural size, and a block, so that no line's
+descent below it pushes it onto a second page under a two-line heading. A
+picture that prints larger on landscape paper than on portrait turns the paper,
+as a wide CSV table does, the page inside the dialog's default margins taken as
+about 720 by 1000 px less 60 for the heading: its size is known only once
+loaded, so a script adds `@page { size: landscape; }` then, and
+`basicprintReady` holds the automatic print back for it. A small one, as
+`samples/images/foo.png`, stays upright at its own size, and so does a nearly
+square one, landscape paper having less height to give it. The `src` is always a `data:` URL, the
 file read through VS Code: a remote machine's the browser cannot reach, and one
 in a folder macOS guards, the Desktop or Downloads, would have Edge ask for
 access first. From the image preview
 the tab's input is read for a `uri`, whatever its class: since 1.151 the preview
 is part of VS Code, no longer a custom editor. An SVG open as text is a text
-editor's, and prints as source. `basicprint.colors: monochrome` leaves it in
+editor's, and prints as source, as one from the Explorer with `Print Source`
+does. The colour theme is not read for a picture: it has nothing to colour.
+`basicprint.colors: monochrome` leaves it in
 colour, as it does every picture. The preview's right-click menu,
 `ImageViewerContext` in 1.151, is not one of the menus extensions can add to:
 no `Print` there.
@@ -683,7 +692,7 @@ Configuration:
 | `basicprint.markdownFontSize` | number | `11` | Point size for printed Markdown text, and notebooks. Code in it is printed two points smaller. Written as `:root` variables after the stylesheet. |
 | `basicprint.colors` | string | `github` | Colours of code and diagrams: `github`, or `editor` for those of `workbench.preferredLightColorTheme`, or `monochrome`, black and white for the whole page (see Colours). |
 | `basicprint.csvRainbow` | string | `auto` | Colour the columns of CSV source as Rainbow CSV does: `auto` (when Rainbow CSV is installed), `on`, `off`. |
-| `basicprint.filePathHeading` | boolean | `true` | Print the file path as a heading at the top of the document. |
+| `basicprint.filePathHeading` | boolean | `true` | Print the file path as a heading at the top of the document. A selection's part, `lines 1–10 of 345`, `3 of 17 cells`, is printed there even with the setting off. |
 | `basicprint.footer` | string | `pageNumber` | The bottom margin of every page: `pageNumber` (`3 / 12` in the middle), `full` (the file left, the date and page number right), `none` (nothing, and Edge's custom margins work). See Stylesheets. |
 
 `activationEvents`: rely on `onCommand` inference; do not use `*`.

@@ -6,7 +6,7 @@
     "type": "git",
     "url": "https://github.com/mmontagnana/basic-print.git"
   },
-  "version": "0.22.0",
+  "version": "0.22.1",
   "private": true,
   "publisher": "mmontagnana",
   "license": "MIT",
@@ -238,7 +238,7 @@
         "basicprint.filePathHeading": {
           "type": "boolean",
           "default": true,
-          "description": "Print the file path as a heading at the top of the document."
+          "markdownDescription": "Print the file path as a heading at the top of the document. A selection says what part of the file it is, as `lines 1–10 of 345`, even with this off."
         },
         "basicprint.footer": {
           "type": "string",

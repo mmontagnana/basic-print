@@ -1,8 +1,16 @@
 # Changelog
 
+## 0.22.1
+
+- A printed selection says what part of the file it is, with how many lines the file has, `lines 1–10 of 345`, even with `basicprint.filePathHeading` off, alone at the top of the page; notebook cells say `3 of 17 cells` the same way. With the setting off it said nothing, and a selection ending at the start of a line, as Shift+Down makes one, was headed with one line more, `lines 1–11`.
+- A tall picture under a path long enough for two lines prints on one page. It could slip to the next one, leaving the first with the heading alone.
+- Pictures named `.jpe` print, as VS Code's image preview opens them. The toolbar button said there was nothing to print.
+- An SVG printed from the Explorer with `Print Source` prints as its source. It printed as a picture.
+- Printing a picture no longer warns about the colour theme, which it does not use. With `basicprint.colors` set to `editor` and a dark theme, it said the theme was a dark one.
+
 ## 0.22.0
 
-- Pictures print, from VS Code's image preview, with the toolbar button, or from the Explorer: PNG, JPEG, GIF, WebP, AVIF, BMP, ICO and SVG, on a page of their own, under their path and over the footer, fitted to the page and never enlarged, on landscape paper when wider than tall and too wide for portrait paper. There was no button on the image preview, and the Explorer named an image in an error.
+- Pictures print, from VS Code's image preview, with the toolbar button, or from the Explorer: PNG, JPEG, GIF, WebP, AVIF, BMP, ICO and SVG, on a page of their own, under their path and over the footer, fitted to the page and never enlarged, on landscape paper when they print larger that way. There was no button on the image preview, and the Explorer named an image in an error.
 
 ## 0.21.0
 
@@ -101,7 +109,6 @@
 ## 0.7.0
 
 - CSV files print as a table: `.csv`, `.tsv`, `.tab` and `.psv`, and files a CSV extension has given a `csv` or `tsv` language. The first line is the header, repeated on every page, unless it looks like a row of data; the separator of a `.csv` (comma, semicolon, tab or pipe) is guessed from the content; columns of numbers are right-aligned, codes such as CAPs and phone prefixes are not; a table too wide for portrait prints in landscape. **Print Source** prints the CSV as text instead, and is in the context menu of CSV files.
-- The icon matches Basic Theme's: the printer in cream on a clay tile with rounded corners.
 
 ## 0.5.1
 
@@ -111,10 +118,6 @@
 ## 0.5.0
 
 - New setting `basicprint.markdownFontSize` (default 11 pt): the point size of printed Markdown text. Code in it, inline and in blocks, is printed two points smaller; headings and tables scale along.
-
-## 0.4.0
-
-- Added the MIT license text.
 
 ## 0.3.0
 

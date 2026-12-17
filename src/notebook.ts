@@ -1,3 +1,4 @@
+import { dataUrl } from './images';
 import { ansiToHtml } from './ansi';
 import { escapeHtml } from './html';
 import { transformMermaid } from './mermaid';
@@ -155,7 +156,7 @@ function imageHtml(mime: string, data: Uint8Array, metadata: unknown): string {
 	const size = (metadata ?? {}) as { width?: unknown; height?: unknown };
 	const attribute = (name: 'width' | 'height') =>
 		typeof size[name] === 'number' ? ` ${name}="${Math.round(size[name] as number)}"` : '';
-	return `<img src="data:${mime};base64,${Buffer.from(data).toString('base64')}" alt=""${attribute('width')}${attribute('height')}>`;
+	return `<img src="${dataUrl(mime, data)}" alt=""${attribute('width')}${attribute('height')}>`;
 }
 
 /**

@@ -8,6 +8,7 @@ const TYPES: Record<string, string> = {
 	png: 'image/png',
 	jpg: 'image/jpeg',
 	jpeg: 'image/jpeg',
+	jpe: 'image/jpeg',
 	gif: 'image/gif',
 	svg: 'image/svg+xml',
 	webp: 'image/webp',
@@ -19,6 +20,11 @@ const TYPES: Record<string, string> = {
 /** The media type of a picture by its extension, undefined for one a browser would not show. */
 export function imageType(file: string): string | undefined {
 	return TYPES[/\.([a-z0-9]+)$/i.exec(file)?.[1].toLowerCase() ?? ''];
+}
+
+/** Bytes as a `data:` URL, without copying them first. */
+export function dataUrl(type: string, data: Uint8Array): string {
+	return `data:${type};base64,${Buffer.from(data.buffer, data.byteOffset, data.byteLength).toString('base64')}`;
 }
 
 /** Whether a `src` is already somewhere the browser can fetch, or nowhere at all. */
