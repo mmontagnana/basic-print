@@ -241,7 +241,11 @@ Two things to get right:
   editor's grammar tells them apart. `markdownSource.ts`, pure and unit-tested,
   rewrites those spans: code in backticks keeps its span; an indented block
   loses it, since highlight.js takes the continuation of a list item for one,
-  down to the next blank line; a fenced block has its body highlighted in the
+  down to the next blank line. After a blank line it prints as plain text;
+  straight after a line of text it is such a continuation, and is highlighted
+  as Markdown again, each line out of its own indentation, which is what put
+  highlight.js off: else bold and code ran plain from a nested item's
+  four-space continuation to the next blank line. A fenced block has its body highlighted in the
   language of its info string, one more render, as the editor embeds that
   language, and its fences marked `basicprint-fence`, coloured as the theme's
   Markdown punctuation; ` ```math ` as a formula, below. highlight.js colours

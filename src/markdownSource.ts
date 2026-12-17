@@ -9,9 +9,10 @@ const CODE_SPAN = /<span class="hljs-code">([^<]*)<\/span>/g;
 
 /**
  * Rewrites the `hljs-code` spans of highlighted Markdown source. Code in
- * backticks keeps its span. An indented block loses it: highlight.js takes the
- * continuation of a list item for one, down to the next blank line, where the
- * editor sees text. A fenced block has its body highlighted in the language
+ * backticks keeps its span. An indented block after a blank line loses it,
+ * printed as plain text; one straight after a line of text is a list item's
+ * continuation, which highlight.js takes for code down to the next blank line,
+ * and is highlighted as Markdown. A fenced block has its body highlighted in the language
  * its info string names, by `highlight`, as the editor embeds that language,
  * and its fences marked `basicprint-fence`; with no language, the body is text.
  */
@@ -26,7 +27,9 @@ export async function refineMarkdownSource(
 		last = match.index + match[0].length;
 		const content = match[1];
 		if (/^( {4}|\t)/.test(content)) {
-			pieces.push(content);
+			// Straight after a line of text, not a blank one, it is no block at all.
+			const continues = match.index > 0 && !/\n[ \t]*\n$/.test(html.slice(0, match.index));
+			pieces.push(continues ? continuation(content, highlight) : content);
 		} else if (content.includes('\n')) {
 			pieces.push(fenced(content, highlight) ?? match[0]);
 		} else {
@@ -35,6 +38,24 @@ export async function refineMarkdownSource(
 	}
 	pieces.push(html.slice(last));
 	return (await Promise.all(pieces)).join('');
+}
+
+/**
+ * Lines highlight.js took for an indented block, though they follow a line of
+ * text: a list item's continuation, indented as deep as the item's text, as
+ * in a nested list. They are highlighted as the Markdown they are, each out
+ * of its indentation, which put highlight.js off; seen on a `TODO.md`
+ * whose bold and code ran plain from such a line to the next blank one.
+ */
+async function continuation(
+	content: string,
+	highlight: (code: string, language: string) => Promise<string>,
+): Promise<string> {
+	const lines = unescapeHtml(content).split('\n');
+	const indents = lines.map(line => line.match(/^[ \t]*/)![0]);
+	const markdown = await highlight(lines.map((line, i) => line.slice(indents[i].length)).join('\n'), 'markdown');
+	const html = markShortcutReferences(await refineMarkdownSource(markdown, highlight));
+	return html.split('\n').map((line, i) => (indents[i] ?? '') + line).join('\n');
 }
 
 function fenced(

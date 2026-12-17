@@ -92,3 +92,16 @@ test('marks shortcut references, an alert\'s among them, as the editor does', ()
 	const code = '<span class="hljs-code">`a[i]`</span> <span class="bp-tex">[x]</span>';
 	assert.equal(markShortcutReferences(code), code);
 });
+
+test('highlights as Markdown the continuation of a list item that highlight.js took for code', async () => {
+	// What highlight.js gives for a nested item's continuation, indented four spaces.
+	const html = '<span class="hljs-bullet">  -</span> the pairs:\n'
+		+ '<span class="hljs-code">    `pairs`, else **brackets**.\n  - next\n- **Several**</span>\n';
+	const markdown = async (code: string) => code
+		.replace(/`[^`]+`/g, m => `<span class="hljs-code">${m}</span>`)
+		.replace(/\*\*[^*]+\*\*/g, m => `<span class="hljs-strong">${m}</span>`);
+	assert.equal(await refineMarkdownSource(html, markdown),
+		'<span class="hljs-bullet">  -</span> the pairs:\n'
+		+ '    <span class="hljs-code">`pairs`</span>, else <span class="hljs-strong">**brackets**</span>.\n'
+		+ '  - next\n- <span class="hljs-strong">**Several**</span>\n');
+});

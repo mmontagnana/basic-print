@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.2
+
+- `Print Source` on Markdown keeps bold, code and the rest coloured after a list item's continuation line indented four spaces, as a nested item's is. From such a line to the next blank one it printed them plain.
+
 ## 0.19.1
 
 - The default browser is the one macOS has at the moment of printing. A printout made just after switching from Safari to another browser could still go by Safari, and say so.
