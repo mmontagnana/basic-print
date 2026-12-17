@@ -67,7 +67,11 @@ export async function highlightLines(source: string, languageId: string): Promis
 /** Lines of highlighted code, numbered from `firstLine` or not numbered at all. */
 export function codeTable(lines: string[], firstLine: number, lineNumbers: boolean, tabSize: number): string {
 	if (!lineNumbers) {
-		return `<pre class="basicprint-plain"><code>${lines.join('\n')}</code></pre>`;
+		// Blocks, not text joined by newlines: a newline between two blocks
+		// would print as a line of its own.
+		// A line with no text, bare or a comment's empty span, keeps its height.
+		const blocks = lines.map(line => `<span class="line">${line}${line.replace(/<[^>]*>/g, '') === '' ? '&#8203;' : ''}</span>`);
+		return `<pre class="basicprint-plain"><code>${blocks.join('')}</code></pre>`;
 	}
 	// A table, not CSS counters: it keeps the number level with the first visual
 	// row of a wrapped line, and rows break cleanly across pages.

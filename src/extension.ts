@@ -270,7 +270,7 @@ async function printNotebook(context: vscode.ExtensionContext, { notebook, cells
 	const styles = await pageStyles(context, config, colors.css, true, tabSize, label);
 	// Code runs two points under the text, as in Markdown.
 	styles.push(`:root { --md-size-base: ${textSize}pt; --md-size-code: ${textSize - 2}pt; }`,
-		readMedia(context, 'code.css'), readMedia(context, 'notebook.css'));
+		readMedia(context, 'code.css'), readMedia(context, 'notebook.css'), codeLineGap(config));
 	const lineNumbers = vscode.workspace.getConfiguration('notebook', notebook.uri).get<string>('lineNumbers', 'off') === 'on';
 
 	const chosen = cells ? cells.map(i => notebook.cellAt(i)) : notebook.getCells();
@@ -479,7 +479,17 @@ async function pageStyles(
 }
 
 function codeStyles(context: vscode.ExtensionContext, config: vscode.WorkspaceConfiguration): string[] {
-	return [readMedia(context, 'code.css'), `:root { --md-size-code: ${config.get<number>('fontSize', 9)}pt; }`];
+	return [readMedia(context, 'code.css'), `:root { --md-size-code: ${config.get<number>('fontSize', 9)}pt; }`, codeLineGap(config)];
+}
+
+/**
+ * Room to write below each line of printed code, by `basicprint.lineSpacing`:
+ * one empty line's height with `double`, two with `triple`, the code's line
+ * height being 1.45. A line that wraps keeps its rows together.
+ */
+function codeLineGap(config: vscode.WorkspaceConfiguration): string {
+	const lines = { double: 1, triple: 2 }[config.get<string>('lineSpacing', 'normal')];
+	return lines ? `:root { --md-code-line-gap: ${lines * 1.45}em; }` : '';
 }
 
 function targetOfEditor(editor: vscode.TextEditor, useSelection: boolean): Target {

@@ -6,7 +6,7 @@
     "type": "git",
     "url": "https://github.com/mmontagnana/basic-print.git"
   },
-  "version": "0.20.0",
+  "version": "0.21.0",
   "private": true,
   "publisher": "mmontagnana",
   "license": "MIT",
@@ -178,6 +178,21 @@
           "type": "boolean",
           "default": true,
           "markdownDescription": "Show line numbers when printing source code. Numbers match the editor, selections included. Notebook cells follow `#notebook.lineNumbers#` instead, as on screen."
+        },
+        "basicprint.lineSpacing": {
+          "type": "string",
+          "default": "normal",
+          "enum": [
+            "normal",
+            "double",
+            "triple"
+          ],
+          "enumDescriptions": [
+            "As the editor shows code.",
+            "An empty line's height below each line of code.",
+            "Two empty lines' height below each line of code."
+          ],
+          "markdownDescription": "Room to write notes by hand below each line of printed code: source files, Markdown and CSV printed with **Print Source**, diffs and notebook code cells. A line too long for the page keeps its rows together. Rendered Markdown and CSV tables are not affected."
         },
         "basicprint.fontSize": {
           "type": "number",

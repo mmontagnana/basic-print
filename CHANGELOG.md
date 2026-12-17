@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.21.0
+
+- New setting `basicprint.lineSpacing`, to leave room for notes written by hand below each line of code: `normal`, as before, `double`, an empty line's height, or `triple`, two. A line too long for the page keeps its rows together. It spaces source files, Markdown and CSV printed with `Print Source`, diffs and notebook code cells; rendered Markdown and CSV tables keep their spacing. Code printed only with the editor's spacing.
+
 ## 0.20.0
 
 - `basicprint.colors` has a third choice, `monochrome`: the whole page in black and greys, for printers without colour or ink to spare. Code in black, with comments in grey italics and keywords in bold; callouts, links and diffs in greys; diagrams in Mermaid's grey `neutral` theme; CSV columns uncoloured, as with `basicprint.csvRainbow` off; terminal colours in notebook outputs dropped. Pictures, and colours a formula asks for, stay as they are. There were only `github` and `editor`, both in colour.

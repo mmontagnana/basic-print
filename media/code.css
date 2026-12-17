@@ -55,7 +55,8 @@ table.basicprint-code td.code {
   overflow-wrap: anywhere;
 }
 
-/* Without line numbers: a single block. */
+/* Without line numbers: a block of lines, each a block of its own, so that the
+   space below one can be widened as in the table. */
 pre.basicprint-plain {
   background: transparent;
   tab-size: var(--md-tab-size);
@@ -63,7 +64,18 @@ pre.basicprint-plain {
   border: 0;
   padding: 0;
   font-size: var(--md-size-code);
+  line-height: 1.45;
   white-space: pre-wrap;
   word-break: break-word;
   break-inside: auto;
+}
+
+pre.basicprint-plain .line { display: block; }
+
+/* basicprint.lineSpacing: room to write below each line of the source, the
+   rows of a line that wraps kept together. */
+table.basicprint-code td.ln,
+table.basicprint-code td.code,
+pre.basicprint-plain .line {
+  padding-bottom: var(--md-code-line-gap, 0);
 }

@@ -654,6 +654,7 @@ Configuration:
 | `basicprint.stylesheetPath` | string | `""` | Absolute path to a CSS file used for printing Markdown and notebooks. Empty means the bundled default. |
 | `basicprint.browserPath` | string | `""` | macOS application name or path used to open the print preview. Empty means the system default browser, or, when that is Safari, the first Chromium-based browser installed (see Step 3). |
 | `basicprint.lineNumbers` | boolean | `true` | Show line numbers when printing source code. Notebook cells follow `notebook.lineNumbers`. |
+| `basicprint.lineSpacing` | string | `normal` | Room to write below each line of printed code: `normal`, `double` (one empty line, 1.45em), `triple` (two), as `--md-code-line-gap`, a padding below each row of the code table, or below each line of plain code, which `codeTable` writes as a block per line for it (a line with no text, a comment's empty span included, keeping its height). The line height stays: a wrapped line's rows stay together, room below the line only. Rendered Markdown, CSV tables and notebook outputs keep theirs. |
 | `basicprint.fontSize` | number | `9` | Point size for printed source code. |
 | `basicprint.markdownFontSize` | number | `11` | Point size for printed Markdown text, and notebooks. Code in it is printed two points smaller. Written as `:root` variables after the stylesheet. |
 | `basicprint.colors` | string | `github` | Colours of code and diagrams: `github`, or `editor` for those of `workbench.preferredLightColorTheme`, or `monochrome`, black and white for the whole page (see Colours). |
@@ -982,6 +983,15 @@ preview:
     without colour but in the pictures: grey callouts, grey diagrams, C4 and
     Sankey included, comments in grey italics and keywords bold, a traceback
     in black.
+
+**Line spacing**
+
+25. With `basicprint.lineSpacing` set to `double`, then `triple`,
+    `samples/code.ts` prints with one, then two, empty lines' room below each
+    line, each number level with its line, the rows of the wrapped line 31
+    together; the same without line numbers, and in a notebook's cells, `[n]`
+    level with the first line. `samples/markdown.md` printed with `Print`
+    keeps its spacing.
 
 ## Development workflow
 
