@@ -12,7 +12,12 @@ changed belongs in CHANGELOG.md, how it works in SPEC.md.
 - **README for the public.** It opens with "Personal project, one user, not on
   the Marketplace" and explains the internals. It needs pictures of a printout
   (Markdown with a diagram, source with line numbers, a CSV), how to use it,
-  the settings; the design stays in SPEC.
+  the settings; the design stays in SPEC. And a few lines on privacy, since
+  a printing extension reads everything it prints: the extension makes no
+  network request (none in `src/`, checked on 2026-12-19) and Mermaid is
+  bundled, so it works offline; but the browser fetches the remote images a
+  Markdown file links to. `appliedmedia.print2paper4vscode` makes the point
+  well in its README, with two greps anyone can run.
 - **Lowest VS Code version.** `engines.vscode` says `^1.90.0`, but nothing
   older than 1.141 has been tried. Raise it to a version actually tried.
 - **Manifest.** Categories better than `Other` (`Notebooks`, `Visualization`);
