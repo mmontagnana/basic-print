@@ -193,3 +193,7 @@ MIT, see [`LICENSE`](LICENSE). Mermaid and the libraries it bundles are under
 their own licences, in [`ThirdPartyNotices.txt`](ThirdPartyNotices.txt).
 How Basic Print is built, and how to work on it, is in
 [`CONTRIBUTING.md`](CONTRIBUTING.md).
+
+Basic Print was written with Claude Code, Anthropic's AI coding assistant:
+Marco designed it, decided how every printout should look and checked them by
+eye; Claude wrote the code and the documentation.
