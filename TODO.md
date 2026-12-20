@@ -10,10 +10,6 @@ changed belongs in CHANGELOG.md, how it works in SPEC.md.
   --target darwin-arm64`, `darwin-x64`), so the Marketplace does not offer it
   on Windows and Linux. Porting comes after (below).
 - **CI.** A GitHub Actions workflow running `npm test` on every push.
-- **Repo made public.** Nothing private found in the history (checked on
-  2026-12-16): an old stylesheet, since removed, holds a path to a home folder,
-  and commits carry a personal email. Both harmless. The README's pictures
-  show on the Marketplace only then: vsce points them at the repo on GitHub.
 - **Publisher account.** A personal Microsoft account, the `mmontagnana`
   publisher on the Marketplace, a token for `vsce publish`. Optionally Open
   VSX too, for Cursor and VSCodium.
