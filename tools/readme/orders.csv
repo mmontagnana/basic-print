@@ -1,0 +1,37 @@
+Order;Date;Customer;City;Items;Total;Status
+10231;2026-12-01;Ricci Cartoleria;Padova;3;406,26;Shipped
+10232;2026-12-01;Studio Verdi;Bologna;14;2.498,22;Shipped
+10233;2026-12-01;Mancini Pelletteria;Firenze;1;292,46;Shipped
+10234;2026-12-02;Bianchi & Figli;Torino;2;294,52;Shipped
+10235;2026-12-02;Esposito Sport;Salerno;2;366,14;Shipped
+10236;2026-12-02;Mancini Pelletteria;Firenze;2;607,94;Reminder sent
+10237;2026-12-03;Mancini Pelletteria;Firenze;1;191,02;Packed
+10238;2026-12-03;Bianchi & Figli;Torino;4;116,83;Shipped
+10239;2026-12-03;Greco Tessuti;Prato;7;412,98;Shipped
+10240;2026-12-04;Mancini Pelletteria;Firenze;5;929,39;Reminder sent
+10241;2026-12-04;Gallo Ottica;Napoli;2;384,78;Reminder sent
+10242;2026-12-04;Conti Ceramiche;Faenza;6;268,30;Cancelled
+10243;2026-12-05;Studio Verdi;Bologna;10;331,78;Shipped
+10244;2026-12-05;De Luca Libri;Roma;11;1.948,92;Shipped
+10245;2026-12-05;Fontana Idraulica;Brescia;10;2.966,50;Shipped
+10246;2026-12-06;Greco Tessuti;Prato;4;1.029,14;Cancelled
+10247;2026-12-06;Esposito Sport;Salerno;2;380,40;Paid
+10248;2026-12-06;De Luca Libri;Roma;6;1.424,88;Shipped
+10249;2026-12-07;Rizzo Ferramenta;Catania;2;102,02;Packed
+10250;2026-12-07;Gallo Ottica;Napoli;13;1.551,25;Packed
+10251;2026-12-07;Bruno Panifici;Bari;1;308,42;Shipped
+10252;2026-12-08;Giordano Caffè;Palermo;10;2.556,74;Shipped
+10253;2026-12-08;Ricci Cartoleria;Padova;12;1.461,65;Packed
+10254;2026-12-08;Mancini Pelletteria;Firenze;13;2.003,85;Shipped
+10255;2026-12-09;Marino Fiori;Sanremo;8;1.820,78;Shipped
+10256;2026-12-09;Bianchi & Figli;Torino;12;2.747,46;Reminder sent
+10257;2026-12-09;Mancini Pelletteria;Firenze;11;2.922,56;Shipped
+10258;2026-12-10;Colombo Biciclette;Como;11;1.329,20;Packed
+10259;2026-12-10;Moretti Vini;Verona;3;603,99;Packed
+10260;2026-12-10;Bianchi & Figli;Torino;4;997,24;Shipped
+10261;2026-12-11;Esposito Sport;Salerno;7;939,68;Packed
+10262;2026-12-11;Studio Verdi;Bologna;3;456,01;Paid
+10263;2026-12-11;Marino Fiori;Sanremo;3;794,64;Paid
+10264;2026-12-12;Marino Fiori;Sanremo;12;1.699,99;Shipped
+10265;2026-12-12;Colombo Biciclette;Como;4;244,12;Shipped
+10266;2026-12-12;Lombardi Arredamenti;Bergamo;4;863,39;Shipped

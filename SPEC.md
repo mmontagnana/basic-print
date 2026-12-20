@@ -2,7 +2,7 @@
 
 ## Purpose
 
-A personal VS Code extension that prints:
+A VS Code extension that prints:
 
 1. **Markdown**, rendered the way the built-in preview renders it — including
    GitHub alerts (`> [!TIP]`, `> [!NOTE]`, `> [!IMPORTANT]`, `> [!WARNING]`,
@@ -10,8 +10,8 @@ A personal VS Code extension that prints:
 2. **Source code**, with syntax highlighting and line numbers that match the
    line numbers shown in the editor.
 3. **CSV**, as a table; **diffs**, inline, as the diff editor shows them;
-   **Jupyter notebooks**, as the notebook editor shows them; and **PDFs**, sent
-   to the browser as they are.
+   **Jupyter notebooks**, as the notebook editor shows them; **pictures**, on a
+   page of their own; and **PDFs**, sent to the browser as they are.
 
 Either the whole document or the current selection, from the editor, the
 Markdown preview, the diff editor, the notebook editor or the Explorer.
@@ -20,20 +20,20 @@ It started as a replacement for `pdconsec.vscode-print`, since uninstalled,
 which does not support GitHub alerts because it uses its own markdown-it
 pipeline; this extension takes the opposite approach and reuses VS Code's own
 renderer. How the work is done — build, checks, versions — is in
-[`CLAUDE.md`](CLAUDE.md).
+[`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 **Alerts are not VS Code's doing.** Verified on 1.134: the renderer leaves
 `> [!TIP]` as literal text inside an ordinary blockquote, and the string
 `markdown-alert` appears nowhere in any built-in extension. The alert boxes in
-this user's preview come from Markdown All in One, which bundles
+many previews come from Markdown All in One, which bundles
 `markdown-it-github-alerts` and contributes it as a markdown-it plugin. Those
 contributed plugins do reach `markdown.api.render`, so alerts arrive for free
 while that extension is installed — but the printout would lose them silently
 the day it is not. This extension therefore produces the alert markup itself
 (see *Alerts*, below) rather than depending on another extension.
 
-Target platform: macOS only. Written for one user; publishing it on the
-Marketplace is being considered, not decided.
+Target platform: macOS only, at first; what Windows and Linux need is in
+[`TODO.md`](TODO.md). Written for the Marketplace from 1.0.0.
 
 ## Architecture
 
@@ -720,7 +720,7 @@ support them:
 - Codespaces in a web browser, or any window with no computer of the user's
   behind it to write the page on and open the browser. Remote windows of the
   desktop app are supported: see Remote windows.
-- Windows and Linux support.
+- Windows and Linux, for now: see TODO.md.
 - Matching the editor's colour theme. Printing is on white paper; the
   highlighting theme is a light theme, always.
 - Telemetry or analytics.
@@ -1031,14 +1031,4 @@ preview:
 ## Development workflow
 
 Build, install, the Extension Development Host, checking printouts and the
-rules for versions, changelog and commits: see [`CLAUDE.md`](CLAUDE.md).
-
-## Repository hygiene
-
-Personal project. Before the first commit, set the repo-local git identity to
-the personal name and email rather than inheriting the global work identity:
-
-```
-git config user.name "..."
-git config user.email "..."
-```
+rules for versions, changelog and commits: see [`CONTRIBUTING.md`](CONTRIBUTING.md).

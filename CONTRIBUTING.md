@@ -1,0 +1,140 @@
+# Working on Basic Print
+
+[`SPEC.md`](SPEC.md) is the design and the reasons behind it: read the part
+you are about to touch before changing it, and keep it true afterwards.
+[`TODO.md`](TODO.md) lists what is left to do, and ideas.
+
+Printouts are judged by eye: before saying something works, look at it (see
+Checking a printout), do not assume it from a passing build.
+
+## How it works
+
+There is no web server and no webview: a webview cannot open a print dialog.
+Three steps instead, for every kind of document:
+
+1. The document becomes an HTML fragment. Markdown is rendered by VS Code's
+   own `markdown.api.render`; source code takes the same path, wrapped in a
+   fenced block, and the highlighted result is split into one row per line.
+   CSV, diffs, notebooks and pictures have paths of their own.
+2. The fragment is wrapped in a standalone HTML document, the print
+   stylesheets inlined and a `<base>` tag added, so that relative pictures
+   still resolve.
+3. The page is written to the temp directory and opened in a browser, whose
+   print dialog does the rest.
+
+## Build, test, install
+
+```sh
+npm install
+npm run compile                     # tsc, and Mermaid copied into media/
+npm test                            # unit tests, node:test, no VS Code needed
+npx vsce package                    # basic-print-<version>.vsix, not committed
+code --install-extension basic-print-<version>.vsix --force
+```
+
+An installed version reaches a window only when that window reloads
+(Developer: Reload Window), remote (SSH) windows included.
+
+To try a change without installing it, open an Extension Development Host, a
+window of its own running the compiled code from `out/`:
+
+```sh
+code --extensionDevelopmentPath="$PWD" "$PWD/samples"
+```
+
+After each `npm run compile`, only that window needs Developer: Reload Window.
+A change to `package.json` (menus, settings) needs the reload too.
+
+## Checking a printout
+
+Every printout is an HTML file in the macOS temp directory,
+`$(node -e 'console.log(require("os").tmpdir())')/basicprint-<file>-<time>.html`
+(PDFs from a remote machine: `.pdf`). Whatever is open in the browser can be
+read from there.
+
+To see a page, drive an installed Edge or Chrome with Playwright
+(`p.chromium.launch(channel="msedge", headless=True)`); Playwright's own
+browsers are not needed. Wait for `networkidle` and 2 s more before a
+screenshot, so Mermaid has drawn. `page.pdf(format=..., landscape=...,
+margin=...)` stands in for choices in the print dialog, with one known
+difference: the dialog's custom margins break with a margin box (SPEC,
+Stylesheets), `page.pdf` does not show it.
+
+The print dialog itself, VS Code's menus and notifications, and remote windows
+can only be checked by hand. The manual checks are in SPEC, Acceptance
+criteria; `samples/` holds the files they use.
+
+## Tests
+
+`npm test` covers the pieces with real edge cases: the line splitter
+(highlight spans that cross newlines, nested spans, CRLF, no trailing newline)
+and the alert rewrite, whose fixtures are verbatim renderer output, not
+invented markup; then the CSV reader and table, CSV and Markdown source,
+formulas in it as the editor finds and colours them, the KaTeX stylesheet, the
+Mermaid block rewrite, the notebook layout and its outputs, terminal colours,
+the line and word diff, the colour theme reader, the footer and its date, and
+the pictures written into the page for remote documents.
+
+## Stylesheets
+
+Everything visual lives in [`media/`](media) and is inlined into the printed
+page: edit it and the next printout picks it up, no reload needed.
+`print.css` covers Markdown and the page, `code.css` the line-number table,
+`csv.css` what CSV tables add to Markdown ones, `diff.css` diffs,
+`mermaid.css` the diagrams, `katex.css` the formulas, over VS Code's KaTeX
+stylesheet, `notebook.css` a notebook's cells and outputs, `image.css` a
+picture's page, `footer.css` the footer, `highlight-github.css` GitHub's syntax
+colours and `highlight-mono.css` the black and greys of `basicprint.colors:
+monochrome`.
+
+```sh
+npm run preview
+npm run preview -- path/to/theme.json
+```
+
+builds `preview.html` from captured renderer output and opens it, so the print
+styles can be worked on in a browser without a development window. The alert
+rewrite, the line splitter and the stylesheets in it are the real ones; only
+the renderer's output is canned. Given a colour theme's file, the code takes
+that theme's colours, as with `basicprint.colors` set to `editor`.
+
+## The README's pictures
+
+```sh
+tools/readme/pictures.sh ~/.venvs/playwright/bin/python
+```
+
+remakes `images/`: it prints the files in `tools/readme/` and two of the
+extension's own in a VS Code window of its own, which closes by itself, then
+turns the first page of each printout into a PNG through Edge. It needs `code`
+on the PATH, a Python with Playwright, and `pdftoppm` (Poppler). Run it when
+a change shows on those pages.
+
+## Mermaid and its licences
+
+Mermaid is a devDependency, copied into `media/` by `npm run compile`; its
+version follows the one VS Code's Markdown preview ships. After updating it,
+run `node tools/third-party-notices.js`, which rewrites
+`ThirdPartyNotices.txt` with the licences of Mermaid and of the packages its
+bundle includes.
+
+## Every change
+
+- **Version.** Bump in `package.json` (`npm version <x.y.z> --no-git-tag-version`,
+  which updates `package-lock.json` too) for any change a user would notice: minor
+  for a feature or setting, patch for a fix. Not for documentation or manifest
+  metadata only.
+- **CHANGELOG.md.** A new section on top for that version, one bullet per change,
+  for the user: what it does now, then, in a sentence, what it did before
+  ("It printed …"). Settings and commands by their names, in backticks.
+- **README.md, SPEC.md, TODO.md.** Update what the change touches: settings
+  tables in both, commands, Not supported / Non-goals; done items off the to-do
+  list. The README is the Marketplace page: written for users, nothing about
+  the internals.
+- **English** in everything in the repo: code, comments, docs, messages,
+  setting descriptions.
+- **Commit subjects** in the imperative, what changed for the user, ending with
+  the bump when there is one: `Add a footer with the file and the date, and
+  bump to 0.14.0`.
+- **Comments** for the non-obvious only, and for anything verified by hand
+  (a VS Code or Edge behaviour): say what was verified and on which version.

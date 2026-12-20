@@ -12,3 +12,5 @@ SPEC.md
 CLAUDE.md
 **/*.map
 TODO.md
+images/**
+CONTRIBUTING.md

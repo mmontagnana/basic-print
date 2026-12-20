@@ -9,31 +9,18 @@ changed belongs in CHANGELOG.md, how it works in SPEC.md.
 - **macOS only, at first.** A platform-specific package (`vsce package
   --target darwin-arm64`, `darwin-x64`), so the Marketplace does not offer it
   on Windows and Linux. Porting comes after (below).
-- **README for the public.** It opens with "Personal project, one user, not on
-  the Marketplace" and explains the internals. It needs pictures of a printout
-  (Markdown with a diagram, source with line numbers, a CSV), how to use it,
-  the settings; the design stays in SPEC. And a few lines on privacy, since
-  a printing extension reads everything it prints: the extension makes no
-  network request (none in `src/`, checked on 2026-12-19) and Mermaid is
-  bundled, so it works offline; but the browser fetches the remote images a
-  Markdown file links to. `appliedmedia.print2paper4vscode` makes the point
-  well in its README, with two greps anyone can run.
 - **Lowest VS Code version.** `engines.vscode` says `^1.90.0`, but nothing
   older than 1.141 has been tried. Raise it to a version actually tried.
 - **Manifest.** Categories better than `Other` (`Notebooks`, `Visualization`);
   `homepage` and `bugs` once the repo is public.
-- **Third-party notice** for the bundled Mermaid (MIT).
 - **CI.** A GitHub Actions workflow running `npm test` on every push.
 - **Repo made public.** Nothing private found in the history (checked on
   2026-12-16): an old stylesheet, since removed, holds a path to a home folder,
-  and commits carry a personal email. Both harmless.
-- **Version 1.0.0** at the release, decided on 2026-12-16: bumped when the
-  documentation is reviewed for the public.
+  and commits carry a personal email. Both harmless. The README's pictures
+  show on the Marketplace only then: vsce points them at the repo on GitHub.
 - **Publisher account.** A personal Microsoft account, the `mmontagnana`
   publisher on the Marketplace, a token for `vsce publish`. Optionally Open
   VSX too, for Cursor and VSCodium.
-- **CHANGELOG.** Until now superseded entries are deleted; once public, decide
-  whether they stay.
 
 ## Ideas
 
@@ -85,14 +72,26 @@ Not worth it:
 
 ## Later: Windows and Linux
 
+Looked at again on 2026-12-20, 1.0.0: a day or two of code, the rest is
+checking by eye on each system.
+
 - Opening a browser: `open -a` is macOS only. Keep one `basicprint.browserPath`;
   elsewhere launch the executable itself.
+- The Safari check (`osascript`, `open -b` in `open.ts`) is macOS only: skip it
+  elsewhere, there is no Safari.
+- The footer's date reads the Mac's region (`defaults read -g AppleLocale` in
+  `footer.ts`): elsewhere `LC_TIME` or `LANG` on Linux, the region's format on
+  Windows.
 - Windows: `Uri.toString()` encodes `C:` as `c%3A` in the `<base>` href; check
   that relative images still show.
 - Linux: Firefox as a snap (Ubuntu's default) and Flatpak browsers have a
-  private `/tmp` and cannot see the printout. Write it to a visible folder in
-  the home instead.
-- Texts saying macOS: the `basicprint.browserPath` description, `Cmd+P` in the
-  README.
-- Checking needs real systems: virtual machines (UTM: Windows 11 ARM, Ubuntu
-  ARM with the Firefox snap) or a colleague with the `.vsix`.
+  private `/tmp` and cannot see the printout, nor hidden folders in the home.
+  Write it to a visible folder in the home instead.
+- One package for every system then: no native dependencies. The font stacks
+  in `print.css` already name Segoe UI, Noto Sans and Consolas.
+- Texts saying macOS or `Cmd+P`: README, SPEC, the `basicprint.browserPath`
+  description, the `macos` keyword.
+- Checking needs real systems. Windows: a colleague's PC with the `.vsix`.
+  Linux: a virtual machine with a desktop, UTM with Ubuntu ARM and its Firefox
+  snap. An OrbStack machine has no desktop: good for `npm test` and Playwright
+  on Linux, not for the browser and the print dialog.
