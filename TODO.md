@@ -9,10 +9,6 @@ changed belongs in CHANGELOG.md, how it works in SPEC.md.
 - **macOS only, at first.** A platform-specific package (`vsce package
   --target darwin-arm64`, `darwin-x64`), so the Marketplace does not offer it
   on Windows and Linux. Porting comes after (below).
-- **Lowest VS Code version.** `engines.vscode` says `^1.90.0`, but nothing
-  older than 1.141 has been tried. Raise it to a version actually tried.
-- **Manifest.** Categories better than `Other` (`Notebooks`, `Visualization`);
-  `homepage` and `bugs` once the repo is public.
 - **CI.** A GitHub Actions workflow running `npm test` on every push.
 - **Repo made public.** Nothing private found in the history (checked on
   2026-12-16): an old stylesheet, since removed, holds a path to a home folder,

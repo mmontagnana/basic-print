@@ -731,6 +731,13 @@ copy of KaTeX of its own, and no other math renderer (MathJax).
 ## Constraints
 
 - TypeScript, compiled by `tsc` into `out/`; no bundler.
+- **VS Code 1.141 or later** (`engines.vscode`), the oldest tried: on
+  2026-12-20 the same files printed by 1.141.0 and 1.151.1 — Markdown, the
+  preview, formulas, Mermaid, CSV and its source, a selection, a diff, a
+  notebook, a picture from its preview and from the Explorer — gave the same
+  pages, but for formulas with alignments, spaced a little apart by 1.141's
+  KaTeX, as its preview spaces them. Not tried there: PDFs, the multi-file
+  diff, menus and notifications.
 - **Zero runtime dependencies.** Node built-ins (`fs`, `os`, `path`,
   `child_process`) and the `vscode` API only. If a dependency seems necessary,
   stop and explain why before adding it. A dev dependency for the unit tests is

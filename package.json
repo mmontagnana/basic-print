@@ -1,20 +1,26 @@
 {
   "name": "basic-print",
   "displayName": "Basic Print",
-  "description": "Print Markdown (Mermaid diagrams and formulas included), Jupyter notebooks, CSV, source code and diffs, using VS Code's own Markdown renderer, with line numbers that match the editor.",
+  "description": "Print Markdown (Mermaid diagrams and formulas included), Jupyter notebooks, CSV, source code, diffs, pictures and PDFs, using VS Code's own Markdown renderer, with line numbers that match the editor.",
   "repository": {
     "type": "git",
     "url": "https://github.com/mmontagnana/basic-print.git"
+  },
+  "homepage": "https://github.com/mmontagnana/basic-print#readme",
+  "bugs": {
+    "url": "https://github.com/mmontagnana/basic-print/issues"
   },
   "version": "1.0.0",
   "private": true,
   "publisher": "mmontagnana",
   "license": "MIT",
   "engines": {
-    "vscode": "^1.90.0"
+    "vscode": "^1.141.0"
   },
   "categories": [
-    "Other"
+    "Other",
+    "Notebooks",
+    "Visualization"
   ],
   "keywords": [
     "print",
