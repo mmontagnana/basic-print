@@ -60,6 +60,14 @@ Roughly by usefulness. Gathered on 2026-12-16 from what users ask of
   `basicprint.colors` set to `github` too, or only with `editor`.
 - **Several files as one printout**, from a selection in the Explorer. A
   Non-goal today (SPEC): reopening it is a decision to make.
+- **A diff in linear memory.** `myers()` in `diff.ts` keeps a trace that grows
+  with the square of the changed lines. Measured on 2026-12-20, every line
+  changed: 10,000 lines 0.5 GB, 20,000 1.8 GB, 30,000 3.9 GB; some 60,000
+  would exhaust a 16 GB Mac. A real 32,000-line XML report with 12,600 changed
+  lines printed fine (572 pages, VS Code at 1.8 GB while diffing). Left as it
+  is: such diffs are thousands of pages nobody prints. The fix, if ever needed,
+  is Myers' linear-space variant (the middle snake): same time, a few MB, a
+  minimal diff that may pair changed lines slightly differently.
 
 Not worth it:
 
