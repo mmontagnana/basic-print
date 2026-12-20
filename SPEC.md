@@ -69,6 +69,11 @@ A throwaway probe answered the open questions; re-run it if a VS Code upgrade
 makes printing look wrong, since this command is not part of the documented
 stable API.
 
+Still so on 1.141 and 1.151 (2026-12-20, see Constraints): the same files
+rendered the same on both. The differences: 1.151 wraps a Mermaid block in a
+`<pre style="all: unset;">`, and KaTeX's markup differs a little between the
+two.
+
 - The call resolves to a string of HTML. `markdown.api.reloadPlugins` exists
   alongside it.
 - `vscode.markdown-language-features` is **not active** by default: activate it
