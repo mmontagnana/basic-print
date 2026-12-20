@@ -264,7 +264,7 @@ Two things to get right:
   markdown-math's own parser does (read in its bundle, VS Code 1.151): `$$`
   blocks opened at the start of a line and closed at the end of one, `$…$`
   and `$$…$$` in a paragraph or a heading, where a `$` opens after a space, a
-  sign or nothing and closes before one — so "5 $ and 10 $" is a formula
+  sign or nothing and closes before one — so `5 $ and 10 $` is a formula
   there too —, never in code. It colours them by the rules of markdown-math's
   editor grammar, `md-math.tmLanguage.json`, a dozen of them, rewritten
   rather than approximated by highlight.js's `latex`, whose classes the
