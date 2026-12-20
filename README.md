@@ -73,7 +73,10 @@ preview itself, with what Markdown extensions add to it.
   <div class="page-break"></div>
   ```
 
-  It shows nothing in the preview nor on GitHub.
+  It shows nothing in the preview nor on GitHub. The snippet `pagebreak`
+  writes it: type `page`, then `Ctrl+Space`, or run **Snippets: Insert
+  Snippet**. VS Code does not suggest it unasked: in Markdown, suggestions
+  while typing are off by default.
 
 `Print Source` prints the Markdown itself, highlighted and with line numbers,
 for when the syntax is the point.

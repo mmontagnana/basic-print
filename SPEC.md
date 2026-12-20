@@ -697,6 +697,15 @@ Configuration:
 
 `activationEvents`: rely on `onCommand` inference; do not use `*`.
 
+Snippets: `snippets/markdown.json`, for the language `markdown`, so Markdown
+cells of notebooks have it too: `Page break`, prefix `pagebreak` (one: two would show as two suggestions),
+writes `<div class="page-break"></div>` and an empty line after
+it, which ends the HTML block: without it, a paragraph on the next line would be
+taken as part of the block, raw. VS Code turns off suggestions while typing in
+Markdown by default (`editor.quickSuggestions` under `[markdown]`), so it is
+found with `Ctrl+Space` or Snippets: Insert Snippet; no command or menu entry
+of its own.
+
 `capabilities.agentsWindow.supported: true`: VS Code's Agents window leaves out
 extensions with code (`main`) unless they declare support, or the user names
 them in `extensions.supportAgentsWindow`. The commands, menus and the Markdown

@@ -1,0 +1,7 @@
+{
+	"Page break": {
+		"prefix": "pagebreak",
+		"body": ["<div class=\"page-break\"></div>", "", "$0"],
+		"description": "A new page here, when printed with Basic Print. It shows nothing in the preview nor on GitHub."
+	}
+}

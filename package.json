@@ -53,6 +53,12 @@
     }
   },
   "contributes": {
+    "snippets": [
+      {
+        "language": "markdown",
+        "path": "./snippets/markdown.json"
+      }
+    ],
     "commands": [
       {
         "command": "basicprint.print",
