@@ -118,6 +118,37 @@ run `node tools/third-party-notices.js`, which rewrites
 `ThirdPartyNotices.txt` with the licences of Mermaid and of the packages its
 bundle includes.
 
+## Publishing a version
+
+Basic Print is published for macOS only, one package per kind of Mac, so the
+Marketplace offers it nowhere else:
+
+```sh
+npm test
+npx vsce package --target darwin-arm64     # basic-print-darwin-arm64-<version>.vsix
+npx vsce package --target darwin-x64       # basic-print-darwin-x64-<version>.vsix
+```
+
+1. On the [publisher's page](https://marketplace.visualstudio.com/manage/publishers/mmontagnana),
+   **⋮ > Update** next to Basic Print, with the `darwin-arm64` package. The
+   second package only once the first is no longer *Verifying*: before then
+   the Marketplace answers that the extension does not exist (2026-12-21).
+2. Tag the commit the packages came from, and push the tag:
+   `git tag -a v<version> -m "Basic Print <version>"`, `git push origin v<version>`.
+3. A GitHub Release for the tag, its notes the version's CHANGELOG entry and
+   a line on installing, both packages attached:
+   `gh release create v<version> basic-print-darwin-*-<version>.vsix --title "Basic Print <version>" --notes-file <notes> --verify-tag`.
+
+The Marketplace shows the README as its page, in a column narrower than
+GitHub's: a table of three columns is cut off there, so the README keeps to
+two at most. Its pictures and links point at the repo on GitHub, `HEAD`.
+
+The publisher belongs to a personal Microsoft account. Members of another
+directory are added by their User ID, not by email (TF14045 otherwise): the
+`id` at `https://app.vssps.visualstudio.com/_apis/profile/profiles/me?api-version=7.1`,
+signed in as them. Never *Remove* the extension: its name could not be used
+again, even by this publisher.
+
 ## Every change
 
 - **Version.** Bump in `package.json` (`npm version <x.y.z> --no-git-tag-version`,

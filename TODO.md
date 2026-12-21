@@ -1,18 +1,15 @@
 # To do
 
-What is left before Basic Print goes on the Marketplace, and the ideas worth
-doing for its users. Strike an item off by deleting it once done; what it
-changed belongs in CHANGELOG.md, how it works in SPEC.md.
+What is left to do on Basic Print, and the ideas worth doing for its users.
+Strike an item off by deleting it once done; what it changed belongs in
+CHANGELOG.md, how it works in SPEC.md.
 
-## Before publishing
+## Next
 
-- **macOS only, at first.** A platform-specific package (`vsce package
-  --target darwin-arm64`, `darwin-x64`), so the Marketplace does not offer it
-  on Windows and Linux. Porting comes after (below).
-- **CI.** A GitHub Actions workflow running `npm test` on every push.
-- **Publisher account.** A personal Microsoft account, the `mmontagnana`
-  publisher on the Marketplace, a token for `vsce publish`. Optionally Open
-  VSX too, for Cursor and VSCodium.
+- **CI.** A GitHub Actions workflow running `npm test` on every push, once
+  others send pull requests.
+- **Open VSX**, for Cursor and VSCodium: an Eclipse account, its publisher
+  agreement, a namespace `mmontagnana`, and `npx ovsx publish` with a token.
 
 ## Ideas
 
