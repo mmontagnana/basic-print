@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1
+
+- The Marketplace page lists the settings one under the other, each with its default and what it does. Their table cut off what each does.
+
 ## 1.0.0
 
 The first public release, on macOS.

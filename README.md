@@ -154,19 +154,35 @@ Edge keeps the right and bottom margins at zero.
 
 ## Settings
 
-| Setting | Default | What it does |
-| --- | --- | --- |
-| `basicprint.browserPath` | `""` | The app to print in, by name or path, e.g. `Google Chrome`. Empty: the default browser, unless it is Safari (see Printing). |
-| `basicprint.autoPrint` | `false` | Open the print dialog as soon as the page has loaded, diagrams drawn. Off, the page is there to look at first. |
-| `basicprint.colors` | `github` | Colours of code and diagrams: `github`; `editor`, those of your colour theme, or of `workbench.preferredLightColorTheme` when it is a dark one; `monochrome`, black and greys for the whole page but its pictures. |
-| `basicprint.footer` | `pageNumber` | The bottom of every page: `pageNumber`, `3 / 12`; `full`, the file, the date and the page number; `none`. |
-| `basicprint.filePathHeading` | `true` | The file's path at the top of the printout. A selection says which part of the file it is, `lines 1–10 of 345`, either way. |
-| `basicprint.lineNumbers` | `true` | Line numbers on source code. Notebook cells follow `notebook.lineNumbers`, as on screen. |
-| `basicprint.lineSpacing` | `normal` | Room below each line of code for notes by hand: `normal`, `double` or `triple`. |
-| `basicprint.fontSize` | `9` | Point size of source code. |
-| `basicprint.markdownFontSize` | `11` | Point size of Markdown and notebooks; their code is two points smaller. |
-| `basicprint.csvRainbow` | `auto` | Columns of CSV source in Rainbow CSV's colours, with `Print Source`: `auto`, when Rainbow CSV is installed; `on`; `off`. |
-| `basicprint.stylesheetPath` | `""` | A CSS file of your own for Markdown and notebooks, in place of the bundled [`media/print.css`](media/print.css). |
+Each with its default, in brackets.
+
+- **`basicprint.browserPath`** (empty): the app to print in, by name or path,
+  e.g. `Google Chrome`. Empty: the default browser, unless it is Safari (see
+  Printing).
+- **`basicprint.autoPrint`** (`false`): open the print dialog as soon as the
+  page has loaded, diagrams drawn. Off, the page is there to look at first.
+- **`basicprint.colors`** (`github`): colours of code and diagrams: `github`;
+  `editor`, those of your colour theme, or of
+  `workbench.preferredLightColorTheme` when it is a dark one; `monochrome`,
+  black and greys for the whole page but its pictures.
+- **`basicprint.footer`** (`pageNumber`): the bottom of every page:
+  `pageNumber`, `3 / 12`; `full`, the file, the date and the page number;
+  `none`.
+- **`basicprint.filePathHeading`** (`true`): the file's path at the top of the
+  printout. A selection says which part of the file it is, `lines 1–10 of
+  345`, either way.
+- **`basicprint.lineNumbers`** (`true`): line numbers on source code. Notebook
+  cells follow `notebook.lineNumbers`, as on screen.
+- **`basicprint.lineSpacing`** (`normal`): room below each line of code for
+  notes by hand: `normal`, `double` or `triple`.
+- **`basicprint.fontSize`** (`9`): point size of source code.
+- **`basicprint.markdownFontSize`** (`11`): point size of Markdown and
+  notebooks; their code is two points smaller.
+- **`basicprint.csvRainbow`** (`auto`): columns of CSV source in Rainbow CSV's
+  colours, with `Print Source`: `auto`, when Rainbow CSV is installed; `on`;
+  `off`.
+- **`basicprint.stylesheetPath`** (empty): a CSS file of your own for Markdown
+  and notebooks, in place of the bundled [`media/print.css`](media/print.css).
 
 ## Remote windows and the Agents window
 
