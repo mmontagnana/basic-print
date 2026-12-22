@@ -8,9 +8,7 @@
    A custom sheet should also style .basicprint-header, the heading carrying
    the file path (see section 12).
 
-   Sections 1-11 come from the sheet previously used with the Print extension
-   (pdconsec.vscode-print); section 12, and the rules for numbered code in
-   code.css, belong to Basic Print.
+   The rules for numbered code are in code.css.
    ========================================================================== */
 
 /* --------------------------------------------------------------------------
@@ -354,7 +352,7 @@ img:not([height]), img[width][height], svg {
   height: auto;
 }
 
-/* Mermaid, PlantUML & co., rendered by Print as SVG */
+/* Mermaid, PlantUML & co., rendered as SVG */
 .mermaid, .kroki, figure {
   margin: 1em 0;
   text-align: center;

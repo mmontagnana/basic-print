@@ -6,13 +6,45 @@ CHANGELOG.md, how it works in SPEC.md.
 
 ## Next
 
+- **1.0.3**, from a review of all the code on 2026-12-22, each seen happening
+  unless noted:
+  - **Scripts in a Markdown file run in the browser.** Printing the README of a
+    repo from anywhere runs its code; VS Code's preview does not. In notebooks,
+    `withoutScripts` lets some through, `<svg/onload=…>` among them. A
+    Content-Security-Policy in the page, allowing only our own scripts, would
+    cover both.
+  - **From the Markdown preview, only the editor's selection prints** when it
+    spans several lines. The whole document should.
+  - A very long line, rewritten, uses too much memory in a diff: the same
+    `myers()` as in "A diff in linear memory", below, on the words of a line.
+    Not a matter of file size: 130,000 lines of XML with 11,800 changed take
+    3 s and 1 GB, one line of minified JavaScript, 450 KB, with every name
+    changed 19 s and 5 GB; a 200 KB picture in a notebook's JSON 2 s and 0.6
+    to 1.1 GB. With 2% of that JavaScript changed, 0.4 s and 0.2 GB. Past some
+    number of words, mark the whole line as changed.
+  - A multi-file diff of added files only says "No changes to print": VS Code
+    passes none of them, and there is no `git:` URI to ask Git from. At least
+    the message should say so.
+  - The tab size set for one language, `"[typescript]"`, is ignored from the
+    Explorer; by the code, from previews and in multi-file diffs too.
+    `configuredTabSize` asks by URI, without the language.
+  - With `basicprint.footer` on `full`, `</style>` in a commit's message breaks
+    the page of its multi-file diff: `cssString` should escape `<`.
+  - In notebook outputs, a carriage return counts colour codes as characters,
+    and "erase line" is ignored: a progress bar can print as
+    `DonemDownloading 100%`.
+  - A picture pasted into a notebook with `&` in its name does not print; a
+    `%` in a hand-written `<img src="attachment:…">` stops the whole printout.
+  - A link to a heading, clicked in the page, opens the folder, because of the
+    `<base>`. In a PDF it works.
+  - `tools/__pycache__` is in the repo: remove it, and ignore it.
 - **Open VSX**, for Cursor and VSCodium: an Eclipse account, its publisher
   agreement, a namespace `mmontagnana`, and `npx ovsx publish` with a token.
 
 ## Ideas
 
-Roughly by usefulness. Gathered on 2026-12-16 from what users ask of
-`pdconsec.vscode-print`, the main competitor.
+Roughly by usefulness. Gathered on 2026-12-16 from what people ask of printing
+in VS Code.
 
 - **Bracket pair colours.** The editor colours brackets by depth
   (`editor.bracketPairColorization.enabled`, on by default, and

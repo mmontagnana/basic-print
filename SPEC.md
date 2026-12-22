@@ -16,10 +16,9 @@ A VS Code extension that prints:
 Either the whole document or the current selection, from the editor, the
 Markdown preview, the diff editor, the notebook editor or the Explorer.
 
-It started as a replacement for `pdconsec.vscode-print`, since uninstalled,
-which does not support GitHub alerts because it uses its own markdown-it
-pipeline; this extension takes the opposite approach and reuses VS Code's own
-renderer. How the work is done — build, checks, versions — is in
+It has no Markdown pipeline of its own, which would print a document as some
+other renderer reads it, without what the preview adds: it reuses VS Code's
+own renderer. How the work is done — build, checks, versions — is in
 [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 **Alerts are not VS Code's doing.** Verified on 1.134: the renderer leaves
@@ -466,8 +465,8 @@ the selected cells, even one.
 
 ## Line numbers
 
-This is the hardest part of the extension and the main reason Print is worth
-replacing rather than merely supplementing. Requirement: a line numbered 1145 in
+This is the hardest part of the extension, and one of the main reasons for it.
+Requirement: a line numbered 1145 in
 the printout is line 1145 in the editor, so the user can hit Cmd+G and land on
 it. This holds for selections too — a selection starting at editor line 200 is
 numbered from 200, not from 1.
@@ -631,7 +630,7 @@ printout to the next.
 
 A single toolbar button is enough: `basicprint.print` should print the selection
 when a multi-line selection exists in the active editor, and the whole document
-otherwise. This mirrors Print's behaviour, which the user is accustomed to.
+otherwise.
 `basicprint.printSelection` exists so the action can be bound to a key and placed in
 the context menu explicitly.
 
@@ -842,7 +841,7 @@ Ship `media/print.css`:
 - `break-after: avoid` on `h1`–`h4`, so a heading never ends a page.
 - On paper every `h1` but the first starts a page, and so does
   `<div class="page-break"></div>`, on a line of its own in the Markdown: the
-  convention `pdconsec.vscode-print` and other Markdown printers follow, so
+  convention other Markdown printers follow, so
   documents written for them break where they meant to. An empty `div` shows
   nothing in the preview nor on GitHub, where a marker such as `\newpage`
   would show as text.
