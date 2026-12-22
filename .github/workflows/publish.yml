@@ -1,0 +1,95 @@
+# Publishes a version: push its tag, v1.2.3, and approve the run. See
+# CONTRIBUTING, Publishing a version. The Marketplace trusts this file by its
+# name and its environment, `marketplace`: change either there too.
+name: Publish
+
+on:
+  push:
+    tags: ['v*']
+
+permissions: {}
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+      - name: Check that the tag is package.json's version, on main
+        run: |
+          version=$(node -p 'require("./package.json").version')
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::The tag is $GITHUB_REF_NAME, package.json says $version."
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor HEAD origin/main; then
+            echo "::error::The tagged commit is not on main."
+            exit 1
+          fi
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - name: Package
+        run: |
+          mkdir dist
+          npx vsce package --target darwin-arm64 --out dist/
+          npx vsce package --target darwin-x64 --out dist/
+          # After the packages, or it would be in them.
+          node tools/release-notes.js > dist/notes.md
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  marketplace:
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment: marketplace # waits for approval
+    permissions:
+      contents: read
+      id-token: write # what the Marketplace trusts instead of a token
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+      - run: npm ci --ignore-scripts
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist
+      - run: node tools/publish.js dist/*.vsix
+
+  release:
+    needs: marketplace
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist
+      - name: Create the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: >
+          gh release create "$GITHUB_REF_NAME" dist/*.vsix
+          --title "Basic Print ${GITHUB_REF_NAME#v}" --notes-file dist/notes.md --verify-tag

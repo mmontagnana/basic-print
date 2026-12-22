@@ -66,7 +66,8 @@ criteria; `samples/` holds the files they use.
 
 ## Tests
 
-`npm test` covers the pieces with real edge cases: the line splitter
+`npm test`, which GitHub also runs on every push to `main` and on every pull
+request, covers the pieces with real edge cases: the line splitter
 (highlight spans that cross newlines, nested spans, CRLF, no trailing newline)
 and the alert rewrite, whose fixtures are verbatim renderer output, not
 invented markup; then the CSV reader and table, CSV and Markdown source,
@@ -121,23 +122,32 @@ bundle includes.
 ## Publishing a version
 
 Basic Print is published for macOS only, one package per kind of Mac, so the
-Marketplace offers it nowhere else:
+Marketplace offers it nowhere else. GitHub Actions does it, from a tag:
 
-```sh
-npm test
-npx vsce package --target darwin-arm64     # basic-print-darwin-arm64-<version>.vsix
-npx vsce package --target darwin-x64       # basic-print-darwin-x64-<version>.vsix
-```
-
-1. On the [publisher's page](https://marketplace.visualstudio.com/manage/publishers/mmontagnana),
-   **⋮ > Update** next to Basic Print, with the `darwin-arm64` package. The
-   second package only once the first is no longer *Verifying*: before then
-   the Marketplace answers that the extension does not exist (2026-12-21).
-2. Tag the commit the packages came from, and push the tag:
+1. The version's commit is on `main`, with its CHANGELOG entry, and the *Test*
+   run on it is green.
+2. Tag it and push the tag:
    `git tag -a v<version> -m "Basic Print <version>"`, `git push origin v<version>`.
-3. A GitHub Release for the tag, its notes the version's CHANGELOG entry and
-   a line on installing, both packages attached:
-   `gh release create v<version> basic-print-darwin-*-<version>.vsix --title "Basic Print <version>" --notes-file <notes> --verify-tag`.
+3. The *Publish* run (`.github/workflows/publish.yml`) checks that the tag is
+   `package.json`'s version and on `main`, runs the tests and makes the
+   packages, `darwin-arm64` and `darwin-x64`. Then it waits: **Review
+   deployments > Approve**, on the run's page.
+4. Once approved it publishes the packages one at a time, each waited for until
+   the Marketplace has verified it (`tools/publish.js`), then creates the
+   GitHub Release, its notes the CHANGELOG entry (`tools/release-notes.js`),
+   the packages attached.
+
+No token is stored: the Marketplace trusts this repo, that workflow file and its
+environment, `marketplace`, by the policy under *Trusted Publishing* on the
+[publisher's page](https://marketplace.visualstudio.com/manage/publishers/mmontagnana).
+It takes vsce 4.1 or later: 4.0's token exchange is refused. The environment, in
+the repo's settings, holds the approval, and takes `v*` tags only. A run that
+failed can be run again: a package already published is passed over.
+
+By hand, if need be: `npx vsce package --target darwin-arm64`, the same with
+`darwin-x64`, and **⋮ > Update** next to Basic Print on the publisher's page, the
+second package only once the first is no longer *Verifying*: before then the
+Marketplace answers that the extension does not exist (2026-12-21).
 
 The Marketplace shows the README as its page, in a column narrower than
 GitHub's: a table of three columns is cut off there, so the README keeps to

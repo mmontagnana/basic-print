@@ -6,8 +6,6 @@ CHANGELOG.md, how it works in SPEC.md.
 
 ## Next
 
-- **CI.** A GitHub Actions workflow running `npm test` on every push, once
-  others send pull requests.
 - **Open VSX**, for Cursor and VSCodium: an Eclipse account, its publisher
   agreement, a namespace `mmontagnana`, and `npx ovsx publish` with a token.
 
