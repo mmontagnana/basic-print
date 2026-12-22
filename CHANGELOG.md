@@ -2,14 +2,18 @@
 
 ## 1.0.2
 
-- `Print Source` numbers the lines of a Markdown file as the editor does, code blocks included. It printed an empty line that is not in the file at the end of each code block with a language, and every number after it was off.
-- `Print Source` prints code as written in a Markdown list, `$` signs included. In a code block indented four spaces or more, a stretch between two `$` could come out as `0-0`.
-- A diff of a Markdown file with code blocks prints highlighted. It printed in one colour.
-- Code ending in an open comment or string, such as a YAML file that ends with a block of text, prints without an extra numbered line at the end.
+### Fixed
+
+- `Print Source` on a Markdown file printed wrong line numbers after a code block: an empty line that is not in the file was added at the end of each block with a language.
+- `Print Source` could garble code with `$` signs in a code block inside a Markdown list.
+- The diff of a Markdown file with code blocks printed without syntax colours.
+- Code ending in an open comment or string, such as a YAML file that ends with a block of text, printed an extra numbered line at the end.
 
 ## 1.0.1
 
-- The Marketplace page lists the settings one under the other, each with its default and what it does. Their table cut off what each does.
+### Fixed
+
+- On the Marketplace page, the table of the settings cut off what each one does. They are now listed one under the other, each with its default.
 
 ## 1.0.0
 

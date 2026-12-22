@@ -166,8 +166,11 @@ again, even by this publisher.
   for a feature or setting, patch for a fix. Not for documentation or manifest
   metadata only.
 - **CHANGELOG.md.** A new section on top for that version, one bullet per change,
-  for the user: what it does now, then, in a sentence, what it did before
-  ("It printed …"). Settings and commands by their names, in backticks.
+  for the user, under `### New` (features and settings), `### Changed` (what
+  was there and now behaves differently) and `### Fixed`, in this order, only
+  those with something in them. A change says what it does now, then what it did
+  before; a fix says what was wrong. Settings and commands by their names, in
+  backticks. Nothing on documentation or the code: that is in the commits.
 - **README.md, SPEC.md, TODO.md.** Update what the change touches: settings
   tables in both, commands, Not supported / Non-goals; done items off the to-do
   list. The README is the Marketplace page: written for users, nothing about
