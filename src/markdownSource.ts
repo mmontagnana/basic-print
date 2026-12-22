@@ -122,11 +122,26 @@ export function unescapeHtml(text: string): string {
 }
 
 // Private-use characters: no Markdown meaning, and nothing highlight.js escapes.
-const MASK_OPEN = '\uE000';
-const MASK_CLOSE = '\uE001';
-const MASK = new RegExp(`${MASK_OPEN}(\\d+)-(\\d+)${MASK_CLOSE}`, 'g');
-const EMPHASIS: Record<string, string> = { _: '\uE002', '*': '\uE003' };
-const UNMASK_EMPHASIS = /[\uE002\uE003]/g;
+// The numbers in a mask too: as digits, a language's highlighting would put them
+// in spans of their own, and the formula would not be found again. From a
+// stretch no icon font is known to use, unlike U+E000.
+const MASK_OPEN = '\uE400';
+const MASK_CLOSE = '\uE401';
+const MASK_SEPARATOR = '\uE402';
+const EMPHASIS: Record<string, string> = { _: '\uE403', '*': '\uE404' };
+const UNMASK_EMPHASIS = /[\uE403\uE404]/g;
+const MASK_ZERO = 0xE410;
+const MASK = /\uE400([\uE410-\uE419]+)\uE402([\uE410-\uE419]+)\uE401/g;
+
+const maskNumber = (n: number) => String(n).replace(/\d/g, d => String.fromCharCode(MASK_ZERO + Number(d)));
+const unmaskNumber = (s: string) => Number([...s].map(c => c.charCodeAt(0) - MASK_ZERO).join(''));
+
+/** Text with its masks replaced, each by what `formula` gives for line `k` of formula `i`. */
+function unmask(text: string, formula: (i: number, k: number) => string): string {
+	return text
+		.replace(MASK, (_, i: string, k: string) => formula(unmaskNumber(i), unmaskNumber(k)))
+		.replace(UNMASK_EMPHASIS, c => c === EMPHASIS._ ? '_' : '*');
+}
 
 /**
  * Markdown source highlighted as the editor colours it, formulas in LaTeX.
@@ -136,7 +151,9 @@ const UNMASK_EMPHASIS = /[\uE002\uE003]/g;
  * back coloured in its place: a mask per line, as one across lines could be
  * cut by a span highlight.js closes at a line end. A formula the editor leaves
  * to the Markdown around it, in a heading, a table or across lines, only has
- * its `_` and `*` masked, and takes the colours of what surrounds it.
+ * its `_` and `*` masked, and takes the colours of what surrounds it. What
+ * looked like a formula and turns out to be code, `$(a) $(b)` in a fenced block
+ * deep in a list, goes to its language's highlighting as it was written.
  */
 export async function highlightMarkdownSource(
 	text: string,
@@ -153,12 +170,12 @@ export async function highlightMarkdownSource(
 			masked += formula.replace(/[_*]/g, c => EMPHASIS[c]);
 			return [];
 		}
-		masked += formula.split('\n').map((_, k) => `${MASK_OPEN}${i}-${k}${MASK_CLOSE}`).join('\n');
+		masked += formula.split('\n').map((_, k) => `${MASK_OPEN}${maskNumber(i)}${MASK_SEPARATOR}${maskNumber(k)}${MASK_CLOSE}`).join('\n');
 		return splitHighlightedLines(highlightMath(formula));
 	});
 	masked += text.slice(last);
-	const html = await refineMarkdownSource(markShortcutReferences(await highlight(masked, 'markdown')), highlight);
-	return html
-		.replace(MASK, (_, i: string, k: string) => formulas[Number(i)][Number(k)])
-		.replace(UNMASK_EMPHASIS, c => c === EMPHASIS._ ? '_' : '*');
+	const written = (i: number, k: number) => text.slice(ranges[i].start, ranges[i].end).split('\n')[k];
+	const html = await refineMarkdownSource(markShortcutReferences(await highlight(masked, 'markdown')),
+		(code, language) => highlight(language === 'markdown' ? code : unmask(code, written), language));
+	return unmask(html, (i, k) => formulas[i][k]);
 }

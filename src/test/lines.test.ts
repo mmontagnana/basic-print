@@ -99,6 +99,12 @@ test('extractCodeInner takes the code element contents', () => {
 	assert.equal(extractCodeInner('nothing here'), 'nothing here');
 });
 
+test('extractCodeInner drops the line break the fence adds, inside a span or not, and no other', () => {
+	assert.equal(extractCodeInner('<pre><code>a\n</code></pre>'), 'a');
+	assert.equal(extractCodeInner('<pre><code>a\n\n</code></pre>'), 'a\n');
+	assert.equal(extractCodeInner('<pre><code><span class="x">/* a\n</span></code></pre>'), '<span class="x">/* a</span>');
+});
+
 test('fenceFor outgrows the longest backtick run', () => {
 	assert.equal(fenceFor('const a = 1;'), '```');
 	assert.equal(fenceFor('```\nnested\n```'), '````');

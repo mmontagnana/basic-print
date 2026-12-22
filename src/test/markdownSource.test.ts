@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import * as assert from 'node:assert/strict';
+import { extractCodeInner, splitHighlightedLines } from '../lines';
 import { highlightMarkdownSource, markShortcutReferences, refineMarkdownSource, unescapeHtml } from '../markdownSource';
 
 // highlight.js's Markdown grammar puts code in backticks, an indented block and
@@ -104,4 +105,33 @@ test('highlights as Markdown the continuation of a list item that highlight.js t
 		'<span class="hljs-bullet">  -</span> the pairs:\n'
 		+ '    <span class="hljs-code">`pairs`</span>, else <span class="hljs-strong">**brackets**</span>.\n'
 		+ '  - next\n- <span class="hljs-strong">**Several**</span>\n');
+});
+
+// A code block deep in a list with two `$` in it, a YAML block ending in a
+// string, and a formula; and what markdown.api.render gave for each piece
+// highlighted, verbatim (VS Code 1.151) but for the empty Mermaid span on top.
+const SOURCE = '1. Run:\n    ```js\n    const a = $(\'x\').add($(\'y\'));\n\n    foo();\n    ```\n\n```yaml\na: |\n  text\n```\n\nThe end, $a_1$.';
+const RENDERED = new Map([
+	['markdown:1. Run:\n    ```js\n    const a = \uE400\uE410\uE402\uE410\uE401(\'y\'));\n\n    foo();\n    ```\n\n```yaml\na: |\n  text\n```\n\nThe end, \uE400\uE411\uE402\uE410\uE401.',
+		'<pre><code data-line="0" class="code-line language-markdown" dir="auto"><span class="hljs-bullet">1.</span> Run:\n<span class="hljs-code">    ```js\n    const a = \uE400\uE410\uE402\uE410\uE401(&#x27;y&#x27;));\n</span>\n<span class="hljs-code">    foo();\n    ```\n</span>\n<span class="hljs-code">```yaml\na: |\n  text\n```</span>\n\nThe end, \uE400\uE411\uE402\uE410\uE401.\n</code></pre>\n'],
+	['markdown:```js\nconst a = \uE400\uE410\uE402\uE410\uE401(\'y\'));\n',
+		'<pre><code data-line="0" class="code-line language-markdown" dir="auto"><span class="hljs-code">```js\nconst a = \uE400\uE410\uE402\uE410\uE401(&#x27;y&#x27;));\n\n</span></code></pre>\n'],
+	['markdown:foo();\n```\n',
+		'<pre><code data-line="0" class="code-line language-markdown" dir="auto">foo();\n<span class="hljs-code">```\n\n</span></code></pre>\n'],
+	['yaml:a: |\n  text',
+		'<pre><code data-line="0" class="code-line language-yaml" dir="auto"><span class="hljs-attr">a:</span> <span class="hljs-string">|\n  text\n</span></code></pre>\n'],
+	['js:const a = $(\'x\').add($(\'y\'));\n',
+		'<pre><code data-line="0" class="code-line language-js" dir="auto"><span class="hljs-keyword">const</span> a = $(<span class="hljs-string">&#x27;x&#x27;</span>).<span class="hljs-title function_">add</span>($(<span class="hljs-string">&#x27;y&#x27;</span>));\n\n</code></pre>\n'],
+]);
+
+test('changes neither the lines nor a character of the source, with the renderer\'s own output', async () => {
+	const html = await highlightMarkdownSource(SOURCE, async (code, language) => {
+		const rendered = RENDERED.get(`${language}:${code}`);
+		assert.ok(rendered, `not captured: ${language}:${code}`);
+		return extractCodeInner(rendered);
+	});
+	const lines = splitHighlightedLines(`${html}\n`).map(line => unescapeHtml(line.replace(/<[^>]*>/g, '')));
+	assert.deepEqual(lines, SOURCE.split('\n'));
+	// The formula is coloured as one, the code is not.
+	assert.equal(html.match(/bp-tex-delimiter/g)?.length, 2);
 });

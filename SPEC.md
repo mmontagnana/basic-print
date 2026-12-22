@@ -232,6 +232,11 @@ Two things to get right:
   (common in Markdown-adjacent files, or in code that embeds Markdown), a
   three-backtick fence terminates early. Scan the source for the longest run of
   backticks and use a fence one longer.
+- **The last line break.** The renderer ends the code with a line break the
+  source does not have, inside the last span when that runs to the end, as an
+  open comment or a YAML block of text does. `extractCodeInner` takes it off:
+  left in, a fenced block highlighted within a Markdown source got an empty line
+  before its closing fence, and every number after it was off.
 - **Language mapping.** VS Code's `document.languageId` does not always match the
   info string the highlighter expects. Build a small lookup table for the
   mismatches — `shellscript` → `bash`, `typescriptreact` → `tsx`,
@@ -280,6 +285,10 @@ Two things to get right:
   the printout. A formula it colours is masked while the Markdown is
   highlighted, a private-use mask per line, then put back coloured; one it
   does not has only its `_` and `*` masked.
+  What the formula finder takes for one in a code block it does not see as
+  such, `$(a) $(b)` in a fence deep in a list, is unmasked before the block is
+  highlighted in its language. A mask is private-use characters only, its
+  numbers too: a language would highlight digits, and break it.
 
 ### CSV path
 

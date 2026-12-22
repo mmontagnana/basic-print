@@ -62,7 +62,12 @@ export function splitHighlightedLines(html: string): string[] {
 	return lines;
 }
 
-/** Returns the contents of the `<code>` element in a rendered fenced block. */
+/**
+ * Returns the contents of the `<code>` element in a rendered fenced block,
+ * without the line break the fence ends it with, which is not the source's:
+ * put back among other lines, it would print as an empty one. A span running
+ * to the end, an open comment's or a YAML block's, holds that break inside.
+ */
 export function extractCodeInner(rendered: string): string {
 	const open = rendered.indexOf('<code');
 	const close = rendered.lastIndexOf('</code>');
@@ -73,7 +78,7 @@ export function extractCodeInner(rendered: string): string {
 	if (contentStart === -1 || contentStart > close) {
 		return rendered;
 	}
-	return rendered.slice(contentStart + 1, close);
+	return rendered.slice(contentStart + 1, close).replace(/\r?\n((?:<\/[^<>]+>)*)$/, '$1');
 }
 
 /**

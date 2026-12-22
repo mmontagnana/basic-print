@@ -61,7 +61,9 @@ export async function highlightLines(source: string, languageId: string): Promis
 	const html = languageId === 'markdown'
 		? await highlightMarkdownSource(text, highlight)
 		: await highlight(text, INFO_STRINGS[languageId] ?? languageId);
-	return splitHighlightedLines(html);
+	// Ended with a line break, which the splitter drops: without one it would
+	// drop the source's own last line when that is empty.
+	return splitHighlightedLines(`${html}\n`);
 }
 
 /** Lines of highlighted code, numbered from `firstLine` or not numbered at all. */
