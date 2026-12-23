@@ -54,11 +54,17 @@ export function activate(context: vscode.ExtensionContext) {
 	void cleanOldTempFiles();
 	rememberNoticesIn(context.globalState);
 
-	const print = (useSelection: boolean, asSource = false) => async () => {
+	// The commands with "Selection" in their name print a selection or nothing;
+	// the others the whole document, or several lines or cells when selected.
+	const print = (selectionOnly: boolean, asSource = false, cellMenu = false) => async () => {
 		if (runsRemotely(context)) {
 			return;
 		}
 		try {
+			if (selectionOnly && !selectionKnown()) {
+				vscode.window.showWarningMessage('Nothing printed: only a selection in a text editor or a notebook can be printed.');
+				return;
+			}
 			// A PDF is printable already: it goes to the browser as it is.
 			const pdf = activePdf();
 			if (pdf) {
@@ -77,15 +83,23 @@ export function activate(context: vscode.ExtensionContext) {
 				return;
 			}
 			// A notebook prints whole, cells and outputs, even from inside one of its cells.
-			const notebook = await activeNotebook(useSelection);
+			const notebook = await activeNotebook(selectionOnly, cellMenu);
 			if (notebook) {
+				if (selectionOnly && !notebook.cells) {
+					vscode.window.showWarningMessage(NOTHING_SELECTED);
+					return;
+				}
 				await printNotebook(context, notebook, asSource);
 				return;
 			}
 			const editor = vscode.window.activeTextEditor;
-			const target = editor ? targetOfEditor(editor, useSelection) : await targetOfActiveMarkdownPreview();
+			const target = editor ? targetOfEditor(editor, selectionOnly) : await targetOfActiveMarkdownPreview();
 			if (!target) {
 				vscode.window.showWarningMessage(`No active editor to print.${activeTabHint()}`);
+				return;
+			}
+			if (selectionOnly && !target.range) {
+				vscode.window.showWarningMessage(NOTHING_SELECTED);
 				return;
 			}
 			await printDocument(context, target, asSource);
@@ -127,9 +141,46 @@ export function activate(context: vscode.ExtensionContext) {
 		vscode.commands.registerCommand('basicprint.print', print(false)),
 		vscode.commands.registerCommand('basicprint.printSelection', print(true)),
 		vscode.commands.registerCommand('basicprint.printSource', print(false, true)),
+		vscode.commands.registerCommand('basicprint.printSelectionSource', print(true, true)),
+		vscode.commands.registerCommand('basicprint.printCells', print(true, false, true)),
+		vscode.commands.registerCommand('basicprint.printCellsSource', print(true, true, true)),
 		vscode.commands.registerCommand('basicprint.printFiles', printFiles(false)),
 		vscode.commands.registerCommand('basicprint.printFilesSource', printFiles(true)),
+		vscode.window.onDidChangeActiveNotebookEditor(noteSeveralCells),
+		vscode.window.onDidChangeNotebookEditorSelection(noteSeveralCells),
 	);
+	noteSeveralCells();
+}
+
+const NOTHING_SELECTED = 'Nothing is selected.';
+
+/** The last selection of several cells, and the timer that will tell the menus it is gone. */
+let severalCells: { notebook: vscode.NotebookDocument; cells: number[] } | undefined;
+let severalCellsGone: NodeJS.Timeout | undefined;
+
+/**
+ * Tells the menus whether several cells of the notebook are selected, which VS
+ * Code has no context key for: `Print` is then `Print Selection`. One cell
+ * always is. For this the extension starts with a notebook, not with its
+ * first printout.
+ *
+ * A right click on a cell's code or on its Markdown text selects that cell
+ * alone just before the menu opens (VS Code 1.151; beside them it does not).
+ * The selection is remembered for the menu's commands, `basicprint.printCells`
+ * and `printCellsSource`, and the menus told a moment later, for this one
+ * still to offer them.
+ */
+function noteSeveralCells(): void {
+	const editor = vscode.window.activeNotebookEditor;
+	const cells = editor ? selectedCells(editor) : [];
+	const tellMenus = (several: boolean) => void vscode.commands.executeCommand('setContext', 'basicprint.severalCells', several);
+	clearTimeout(severalCellsGone);
+	if (editor && cells.length > 1) {
+		severalCells = { notebook: editor.notebook, cells };
+		tellMenus(true);
+	} else {
+		severalCellsGone = setTimeout(() => tellMenus(false), 250);
+	}
 }
 
 /** Files printed at one go past which the Explorer's Print asks first: each is a browser tab. */
@@ -176,7 +227,7 @@ async function printFile(context: vscode.ExtensionContext, uri: vscode.Uri, asSo
 		return;
 	}
 	const doc = await vscode.workspace.openTextDocument(uri);
-	await printDocument(context, { doc, tabSize: configuredTabSize(doc.uri) }, asSource);
+	await printDocument(context, { doc, tabSize: configuredTabSize(doc) }, asSource);
 }
 
 async function printDocument(
@@ -273,7 +324,8 @@ async function printNotebook(context: vscode.ExtensionContext, { notebook, cells
 	const config = vscode.workspace.getConfiguration('basicprint');
 	const colors = printColors(context, config);
 	const label = notebook.isUntitled ? notebook.uri.path : vscode.workspace.asRelativePath(notebook.uri, false);
-	const tabSize = configuredTabSize(notebook.uri);
+	const code = notebook.getCells().find(cell => cell.kind === vscode.NotebookCellKind.Code);
+	const tabSize = configuredTabSize({ uri: notebook.uri, languageId: code?.document.languageId ?? 'markdown' });
 	const textSize = config.get<number>('markdownFontSize', 11);
 	const styles = await pageStyles(context, config, colors.css, true, tabSize, label);
 	// Code runs two points under the text, as in Markdown.
@@ -370,7 +422,9 @@ async function printDiff(context: vscode.ExtensionContext, { files, label, multi
 		sections.push(await diffSection(config, file, editor));
 	}
 	if (sections.length === 0) {
-		vscode.window.showWarningMessage('No changes to print.');
+		// Without a file that has both versions there is no `git:` URI to ask Git from.
+		vscode.window.showWarningMessage('This diff cannot be printed: its files are all added or deleted, '
+			+ 'and VS Code does not say which they are. Open one to print it.');
 		return;
 	}
 	const colors = printColors(context, config);
@@ -424,7 +478,7 @@ async function diffSection(
 		return { uri, file, status, tabSize: 4, html: `<p class="basicprint-diff-note">Not shown: ${escapeHtml(reason)}</p>` };
 	}
 	const doc = (newDoc ?? oldDoc)!;
-	const tabSize = editor ? tabSizeOf(editor) : configuredTabSize(doc.uri);
+	const tabSize = editor ? tabSizeOf(editor) : configuredTabSize(doc);
 
 	const settings = vscode.workspace.getConfiguration('diffEditor', uri);
 	const options = {
@@ -499,9 +553,10 @@ function codeLineGap(config: vscode.WorkspaceConfiguration): string {
 	return lines ? `:root { --md-code-line-gap: ${lines * 1.45}em; }` : '';
 }
 
-function targetOfEditor(editor: vscode.TextEditor, useSelection: boolean): Target {
+/** The selection when it spans several lines, or, with `selectionOnly`, whatever it spans; else the whole document. */
+function targetOfEditor(editor: vscode.TextEditor, selectionOnly: boolean): Target {
 	const selection = editor.selection;
-	const wanted = useSelection || (!selection.isEmpty && !selection.isSingleLine);
+	const wanted = selectionOnly || (!selection.isEmpty && !selection.isSingleLine);
 	return {
 		doc: editor.document,
 		range: wanted && !selection.isEmpty ? selection : undefined,
@@ -509,9 +564,17 @@ function targetOfEditor(editor: vscode.TextEditor, useSelection: boolean): Targe
 	};
 }
 
+/** Whether the active tab prints by selection: not a preview, a picture, a PDF, nor a diff, which prints whole. */
+function selectionKnown(): boolean {
+	const input = vscode.window.tabGroups.activeTabGroup.activeTab?.input;
+	return !(input instanceof vscode.TabInputCustom || input instanceof vscode.TabInputWebview
+		|| input instanceof vscode.TabInputTextDiff || isMultiDiff(input) || activeImage() || activePdf());
+}
+
 /**
  * A Markdown preview is not a text editor, so there is no active one to print
  * while it has focus. It comes in two shapes, and they have to be told apart.
+ * Whole either way: what is selected in a preview VS Code tells no extension.
  */
 async function targetOfActiveMarkdownPreview(): Promise<Target | undefined> {
 	const input = vscode.window.tabGroups.activeTabGroup.activeTab?.input;
@@ -519,7 +582,7 @@ async function targetOfActiveMarkdownPreview(): Promise<Target | undefined> {
 	// on the tab, so the document can be read without touching the layout.
 	if (input instanceof vscode.TabInputCustom && /markdown/i.test(input.viewType)) {
 		const doc = await vscode.workspace.openTextDocument(input.uri);
-		return { doc, tabSize: configuredTabSize(doc.uri) };
+		return { doc, tabSize: configuredTabSize(doc) };
 	}
 	// A preview opened from the command is a webview panel instead, and a webview
 	// tab carries no URI. The built-in `markdown.showSource` is then the only
@@ -533,7 +596,8 @@ async function targetOfActiveMarkdownPreview(): Promise<Target | undefined> {
 			await new Promise(resolve => setTimeout(resolve, 25));
 		}
 		const editor = vscode.window.activeTextEditor;
-		return editor ? targetOfEditor(editor, false) : undefined;
+		// Not what may be selected in that editor, out of sight until now.
+		return editor && { doc: editor.document, tabSize: tabSizeOf(editor) };
 	}
 	return undefined;
 }
@@ -618,10 +682,11 @@ async function printImage(context: vscode.ExtensionContext, uri: vscode.Uri): Pr
 /**
  * The notebook in the active tab. Inside a cell the active text editor is that
  * cell's, and would print it alone. Several cells selected print by
- * themselves, as several lines do in a text editor; with `useSelection`, even
- * one does.
+ * themselves, as several lines do in a text editor; with `selectionOnly`, even
+ * one does. `cellMenu`: the menu of a cell offers that for several cells only,
+ * so when the right click has just left one of them selected, all of them print.
  */
-async function activeNotebook(useSelection: boolean): Promise<NotebookTarget | undefined> {
+async function activeNotebook(selectionOnly: boolean, cellMenu: boolean): Promise<NotebookTarget | undefined> {
 	const input = vscode.window.tabGroups.activeTabGroup.activeTab?.input;
 	if (!(input instanceof vscode.TabInputNotebook)) {
 		return undefined;
@@ -630,10 +695,19 @@ async function activeNotebook(useSelection: boolean): Promise<NotebookTarget | u
 	if (!editor || editor.notebook.uri.toString() !== input.uri.toString()) {
 		return { notebook: await vscode.workspace.openNotebookDocument(input.uri) };
 	}
-	const selected = [...new Set(editor.selections.flatMap(range =>
-		Array.from({ length: range.end - range.start }, (_, i) => range.start + i)))].sort((a, b) => a - b);
-	const wanted = useSelection ? selected.length > 0 : selected.length > 1;
+	let selected = selectedCells(editor);
+	if (cellMenu && selected.length === 1
+		&& severalCells?.notebook === editor.notebook && severalCells.cells.includes(selected[0])) {
+		selected = severalCells.cells;
+	}
+	const wanted = selectionOnly ? selected.length > 0 : selected.length > 1;
 	return { notebook: editor.notebook, cells: wanted ? selected : undefined };
+}
+
+/** The cells selected, by index, in the order of the notebook. */
+function selectedCells(editor: vscode.NotebookEditor): number[] {
+	return [...new Set(editor.selections.flatMap(range =>
+		Array.from({ length: range.end - range.start }, (_, i) => range.start + i)))].sort((a, b) => a - b);
 }
 
 async function activeDiff(): Promise<DiffTarget | undefined> {
@@ -649,14 +723,17 @@ async function activeDiff(): Promise<DiffTarget | undefined> {
 	// API, but the extension host hands it to every extension all the same: a
 	// list of text diffs. Without the files added or deleted, though, which
 	// Git is asked for. Verified on VS Code 1.149.
-	const diffs = (input as { textDiffs?: unknown } | undefined)?.textDiffs;
-	if (Array.isArray(diffs)) {
-		const files: DiffFile[] = diffs
-			.map((d: DiffFile) => ({ original: d?.original, modified: d?.modified }))
+	if (isMultiDiff(input)) {
+		const files: DiffFile[] = input.textDiffs
+			.map(d => ({ original: d?.original, modified: d?.modified }))
 			.filter(d => d.original || d.modified);
 		return { files: await completeFromGit(files), label: tab.label, multi: true };
 	}
 	return undefined;
+}
+
+function isMultiDiff(input: unknown): input is { textDiffs: DiffFile[] } {
+	return Array.isArray((input as { textDiffs?: unknown } | undefined)?.textDiffs);
 }
 
 /**
@@ -681,9 +758,12 @@ function tabSizeOf(editor: vscode.TextEditor): number {
 	return Number.isFinite(size) && size > 0 ? Math.round(size) : 4;
 }
 
-/** Printing from a preview leaves no editor to ask, so the setting has to do. */
-function configuredTabSize(uri: vscode.Uri): number {
-	const size = Number(vscode.workspace.getConfiguration('editor', uri).get('tabSize'));
+/**
+ * Printing from a preview or the Explorer leaves no editor to ask, so the
+ * setting has to do: the language's own, `"[typescript]"`, before the general one.
+ */
+function configuredTabSize(scope: { uri: vscode.Uri; languageId: string }): number {
+	const size = Number(vscode.workspace.getConfiguration('editor', { uri: scope.uri, languageId: scope.languageId }).get('tabSize'));
 	return Number.isFinite(size) && size > 0 ? Math.round(size) : 4;
 }
 

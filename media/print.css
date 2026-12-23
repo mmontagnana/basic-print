@@ -344,6 +344,12 @@ img, svg {
   page-break-inside: avoid;
 }
 
+/* A page in a frame is not loaded, as in VS Code's preview: without this, a
+   grey box with a crossed-out sheet would print in its place (Edge 159). */
+iframe {
+  display: none;
+}
+
 /* height: auto keeps a picture in proportion when max-width shrinks it, but it
    also beats the HTML height attribute: <img height="150"> alone would lose
    its height and, for an SVG with no size of its own, fill the page width.

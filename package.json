@@ -10,7 +10,7 @@
   "bugs": {
     "url": "https://github.com/mmontagnana/basic-print/issues"
   },
-  "version": "1.0.2",
+  "version": "1.1.0",
   "private": true,
   "publisher": "mmontagnana",
   "license": "MIT",
@@ -43,6 +43,9 @@
   ],
   "icon": "media/icon.png",
   "main": "./out/extension.js",
+  "activationEvents": [
+    "onNotebook:*"
+  ],
   "extensionKind": [
     "ui",
     "workspace"
@@ -88,6 +91,25 @@
         }
       },
       {
+        "command": "basicprint.printSelectionSource",
+        "title": "Print Selection Source",
+        "category": "Basic Print",
+        "icon": {
+          "light": "media/printer-light.svg",
+          "dark": "media/printer-dark.svg"
+        }
+      },
+      {
+        "command": "basicprint.printCells",
+        "title": "Print Selection",
+        "category": "Basic Print"
+      },
+      {
+        "command": "basicprint.printCellsSource",
+        "title": "Print Selection Source",
+        "category": "Basic Print"
+      },
+      {
         "command": "basicprint.printFiles",
         "title": "Print",
         "category": "Basic Print"
@@ -101,11 +123,35 @@
     "menus": {
       "commandPalette": [
         {
+          "command": "basicprint.print",
+          "when": "activeEditor == workbench.editor.notebook || !editorHasSelection || isInDiffEditor"
+        },
+        {
+          "command": "basicprint.printSelection",
+          "when": "activeEditor == workbench.editor.notebook || editorHasSelection && !isInDiffEditor"
+        },
+        {
+          "command": "basicprint.printSource",
+          "when": "activeEditor == workbench.editor.notebook || activeCustomEditorId =~ /markdown/i || activeWebviewPanelId =~ /markdown/i || (!editorHasSelection || isInDiffEditor) && (editorLangId == markdown || editorLangId =~ /^(csv|tsv)/ || resourceExtname =~ /^\\.(csv|tsv|tab|psv)$/i)"
+        },
+        {
+          "command": "basicprint.printSelectionSource",
+          "when": "activeEditor == workbench.editor.notebook || editorHasSelection && !isInDiffEditor && (editorLangId == markdown || editorLangId =~ /^(csv|tsv)/ || resourceExtname =~ /^\\.(csv|tsv|tab|psv)$/i)"
+        },
+        {
           "command": "basicprint.printFiles",
           "when": "false"
         },
         {
           "command": "basicprint.printFilesSource",
+          "when": "false"
+        },
+        {
+          "command": "basicprint.printCells",
+          "when": "false"
+        },
+        {
+          "command": "basicprint.printCellsSource",
           "when": "false"
         }
       ],
@@ -131,27 +177,54 @@
       "editor/context": [
         {
           "command": "basicprint.print",
-          "when": "!editorHasSelection",
+          "when": "activeEditor == workbench.editor.notebook && !basicprint.severalCells || activeEditor != workbench.editor.notebook && (!editorHasSelection || isInDiffEditor)",
           "group": "9_print@100"
         },
         {
           "command": "basicprint.printSelection",
-          "when": "editorHasSelection",
+          "when": "activeEditor != workbench.editor.notebook && editorHasSelection && !isInDiffEditor",
+          "group": "9_print@100"
+        },
+        {
+          "command": "basicprint.printCells",
+          "when": "activeEditor == workbench.editor.notebook && basicprint.severalCells",
           "group": "9_print@100"
         },
         {
           "command": "basicprint.printSource",
-          "when": "editorLangId == markdown || editorLangId =~ /^(csv|tsv)/ || resourceExtname =~ /^\\.(csv|tsv|tab|psv)$/i || activeEditor == workbench.editor.notebook",
+          "when": "activeEditor == workbench.editor.notebook && !basicprint.severalCells || activeEditor != workbench.editor.notebook && (!editorHasSelection || isInDiffEditor) && (editorLangId == markdown || editorLangId =~ /^(csv|tsv)/ || resourceExtname =~ /^\\.(csv|tsv|tab|psv)$/i)",
+          "group": "9_print@101"
+        },
+        {
+          "command": "basicprint.printSelectionSource",
+          "when": "activeEditor != workbench.editor.notebook && editorHasSelection && !isInDiffEditor && (editorLangId == markdown || editorLangId =~ /^(csv|tsv)/ || resourceExtname =~ /^\\.(csv|tsv|tab|psv)$/i)",
+          "group": "9_print@101"
+        },
+        {
+          "command": "basicprint.printCellsSource",
+          "when": "activeEditor == workbench.editor.notebook && basicprint.severalCells",
           "group": "9_print@101"
         }
       ],
       "notebook/cell/title": [
         {
           "command": "basicprint.print",
+          "when": "!basicprint.severalCells",
+          "group": "9_print@100"
+        },
+        {
+          "command": "basicprint.printCells",
+          "when": "basicprint.severalCells",
           "group": "9_print@100"
         },
         {
           "command": "basicprint.printSource",
+          "when": "!basicprint.severalCells",
+          "group": "9_print@101"
+        },
+        {
+          "command": "basicprint.printCellsSource",
+          "when": "basicprint.severalCells",
           "group": "9_print@101"
         }
       ],
@@ -280,7 +353,7 @@
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
-    "@types/vscode": "^1.90.0",
+    "@types/vscode": "~1.140.0",
     "@vscode/vsce": "^4.1.1",
     "mermaid": "^12.2.0",
     "typescript": "^5.6.0"

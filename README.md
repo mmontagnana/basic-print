@@ -34,12 +34,14 @@ The page opens in your browser: print it from there, with `Cmd+P`.
 | --- | --- |
 | `Basic Print: Print` | The whole document, or the selection if it spans several lines or several notebook cells |
 | `Basic Print: Print Selection` | The selection, or the selected notebook cells |
-| `Basic Print: Print Source` | The same, but Markdown and CSV as source rather than rendered, and notebooks without their outputs |
+| `Basic Print: Print Source` | As `Print`, but Markdown and CSV as source rather than rendered, and notebooks without their outputs |
+| `Basic Print: Print Selection Source` | The same, for the selection |
 
 The button is there only on what it can print: text files, Markdown previews,
-notebooks, diffs, pictures and PDFs. The right-click menu shows `Print
-Selection` when something is selected, `Print` when nothing is, and `Print
-Source` on Markdown, CSV and notebooks. In the Explorer, right-click a file, or
+notebooks, diffs, pictures and PDFs. The right-click menu and the Command
+Palette show `Print Selection` when something is selected, `Print` when nothing
+is; on Markdown, CSV and notebooks, `Print Selection Source` and `Print Source`
+too. A diff and a Markdown preview always print whole. In the Explorer, right-click a file, or
 a selection of several, and choose `Print`: each prints in a browser tab of its
 own, without being opened in VS Code; past ten files at once, it asks first.
 
@@ -78,6 +80,9 @@ preview itself, with what Markdown extensions add to it.
   Snippet**. VS Code does not suggest it unasked: in Markdown, suggestions
   while typing are off by default.
 
+Scripts in the file do not run and pages in a frame are left out, as in the
+preview.
+
 `Print Source` prints the Markdown itself, highlighted and with line numbers,
 for when the syntax is the point.
 
@@ -114,7 +119,8 @@ with the lines around them, as the diff editor's own settings say
 A multi-file diff, such as a commit's changes or "View All Changes", prints all
 its files one after the other, each under its path, marked *added* or
 *deleted* when it is. Those added or deleted are asked of Git, so a
-multi-file diff that is not Git's, such as a pull request's, leaves them out.
+multi-file diff that is not Git's, such as a pull request's, leaves them out,
+and one with nothing else in it cannot be printed.
 
 ### Notebooks
 
@@ -123,10 +129,12 @@ included: Markdown cells as text, code cells highlighted in a box with their
 `[3]`, and below each cell its outputs, whole, even those VS Code truncates on
 screen. Text, tables, pictures, formulas and tracebacks print in their colours.
 A notebook is not run: it prints what it has saved, and an interactive output,
-such as a widget, prints as "Interactive output, not printable."
+such as a widget or a map, prints as "Interactive output, not printable."
 
-`Print Source` leaves the outputs out. Several cells selected print by
-themselves, and `Print Selection` prints the selected cells.
+`Print Source` leaves the outputs out. With several cells selected, the menu
+offers `Print Selection` and `Print Selection Source`, which print those cells
+only. For a single cell, select it and run `Print Selection` from the Command
+Palette. Text selected inside a cell makes no difference.
 
 ### Pictures and PDFs
 

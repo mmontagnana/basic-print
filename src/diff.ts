@@ -85,12 +85,14 @@ export function diffRows(oldLines: string[], newLines: string[], options: DiffOp
  * Which new line, if any, each old line of a changed block became: the pairs,
  * in order, that share the most words, as VS Code pairs them for its word
  * highlights. Two lines sharing less than a third of their words are not a
- * pair. A block too large to weigh every pair is paired in order.
+ * pair. A block too large to weigh every pair, by its lines or by their length,
+ * is paired in order.
  */
 export function pairLines(oldLines: string[], newLines: string[]): (number | undefined)[] {
 	const n = oldLines.length;
 	const m = newLines.length;
-	if (n * m > 2500) {
+	const length = (lines: string[]) => lines.reduce((sum, line) => sum + line.length, 0);
+	if (n * m > 2500 || n * m > 1 && m * length(oldLines) + n * length(newLines) > 2_000_000) {
 		return oldLines.map((_, i) => i < m ? i : undefined);
 	}
 	const score = oldLines.map(a => newLines.map(b => {
@@ -127,8 +129,8 @@ function similarity(a: string, b: string): number {
 	}
 	const ids = new Map<string, number>();
 	const id = (token: string) => ids.get(token) ?? (ids.set(token, ids.size), ids.size - 1);
-	const common = diffSequences(x.map(id), y.map(id)).filter(e => e.kind === 'equal').length;
-	return 2 * common / (x.length + y.length);
+	const edits = diffSequences(x.map(id), y.map(id), MAX_WORD_EDITS);
+	return edits ? 2 * edits.filter(e => e.kind === 'equal').length / (x.length + y.length) : 0;
 }
 
 function withWords<T extends DiffRow>(row: T, words: Range[] | undefined): T {
@@ -175,9 +177,16 @@ function collapse(rows: DiffRow[], { context, minimumHidden }: DiffOptions): Dif
 const TOKEN = /[\p{L}\p{N}_]+|\s+|[^\p{L}\p{N}_\s]/gu;
 
 /**
+ * The words added and removed in a line past which they are not looked for:
+ * the memory grows with their square, 64 MB here. Without it, a line of
+ * minified JavaScript, 450 KB, with every name changed took 19 s and 5 GB.
+ */
+const MAX_WORD_EDITS = 4000;
+
+/**
  * The words that changed between a line and the line that replaced it, as
- * ranges of each. Nothing when the two share no word: the whole line changed,
- * and the line's own colour says so. Ranges a short gap apart are joined, so a
+ * ranges of each. Nothing when the two share no word, or differ in too many:
+ * the whole line changed, and the line's own colour says so. Ranges a short gap apart are joined, so a
  * renamed `foo.bar` reads as one change, not three.
  */
 export function changedWords(oldLine: string, newLine: string, ignoreTrimWhitespace = false): { old: Range[]; new: Range[] } {
@@ -192,9 +201,9 @@ export function changedWords(oldLine: string, newLine: string, ignoreTrimWhitesp
 		}
 		return n;
 	};
-	const edits = diffSequences(a.map(m => id(m[0])), b.map(m => id(m[0])));
-	const sharesWord = edits.some(e => e.kind === 'equal' && /\S/.test(a[e.old][0]));
-	if (!sharesWord) {
+	const edits = diffSequences(a.map(m => id(m[0])), b.map(m => id(m[0])), MAX_WORD_EDITS);
+	const sharesWord = edits?.some(e => e.kind === 'equal' && /\S/.test(a[e.old][0]));
+	if (!edits || !sharesWord) {
 		return { old: [], new: [] };
 	}
 	const oldRanges: Range[] = [];
@@ -235,18 +244,24 @@ function tidy(ranges: Range[], line: string, ignoreTrimWhitespace: boolean): Ran
 /**
  * The shortest edit script between two sequences, by Myers' algorithm — the
  * one `git diff` uses by default — after setting aside what they share at the
- * start and at the end.
+ * start and at the end. Undefined when it takes more than `maxEdits`.
  */
-function diffSequences(a: number[], b: number[]): Edit[] {
+function diffSequences(a: number[], b: number[]): Edit[];
+function diffSequences(a: number[], b: number[], maxEdits: number): Edit[] | undefined;
+function diffSequences(a: number[], b: number[], maxEdits = Infinity): Edit[] | undefined {
 	let start = 0;
 	while (start < a.length && start < b.length && a[start] === b[start]) { start++; }
 	let endA = a.length;
 	let endB = b.length;
 	while (endA > start && endB > start && a[endA - 1] === b[endB - 1]) { endA--; endB--; }
 
+	const middle = myers(a.slice(start, endA), b.slice(start, endB), maxEdits);
+	if (!middle) {
+		return undefined;
+	}
 	const edits: Edit[] = [];
 	for (let i = 0; i < start; i++) { edits.push({ kind: 'equal', old: i, new: i }); }
-	for (const e of myers(a.slice(start, endA), b.slice(start, endB))) {
+	for (const e of middle) {
 		edits.push(e.kind === 'equal' ? { kind: 'equal', old: e.old + start, new: e.new + start }
 			: e.kind === 'delete' ? { kind: 'delete', old: e.old + start } : { kind: 'insert', new: e.new + start });
 	}
@@ -254,7 +269,7 @@ function diffSequences(a: number[], b: number[]): Edit[] {
 	return edits;
 }
 
-function myers(a: number[], b: number[]): Edit[] {
+function myers(a: number[], b: number[], maxEdits: number): Edit[] | undefined {
 	const n = a.length;
 	const m = b.length;
 	const max = n + m;
@@ -264,6 +279,9 @@ function myers(a: number[], b: number[]): Edit[] {
 	const trace: Int32Array[] = [];
 	let found = max === 0;
 	for (let d = 0; d <= max && !found; d++) {
+		if (d > maxEdits) {
+			return undefined;
+		}
 		trace.push(v.slice(offset - d - 1, offset + d + 2));
 		for (let k = -d; k <= d; k += 2) {
 			let x = k === -d || (k !== d && v[offset + k - 1] < v[offset + k + 1])

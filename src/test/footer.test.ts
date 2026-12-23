@@ -32,3 +32,7 @@ test('reads the date region from macOS\'s AppleLocale, rg first', () => {
 	assert.equal(new Date(2026, 11, 10).toLocaleDateString(localeOfAppleLocale('en_US@rg=itzzzz')), '10/12/2026');
 	assert.equal(localeOfAppleLocale('!!'), undefined);
 });
+
+test('a </style> in the text cannot end the inline stylesheet', () => {
+	assert.equal(cssString('Fix </style> tag'), '"Fix \\3c /style> tag"');
+});

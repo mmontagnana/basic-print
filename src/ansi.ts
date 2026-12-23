@@ -128,57 +128,101 @@ function css(style: Style): string {
 	return rules.join('; ');
 }
 
-/**
- * A line as a terminal leaves it: a carriage return sends the cursor back to
- * the start, and what follows writes over what was there, as a progress bar
- * redraws itself. A last carriage return with nothing after it changes nothing.
- */
-function overwrite(line: string): string {
-	let shown = '';
-	for (const part of line.split('\r')) {
-		shown = part + shown.slice(part.length);
-	}
-	return shown;
+/** A character on a line of the terminal, and the inline CSS it was written with. */
+interface Cell {
+	char: string;
+	css: string;
 }
 
 /**
+ * A line as a terminal leaves it. A carriage return sends the cursor back to
+ * the start, and what follows writes over what was there, colours included, as
+ * a progress bar redraws itself; "erase line" clears the line, or its part
+ * before or after the cursor. A last carriage return with nothing after it
+ * changes nothing.
+ */
+class Line {
+	private cells: Cell[] = [];
+	private cursor = 0;
+
+	write(text: string, css: string): void {
+		for (const char of text) {
+			if (char === '\r') {
+				this.cursor = 0;
+				continue;
+			}
+			while (this.cells.length < this.cursor) {
+				this.cells.push({ char: ' ', css: '' });
+			}
+			this.cells[this.cursor++] = { char, css };
+		}
+	}
+
+	/** `ESC [ n K`: 0 from the cursor on, 1 up to the cursor, 2 the whole line. */
+	erase(mode: number): void {
+		if (mode === 0) {
+			this.cells.length = Math.min(this.cells.length, this.cursor);
+		} else if (mode === 1) {
+			for (let i = 0; i <= this.cursor && i < this.cells.length; i++) {
+				this.cells[i] = { char: ' ', css: '' };
+			}
+		} else if (mode === 2) {
+			this.cells = [];
+		}
+	}
+
+	/** The line, handed over in stretches of one style. */
+	flush(emit: (text: string, css: string) => void): void {
+		for (let i = 0; i < this.cells.length;) {
+			const { css } = this.cells[i];
+			let text = '';
+			for (; i < this.cells.length && this.cells[i].css === css; i++) {
+				text += this.cells[i].char;
+			}
+			emit(text, css);
+		}
+	}
+}
+
+// A colour or weight, "erase line", any other CSI or OSC sequence, a line break.
+const SEQUENCE = /\x1b\[([0-9;]*)m|\x1b\[([0-2]?)K|\x1b\[[0-9;?]*[A-Za-z]|\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)|\x1b[@-_]|\n/g;
+
+/**
  * Terminal output as HTML: text escaped, its colours and weights as spans
- * with inline styles. Other escape sequences — cursor moves, titles — are
- * dropped, carriage returns overwrite the line as they would on screen.
+ * with inline styles. Carriage returns and "erase line" act on the line as
+ * they would on screen; other escape sequences — cursor moves, titles — are
+ * dropped.
  */
 export function ansiToHtml(text: string): string {
-	const lines = text.replace(/\r\n/g, '\n').split('\n').map(overwrite);
-	let style: Style = {};
+	const source = text.replace(/\r+\n/g, '\n');
 	let html = '';
-	let open = false;
-	// SGR sequences change the style; any other CSI or OSC sequence is left out.
-	const pattern = /\x1b\[([0-9;]*)m|\x1b\[[0-9;?]*[A-Za-z]|\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)|\x1b[@-_]/g;
-	const source = lines.join('\n');
-	let last = 0;
-	const emit = (chunk: string) => {
-		if (chunk === '') {
-			return;
-		}
-		const rules = css(style);
-		if (rules && !open) {
-			html += `<span style="${rules}">`;
-			open = true;
+	let open = '';
+	const emit = (chunk: string, rules: string) => {
+		if (rules !== open) {
+			html += `${open ? '</span>' : ''}${rules ? `<span style="${rules}">` : ''}`;
+			open = rules;
 		}
 		html += escapeHtml(chunk);
 	};
-	for (const match of source.matchAll(pattern)) {
-		emit(source.slice(last, match.index));
-		last = match.index! + match[0].length;
-		if (match[1] !== undefined) {
-			const params = match[1] === '' ? [0] : match[1].split(';').map(p => (p === '' ? 0 : Number(p)));
-			const next = applySgr(style, params);
-			if (css(next) !== css(style) && open) {
-				html += '</span>';
-				open = false;
-			}
-			style = next;
+	let style: Style = {};
+	let rules = '';
+	let line = new Line();
+	let last = 0;
+	for (const match of source.matchAll(SEQUENCE)) {
+		line.write(source.slice(last, match.index), rules);
+		last = match.index + match[0].length;
+		if (match[0] === '\n') {
+			line.flush(emit);
+			line = new Line();
+			emit('\n', rules);
+		} else if (match[1] !== undefined) {
+			style = applySgr(style, match[1] === '' ? [0] : match[1].split(';').map(p => (p === '' ? 0 : Number(p))));
+			rules = css(style);
+		} else if (match[2] !== undefined) {
+			line.erase(Number(match[2] || 0));
 		}
 	}
-	emit(source.slice(last));
+	line.write(source.slice(last), rules);
+	line.flush(emit);
 	return open ? `${html}</span>` : html;
 }

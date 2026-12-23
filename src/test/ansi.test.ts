@@ -44,3 +44,21 @@ test('a carriage return writes over the line, as a progress bar does', () => {
 	assert.equal(ansiToHtml('long text\rshort'), 'shorttext');
 	assert.equal(ansiToHtml('kept\r\nnext'), 'kept\nnext');
 });
+
+test('a carriage return counts characters, not the codes that colour them', () => {
+	assert.equal(ansiToHtml(`${E}[32mDownloading 100%${E}[0m\rDone`), 'Done<span style="color: #107c10">loading 100%</span>');
+	assert.equal(ansiToHtml(`${E}[31mred${E}[0m\r${E}[34mb${E}[0m`),
+		'<span style="color: #0451a5">b</span><span style="color: #cd3131">ed</span>');
+});
+
+test('"erase line" clears the line, or its part before or after the cursor', () => {
+	assert.equal(ansiToHtml(`Downloading 100%\r${E}[KDone`), 'Done');
+	assert.equal(ansiToHtml(`Downloading 100%\r${E}[2KDone\nnext`), 'Done\nnext');
+	assert.equal(ansiToHtml(`${E}[2K\rDownloading\r${E}[0KDone`), 'Done');
+	assert.equal(ansiToHtml(`abc${E}[1Kd`), '   d');
+	assert.equal(ansiToHtml(`abc${E}[2Kd`), '   d');
+});
+
+test('a style runs on across lines in one span', () => {
+	assert.equal(ansiToHtml(`${E}[31ma\nb${E}[0m\nc`), '<span style="color: #cd3131">a\nb</span>\nc');
+});

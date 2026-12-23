@@ -98,3 +98,15 @@ test('pictures pasted into a cell are written into the page', () => {
 		'<img src="data:image/png;base64,AAAA" alt="x"><img src="attachment:gone.png">');
 	assert.equal(withAttachments('<img src="attachment:a.png">', undefined), '<img src="attachment:a.png">');
 });
+
+test('a pasted picture is found whatever its name: `&` as an entity, `%` escaped or not', () => {
+	const attachments = { 'a&b.png': { 'image/png': 'AAAA' }, '100%.png': { 'image/png': 'BBBB' } };
+	assert.equal(withAttachments('<img src="attachment:a&amp;b.png">', attachments), '<img src="data:image/png;base64,AAAA">');
+	assert.equal(withAttachments('<img src="attachment:100%25.png">', attachments), '<img src="data:image/png;base64,BBBB">');
+	assert.equal(withAttachments('<img src="attachment:100%.png">', attachments), '<img src="data:image/png;base64,BBBB">');
+});
+
+test('a page in a frame is said to be interactive: the printout does not load it', async () => {
+	assert.equal(await outputHtml(out({ 'text/html': '<div><iframe srcdoc="&lt;script&gt;map()&lt;/script&gt;"></iframe></div>', 'text/plain': '<folium.Map>' }), markdown),
+		'<p class="nb-note">Interactive output, not printable.</p>');
+});

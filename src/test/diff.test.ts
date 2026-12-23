@@ -159,3 +159,13 @@ test('the table: both numbers, the sign, the row\'s class, the gap', () => {
 	assert.match(html, /<tr class="ins"><td class="ln"><\/td><td class="ln">6<\/td><td class="sign">\+<\/td><td class="code">zy<\/td><\/tr>/);
 	assert.match(diffTable(rows, old, neu, false, 4), /<td colspan="2">/);
 });
+
+test('a line with too many changed words is changed as a whole, without looking for them', () => {
+	const line = (name: string) => Array.from({ length: 20000 }, (_, i) => `${name}${i}`).join(';');
+	const [a, b] = [line('x'), line('y')];
+	assert.deepEqual(changedWords(a, b), { old: [], new: [] });
+	assert.deepEqual(diffRows([a], [b], ALL), [{ kind: 'delete', old: 0 }, { kind: 'insert', new: 0 }]);
+	// A few changes in a line as long are still marked.
+	const c = a.replace('x700;', 'z;');
+	assert.deepEqual(changedWords(a, c).new, [{ start: a.indexOf('x700;'), end: a.indexOf('x700;') + 1 }]);
+});

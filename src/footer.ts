@@ -26,9 +26,12 @@ export function footerCss(mode: string, file: string, date: string): string {
 	return `@page { @bottom-center { content: ${PAGE}; } }`;
 }
 
-/** Text as a CSS string, quotes, backslashes and line breaks escaped. */
+/**
+ * Text as a CSS string, quotes, backslashes and line breaks escaped; `<` too,
+ * the stylesheet being inline: a `</style>` in a commit's message would end it.
+ */
 export function cssString(text: string): string {
-	return `"${text.replace(/[\\"]/g, '\\$&').replace(/\r\n|\r|\n/g, '\\A ')}"`;
+	return `"${text.replace(/[\\"]/g, '\\$&').replace(/\r\n|\r|\n/g, '\\A ').replace(/</g, '\\3c ')}"`;
 }
 
 /** A path cut at the start to `max` characters, at a folder if it can: `…/docs/guida.md`. */

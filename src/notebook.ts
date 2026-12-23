@@ -1,4 +1,4 @@
-import { dataUrl } from './images';
+import { dataUrl, decodeEntities } from './images';
 import { ansiToHtml } from './ansi';
 import { escapeHtml } from './html';
 import { transformMermaid } from './mermaid';
@@ -107,6 +107,10 @@ export async function outputHtml(output: NotebookOutput, markdown: (text: string
 	}
 	if (item('text/html')) {
 		const html = withoutScripts(text('text/html'));
+		// A map, a video, a chart in a frame: another page, which the printout does not load.
+		if (/<iframe\b/i.test(html)) {
+			return NOT_PRINTABLE;
+		}
 		if (hasContent(html)) {
 			return `<div class="nb-html">${html}</div>`;
 		}
@@ -161,8 +165,9 @@ function imageHtml(mime: string, data: Uint8Array, metadata: unknown): string {
 
 /**
  * HTML from an output with its scripts and event handlers taken out: on paper
- * nothing is interactive, and the page should not run code a notebook from
- * anywhere carries. Not a sanitiser, only what a library's output would hold.
+ * nothing is interactive, and what is left tells whether there is anything to
+ * print. Not a sanitiser: what keeps a notebook's code from running is the
+ * page's Content-Security-Policy, in html.ts.
  */
 export function withoutScripts(html: string): string {
 	return html
@@ -173,7 +178,7 @@ export function withoutScripts(html: string): string {
 
 /** Whether HTML would show anything once its scripts are gone: text, or a picture or table. */
 function hasContent(html: string): boolean {
-	return /<(img|svg|table|canvas|video|iframe)\b/i.test(html)
+	return /<(img|svg|table|canvas|video)\b/i.test(html)
 		|| html.replace(/<style\b[\s\S]*?<\/style\s*>/gi, '').replace(/<[^>]*>/g, '').trim() !== '';
 }
 
@@ -186,8 +191,17 @@ export function withAttachments(html: string, attachments: NotebookCell['attachm
 		return html;
 	}
 	return html.replace(/(<img\b[^>]*?\ssrc=)(["'])attachment:(.*?)\2/gi, (whole, start: string, quote: string, name: string) => {
-		const file = attachments[decodeURIComponent(name)];
+		const file = attachments[decodeUrl(decodeEntities(name))] ?? attachments[decodeEntities(name)];
 		const mime = file && Object.keys(file)[0];
 		return mime ? `${start}${quote}data:${mime};base64,${file[mime]}${quote}` : whole;
 	});
+}
+
+/** A `%` written by hand need not start an escape: the text is then taken as it is. */
+function decodeUrl(text: string): string {
+	try {
+		return decodeURIComponent(text);
+	} catch {
+		return text;
+	}
 }

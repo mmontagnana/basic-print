@@ -5,3 +5,4 @@ out/
 .DS_Store
 preview.html
 media/mermaid.min.js
+__pycache__/

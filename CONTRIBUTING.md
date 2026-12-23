@@ -73,8 +73,9 @@ and the alert rewrite, whose fixtures are verbatim renderer output, not
 invented markup; then the CSV reader and table, CSV and Markdown source,
 formulas in it as the editor finds and colours them, the KaTeX stylesheet, the
 Mermaid block rewrite, the notebook layout and its outputs, terminal colours,
-the line and word diff, the colour theme reader, the footer and its date, and
-the pictures written into the page for remote documents.
+the line and word diff, the colour theme reader, the footer and its date, the
+pictures written into the page for remote documents, and which scripts the page
+lets run.
 
 ## Stylesheets
 

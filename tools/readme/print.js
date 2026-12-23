@@ -21,8 +21,8 @@ exports.run = async function () {
 	await open('orders.csv');
 	await print('basicprint.print');
 	const editor = await open('src/diff.ts');
-	// Lines 257–299, the function myers().
-	editor.selection = new vscode.Selection(256, 0, 298, editor.document.lineAt(298).text.length);
+	// Lines 272–317, the function myers().
+	editor.selection = new vscode.Selection(271, 0, 316, editor.document.lineAt(316).text.length);
 	await print('basicprint.printSelection');
 	await vscode.commands.executeCommand('vscode.diff', vscode.Uri.file(process.env.BP_OLD),
 		vscode.Uri.joinPath(folder, 'src/open.ts'), 'open.ts (0.19.0 ↔ 0.19.1)');

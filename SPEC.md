@@ -204,12 +204,18 @@ differently:
   shape the user actually prints from.
 - **Open Preview** produces a webview panel, `TabInputWebview`, whose tab carries
   no URI. Run the built-in `markdown.showSource`: it opens the previewed file,
-  which then becomes the active editor.
+  which then becomes the active editor. What may be selected there is not
+  looked at: from a preview, the whole document prints.
+
+What is selected in a preview, or in the Markdown Editor, prints alone in
+neither: VS Code tells no other extension (read in 1.151's markdown extension;
+a script contributed to the preview could tell the right-click menu, but not the
+Command Palette, and the Markdown Editor takes none).
 
 Match the view type on `/markdown/i` rather than one exact string: webview panels
 are reported as `mainThreadWebview-<viewType>`, and the preview need not be the
 built-in one. A preview leaves no editor to read the tab size from, so fall back
-to the `editor.tabSize` setting for that document.
+to the `editor.tabSize` setting for that document and its language.
 
 Anything else keeps the "no active editor" warning, which names the view type of
 the offending tab so an unsupported preview can be identified rather than
@@ -365,7 +371,9 @@ extension's API (`getAPI(1)`) gives the whole list for them:
 missing from the tab, added (`INDEX_ADDED`, `UNTRACKED`, `INTENT_TO_ADD`) or
 deleted (`INDEX_DELETED`, `DELETED`), joins it with one side, built with
 `toGitUri`, and the list is sorted by path. Any failure leaves the tab's list as
-it was. A diff from another provider, a pull request's, still lacks them. A
+it was. A diff from another provider, a pull request's, still lacks them; and one
+of added and deleted files only arrives empty, Git's too, with no `git:` URI to
+ask from: a message says so. A
 file `openTextDocument` refuses, a binary one, prints a line saying so.
 Each section carries its own tab size; the page heading is the tab's label,
 `923a40b - message`.
@@ -381,11 +389,14 @@ Each section carries its own tab size; the page heading is the tab's label,
   one, as in VS Code's inline view. Old and new lines are paired for their word
   highlights by similarity, not position: the pairs, in order, sharing the most
   words, a pair needing a third of its words in common — so a line kept below an
-  inserted one still finds its counterpart. A block over 2,500 pairs is paired
-  in order.
+  inserted one still finds its counterpart. A block over 2,500 pairs, or over
+  2 million characters to compare, is paired in order.
 - **Words.** Tokens are words, runs of blanks and single characters, diffed with
   the same algorithm; ranges a blank or one character apart are joined. Two lines
-  sharing no word get none: the line's colour says it. Blanks at the ends are not
+  sharing no word get none: the line's colour says it. So do two more than
+  4,000 edits apart (`MAX_WORD_EDITS`): the memory grows with the square of the
+  edits, and 450 KB of minified JavaScript with every name changed took 5 GB
+  and 19 s, now 0.3 s. Blanks at the ends are not
   marked when they do not count. `markRanges` wraps the ranges' characters in
   `diff-del` / `diff-ins` spans over the highlighted HTML, counting an entity as
   one character, closing and reopening the span around the highlighter's tags.
@@ -438,10 +449,10 @@ does:
   so an SVG's styles and ids stay its own; at the size Jupyter gives), then
   HTML, then Markdown, LaTeX (through the renderer, wrapped in `$$` when it has
   no dollars), JSON, text. A picture comes before HTML, which may need scripts
-  that do not run here. HTML loses its scripts and event handlers: nothing on
-  paper is interactive, and a notebook from anywhere should not run code in the
-  page. When nothing is left of it, the next form is printed. A widget
-  (`application/vnd.jupyter.widget-view+json`), or an output with nothing
+  that do not run here. HTML loses its scripts and event handlers, which would
+  not run anyway (see Step 2): when nothing is left of it, the next form is
+  printed. A widget (`application/vnd.jupyter.widget-view+json`), HTML with an
+  `<iframe>`, as a Folium map's, or an output with nothing
   static at all, prints "Interactive output, not printable."
 - **Terminal text.** Streams, tracebacks and plain text go through `ansi.ts`,
   pure and unit-tested: colours and weights as spans, in the sixteen colours of
@@ -449,9 +460,9 @@ does:
   256-colour and true-colour codes IPython's tracebacks use; backgrounds two
   thirds of the way to white, since IPython marks the failing call in yellow
   (#949800) and the grey on it would not read on paper. A carriage return
-  writes over the line, as a progress bar redraws itself; other escape
-  sequences are dropped. Outputs are printed whole, however long:
-  `notebook.output.textLineLimit` is the screen's.
+  writes over the line, colours included, and "erase line" (`ESC [ K`) clears
+  it, as a progress bar redraws itself; other escape sequences are dropped. Outputs
+  are printed whole, however long: `notebook.output.textLineLimit` is the screen's.
 
 The text is set as Markdown is, at `basicprint.markdownFontSize`, code two
 points under it; `basicprint.stylesheetPath` applies. `media/notebook.css`
@@ -461,7 +472,7 @@ adds the box, the counts, the outputs, and rules pandas tables, whose
 `Print Source` prints the cells without their outputs, the heading saying so.
 Several cells selected print by themselves, as several lines do in a text
 editor, the heading counting them (`3 of 17 cells`); `Print Selection` prints
-the selected cells, even one.
+the selected cells, even one, and `Print Selection Source` without outputs.
 
 ## Line numbers
 
@@ -515,9 +526,18 @@ Build a complete HTML document:
 
 - `<!DOCTYPE html>` + `<html>` / `<head>` / `<body>`.
 - `<meta charset="utf-8">`.
+- A `Content-Security-Policy` in a `<meta>`, before anything of the document's:
+  only the scripts carrying this printout's nonce run, which are ours (Mermaid,
+  the fitting of formulas, the turning of the paper, the links to headings, the
+  automatic print). A `<script>`, an `onerror` or a `javascript:` link in a Markdown file
+  or a notebook does not, and frames and plug-ins are not loaded: printing the
+  README of a repo from anywhere must not run its code, and VS Code's preview
+  does not either. Styles and pictures are not restricted.
 - `<base href="file:///<absolute-path-to-the-document-folder>/">` — required, or
   relative image paths in Markdown will not resolve from the temp location.
-  Percent-encode the path; folder names may contain spaces.
+  Percent-encode the path; folder names may contain spaces. It turns `#heading`
+  links into links to the folder: a script follows them in the page. In the PDF
+  they work as they are.
 - `<title>` set to the document's basename.
 - A `<style>` block with the print stylesheet contents, inlined rather than
   linked (avoids a second file and a second base-path problem).
@@ -577,11 +597,15 @@ Commands:
 | `basicprint.print`        | `Print`            |
 | `basicprint.printSelection` | `Print Selection` |
 | `basicprint.printSource`  | `Print Source`     |
+| `basicprint.printSelectionSource` | `Print Selection Source` |
 | `basicprint.printFiles`   | `Print`            |
 | `basicprint.printFilesSource` | `Print Source` |
+| `basicprint.printCells`   | `Print Selection`  |
+| `basicprint.printCellsSource` | `Print Selection Source` |
 
-The last two are the Explorer's, hidden from the Command Palette (`when:
-false` under `commandPalette`). They are separate commands because a menu
+The last two are for the menu of a notebook's cells (see below), the two before the
+Explorer's, all four hidden from the Command Palette (`when: false` under
+`commandPalette`). The Explorer's are separate commands because a menu
 passes its command the resource: the toolbar button would hand
 `basicprint.print` the file of the tab, and the code would have to tell a
 click in the Explorer from one on the toolbar. Here the arguments are the
@@ -631,8 +655,33 @@ printout to the next.
 A single toolbar button is enough: `basicprint.print` should print the selection
 when a multi-line selection exists in the active editor, and the whole document
 otherwise.
-`basicprint.printSelection` exists so the action can be bound to a key and placed in
-the context menu explicitly.
+A key bound to it does the same: one is enough.
+
+The names say what prints: `Print` and `Print Source` with nothing selected,
+`Print Selection` and `Print Selection Source` with something, in the context menu
+and in the Command Palette alike, by `when` clauses, since a command's title cannot
+change. So the source of a selection has a command of its own. The two with
+"Selection" in their name print a selection or nothing: with none, or run by a key from a
+preview, a diff, a picture or a PDF, a message says so. A selection is:
+
+- in a text editor, any text (`editorHasSelection`), though the toolbar button and a key
+  on `Print` ignore one within a line: a word is often left selected by chance;
+- in a notebook, several cells. Text selected in a cell does not count. VS Code has no
+  context key for the number of cells selected (1.151), so the extension sets one,
+  `basicprint.severalCells`, as the selection changes, and starts with a notebook
+  for it (`onNotebook:*`), not with its first printout. A right click on a
+  cell's code or on its Markdown text selects that cell alone before the menu
+  opens (1.151), so the extension remembers the several cells selected until
+  then, and the menu prints them, if the cell clicked is one of them. By
+  commands of its own, `basicprint.printCells` and `basicprint.printCellsSource`:
+  from the Command Palette or a key, the one cell selected is the one to print,
+  and the menu over Markdown text passes its command nothing to tell the two apart. In the Command Palette
+  a notebook has all four commands, one cell being always selected: the way to
+  print just one;
+- in a diff, nothing: it prints whole.
+
+`Print Source` and `Print Selection Source` are offered where they differ from
+the other two, on Markdown, CSV and notebooks.
 
 Menus:
 
@@ -652,16 +701,15 @@ Menus:
   the image preview's from 1.151's, where it became part of VS Code itself.
   A PDF — VS Code's own `vscode.pdfPreview` custom editor, new in 1.149, another
   extension's, or the "file is binary" notice — is not rendered: the file on disk
-  goes to `basicprint.browserPath` as it is, whichever of the three commands is
-  run, since a PDF needs nothing to be printable.
+  goes to `basicprint.browserPath` as it is, `Print` or `Print Source`,
+  since a PDF needs nothing to be printable.
   The icon is a pair of shipped SVGs, light and dark: VS Code 1.134 has no
   `printer` or `print` codicon, and `$(printer)` renders as an empty square.
 - `notebook/cell/title` — a notebook cell's right-click menu, on its margin or
   around its editor, which is also the cell toolbar's `…` menu (VS Code 1.151
-  shows it for both): `basicprint.print` and `basicprint.printSource`, in
-  `9_print`, out of the `navigation` group, which would put them on the
-  toolbar. No `Print Selection`: no context key tells one selected cell from
-  several, and `Print` already prints several by themselves.
+  shows it for both): `Print` and `Print Source`, or, with
+  `basicprint.severalCells`, the two for a selection, in `9_print`, out of the
+  `navigation` group, which would put them on the toolbar.
 - `webview/context` — the preview's own right-click menu, which the editor menus
   never reach: `basicprint.print` and `basicprint.printSource`, on `webviewId`.
   Verified against the built-in extension's manifest on 1.134, which contributes
@@ -673,19 +721,16 @@ Menus:
   inside `9_cutcopypaste`: groups are ordered lexically, so `9_print` falls
   between Paste and Command Palette, and a group boundary is where VS Code draws
   a separator. Sharing `9_cutcopypaste` put the entries flush against Paste with
-  no rule above them. The first two commands are contributed with complementary
-  `when` clauses — `basicprint.print` when `!editorHasSelection`,
-  `basicprint.printSelection` when `editorHasSelection` — so exactly one of them
-  is always in the menu and neither is ambiguous. `basicprint.printSource` sits
-  below them, on Markdown and CSV files: `editorLangId == markdown`, a
-  `editorLangId` starting with `csv`/`tsv`, or a `resourceExtname` of `.csv`,
-  `.tsv`, `.tab` or `.psv`; and in a notebook's cells (`activeEditor ==
-  workbench.editor.notebook`). With a multi-line selection
-  it prints the same chunk as `Print Selection` — it does not ask for the
-  selection, but `targetOfEditor` hands it one anyway — only as source instead
-  of rendered, so the two entries side by side are near-duplicates in scope if
-  not in output. Kept in the menu regardless: hiding it on `editorHasSelection`
-  was tried and rolled back.
+  no rule above them. The four commands are contributed with complementary
+  `when` clauses, so that either the pair for the whole or the pair for the
+  selection is there, never both. The two for source are on Markdown and CSV
+  files: `editorLangId == markdown`, a `editorLangId` starting with `csv`/`tsv`, or a `resourceExtname`
+  of `.csv`, `.tsv`, `.tab` or `.psv`; and in a notebook's cells (`activeEditor
+  == workbench.editor.notebook`). In a diff (`isInDiffEditor`) the pair for the
+  whole, whatever is selected. Hiding `Print Source` with a selection, with
+  nothing in its place, was tried before 1.0 and rolled back.
+- `commandPalette` — the same clauses, but in a notebook all four, and in a
+  Markdown preview and the Markdown Editor `Print` and `Print Source`.
 - `explorer/context` — `basicprint.printFiles` on files, not folders
   (`!explorerResourceIsFolder`), and `basicprint.printFilesSource` on Markdown,
   CSV and `.ipynb`, by `resourceLangId` and `resourceExtname` as in the editor menu. In
@@ -765,7 +810,7 @@ copy of KaTeX of its own, and no other math renderer (MathJax).
   stop and explain why before adding it. A dev dependency for the unit tests is
   fine.
 - Keep it small and flat: `extension.ts` (commands and wiring), `render.ts` (the
-  renderer, for Markdown and highlighting), `html.ts` (step 2), `open.ts` (step
+  renderer, for Markdown and highlighting), `html.ts` (step 2, tested), `open.ts` (step
   3, and the temp files), and beside them, each pure and tested unless noted:
   `lines.ts` (the splitter), `alerts.ts` (the alert rewrite), `mermaid.ts` (the
   diagram blocks and their script), `katex.ts` (formulas: the stylesheet and the
@@ -948,6 +993,9 @@ preview:
    paragraph. The section after `<div class="page-break"></div>` starts a new
    page.
 5. Accented text renders correctly — confirms the charset declaration.
+   With three lines selected, the right-click menu and the Command Palette offer
+   `Print Selection` and `Print Selection Source` in place of `Print` and
+   `Print Source`; the preview, to the side too, offers the latter two and prints whole.
 
 **Code** (`samples/code.ts`, `samples/unknown.zzz`)
 
@@ -1014,7 +1062,8 @@ preview:
     formula, "Interactive output, not printable." for the slider, a progress
     bar at 100% only; no "A script added this line" under
     the table, which VS Code shows. `Print Source`
-    leaves the outputs out; several cells selected print alone. The toolbar
+    leaves the outputs out; several cells selected print alone, the menu saying
+    `Print Selection` and `Print Selection Source`. The toolbar
     button is there on the notebook; from the Explorer the `.ipynb` prints the
     same, not as JSON.
 

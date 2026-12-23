@@ -1,5 +1,31 @@
 # Changelog
 
+## 1.1.0
+
+### New
+
+- `Print Selection Source`: prints the selected lines of a Markdown or CSV file as source, or the selected cells of a notebook without their outputs. `Print Source` did it before, under the same name as for the whole file.
+
+### Changed
+
+- With something selected, the right-click menu and the Command Palette offer `Print Selection` and `Print Selection Source`; with nothing, `Print` and `Print Source`. Before, `Print Source` was there either way, and the Command Palette listed every command.
+- In a notebook, the right-click menu offers the two for a selection when several cells are selected. Text selected in a cell no longer counts: the menu said `Print Selection`, and printed the whole cell. To print one cell, `Print Selection` is in the Command Palette.
+- `Print Selection` prints a selection or nothing, and says so. Before, with nothing selected, it printed the whole file.
+- In a diff, which always prints whole, the menu says `Print` even with text selected.
+- A page in a frame, such as a map or a video, is no longer loaded: in a notebook it prints as "Interactive output, not printable.", in Markdown it is left out.
+
+### Fixed
+
+- Scripts in a Markdown file or in a notebook ran in the browser. Now none does, as in VS Code's preview.
+- From a Markdown preview opened to the side, only the lines selected in the text editor printed. Now the whole document does.
+- A diff with a very long line rewritten, such as minified JavaScript, could take many seconds and all the memory. Past 4,000 changed words, the line is marked as changed as a whole.
+- The tab size set for one language, such as `"[typescript]"`, was ignored when printing from the Explorer, from a preview and in a multi-file diff.
+- A multi-file diff of only added or deleted files said "No changes to print". Now it says that they cannot be printed from there, and what to do.
+- With `basicprint.footer` set to `full`, a `</style>` in a commit's message broke the page of its diff.
+- In the outputs of a notebook, a progress bar in colour, or one that erases its line, could print over leftovers of the line before.
+- A picture pasted into a notebook did not print with `&` in its name, and a `%` in its name could stop the whole printout.
+- On the page in the browser, a link to a heading opened the document's folder. Now it goes to the heading.
+
 ## 1.0.2
 
 ### Fixed

@@ -52,7 +52,8 @@ export async function inlineImages(html: string, load: (src: string) => Promise<
 	});
 }
 
-function decodeEntities(text: string): string {
+/** The text of an attribute the Markdown renderer wrote. */
+export function decodeEntities(text: string): string {
 	return text.replace(/&(amp|quot|#39|lt|gt);/g, (_, name: string) =>
 		({ amp: '&', quot: '"', '#39': "'", lt: '<', gt: '>' })[name]!);
 }
