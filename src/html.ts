@@ -20,6 +20,11 @@ export function escapeHtml(text: string): string {
 		.replace(/"/g, '&quot;');
 }
 
+/** The line at the top of a file, its path, or nothing. */
+export function headingHtml(heading: string | undefined): string {
+	return heading ? `<header class="basicprint-header">${escapeHtml(heading)}</header>\n` : '';
+}
+
 /**
  * Follows a link to a heading in the page: the `<base>` would have it open the
  * document's folder instead. The links themselves stay as written, for the PDF,
@@ -49,9 +54,6 @@ export function buildDocument(doc: PrintDocument): string {
 	const trusted = (scripts: string) => scripts.replace(/<script\b/g, `<script nonce="${nonce}"`);
 	// The <base> is what makes relative images resolve: the page itself lives in
 	// the temp directory, far from the folder its paths are written against.
-	const heading = doc.heading
-		? `<header class="basicprint-header">${escapeHtml(doc.heading)}</header>\n`
-		: '';
 	// On load, not on parse: the print dialog freezes the page as it stands, and
 	// an image that has not arrived yet would be missing from the paper.
 	// A page with diagrams sets basicprintReady, and they are drawn after load.
@@ -70,7 +72,7 @@ export function buildDocument(doc: PrintDocument): string {
 ${doc.styles.map(css => `<style>\n${css}\n</style>`).join('\n')}
 </head>
 <body>
-${heading}${doc.body}${trusted(anchors + scripts + autoPrint)}
+${headingHtml(doc.heading)}${doc.body}${trusted(anchors + scripts + autoPrint)}
 </body>
 </html>
 `;

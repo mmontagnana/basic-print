@@ -151,7 +151,8 @@ Mermaid caps each drawing, inline, at its natural width: `mermaid.css` must not
 override that, or a narrow diagram is blown up to the column width. It only
 caps the height on paper and keeps a diagram from breaking across pages. The cap
 is a page less 7em — `100vh`, which on paper is the page inside its margins,
-whatever paper the print dialog has chosen — room for the heading that introduces the diagram:
+whatever paper the print dialog has chosen (but see Several files as one
+printout) — room for the heading that introduces the diagram:
 headings are kept with what follows, and a heading and a diagram taller than a
 page together overflow by a sliver, which pushes a `<div class="page-break">`
 after the diagram one page further and leaves a page all but blank. A forced
@@ -551,6 +552,59 @@ counted), or for a notebook the cells, `3 of 17 cells`; with the setting off,
 a selection still gets that part alone, so that the page is not taken for the
 whole file.
 
+### Several files as one printout
+
+`Print Together` in the Explorer (`together.ts`, `media/files.css`). Every file
+is prepared as it would be alone, a `PrintPart`, and the page is put together
+from one part or many by the same code (`openPrintout`). With many, each is a
+`<section class="basicprint-file">` with its heading and a `page` name of its
+own, so that:
+
+- each file starts on a new page. Not one after the other on the same page: a
+  table turned landscape and an `h1` would start a page anyway, and where files
+  start would be hard to foresee;
+- `@page <name>` turns that file's pages only, and puts its path in the
+  footer, `counter(page)` running on through all of them (Edge 159);
+- sizes and tab width, `:root` variables when printing one file, are set on the
+  section. The text size alone is the page's, so the paths are all set alike.
+
+The files share one page, and what each could take for granted alone is seen to:
+
+- **Paths and ids**, in Markdown and notebooks. There is one `<base>`: relative
+  pictures and links are written absolute, from each file's folder. An id an
+  earlier file has used is renamed, with the links to it, so that `#setup`
+  goes to its own file's heading. Raw HTML left open at the end of a file, a
+  comment, a `<b>`, is closed: a comment would swallow the files after it.
+- **Orientation.** Landscape pages among portrait ones come out right in the PDF
+  Edge makes, but its print dialog's preview gives every page the shape of the
+  first and shows them squeezed (Edge 159): it looks broken before it is
+  printed. So the paper stays portrait and what is on it is turned, its top to
+  the left (`TURN_SCRIPT`): a picture by itself, with a `transform`, the path
+  and the footer staying upright; a wide table's pages whole, footer included,
+  with `size: landscape; page-orientation: rotate-left`, since a table turned
+  by itself could not run over several pages. The price is a PDF with sideways
+  pages on screen. With Landscape chosen in the dialog nothing is turned, and
+  when every file is landscape the paper is, as for one file. A script decides,
+  a picture's size being known only once it has loaded.
+- **Heights.** On paper `100vh` is the height of the *first* page, whatever the
+  orientation of the one being printed. `--basicprint-page-height` is
+  `100vw + 100vh - 100cqi` instead, the section being a container: turning the
+  paper leaves width plus height as it was, margins included.
+- **Widths.** Edge scales a printout down for what is wider than the page, to
+  two thirds at most, and scales all of it: a CSV of forty columns printed the
+  source beside it on 4 pages instead of 6. So a section clips what sticks out,
+  and is scaled by itself, with `zoom`, in the same measure, from the width a
+  script finds it needs. Files print the size they do alone, but for some
+  0.3% with formulas, which Edge shrinks by that much.
+- **Equation numbers** start from (1) in each file: each section is their scope.
+- **Stylesheet, colours, scripts** are one for the page. With a Markdown file or
+  a notebook among the files, `basicprint.stylesheetPath` applies to all of
+  them. A `<style>` in a Markdown file reaches the others too: left so.
+
+A PDF opens on its own, after the page, and a notification says so. A file that
+cannot be read is named, and the others print. The title, so the name of the
+PDF, is `a.md and 2 more`. `Print Together` has no variant for source.
+
 ## Step 3 — Opening
 
 Write to `path.join(os.tmpdir(), <basename>-<timestamp>.html)`.
@@ -600,11 +654,12 @@ Commands:
 | `basicprint.printSelectionSource` | `Print Selection Source` |
 | `basicprint.printFiles`   | `Print`            |
 | `basicprint.printFilesSource` | `Print Source` |
+| `basicprint.printFilesTogether` | `Print Together` |
 | `basicprint.printCells`   | `Print Selection`  |
 | `basicprint.printCellsSource` | `Print Selection Source` |
 
-The last two are for the menu of a notebook's cells (see below), the two before the
-Explorer's, all four hidden from the Command Palette (`when: false` under
+The last two are for the menu of a notebook's cells (see below), the three before the
+Explorer's, all five hidden from the Command Palette (`when: false` under
 `commandPalette`). The Explorer's are separate commands because a menu
 passes its command the resource: the toolbar button would hand
 `basicprint.print` the file of the tab, and the code would have to tell a
@@ -617,6 +672,11 @@ A PDF goes to the browser as from its preview, a picture prints as from its
 preview (see Pictures). A folder in the selection is passed over; a file
 VS Code will not open as text (an archive) is reported by name, with VS Code's reason less the URI it repeats, and the
 others print. Past ten files a modal asks first, each being a browser tab.
+The selection comes in the order of the clicks when made with Cmd, whichever
+file the menu is opened on, and from the top down with Shift; with the two
+mixed, a file can come twice, so repeats are dropped (undocumented; verified on
+VS Code 1.151). `basicprint.printFilesTogether` makes one printout of it: see
+Several files as one printout.
 
 Pictures — the extensions `images.ts` knows: PNG, JPEG, GIF, WebP, AVIF,
 BMP, ICO, SVG — print on a page of their own (`image.ts`, `media/image.css`):
@@ -732,7 +792,8 @@ Menus:
 - `commandPalette` — the same clauses, but in a notebook all four, and in a
   Markdown preview and the Markdown Editor `Print` and `Print Source`.
 - `explorer/context` — `basicprint.printFiles` on files, not folders
-  (`!explorerResourceIsFolder`), and `basicprint.printFilesSource` on Markdown,
+  (`!explorerResourceIsFolder`), `basicprint.printFilesTogether` below it with
+  several selected (`listMultiSelection`), and `basicprint.printFilesSource` on Markdown,
   CSV and `.ipynb`, by `resourceLangId` and `resourceExtname` as in the editor menu. In
   `9_print` as there: the Explorer's own groups end at `7_modification`, so the
   entries come last, under a separator, after Rename and Delete, where they
@@ -742,7 +803,7 @@ Configuration:
 
 | key | type | default | description |
 | --- | ---- | ------- | ----------- |
-| `basicprint.stylesheetPath` | string | `""` | Absolute path to a CSS file used for printing Markdown and notebooks. Empty means the bundled default. |
+| `basicprint.stylesheetPath` | string | `""` | Absolute path to a CSS file used for printing Markdown and notebooks, and the files printed together with them. Empty means the bundled default. |
 | `basicprint.browserPath` | string | `""` | macOS application name or path used to open the print preview. Empty means the system default browser, or, when that is Safari, the first Chromium-based browser installed (see Step 3). |
 | `basicprint.lineNumbers` | boolean | `true` | Show line numbers when printing source code. Notebook cells follow `notebook.lineNumbers`. |
 | `basicprint.lineSpacing` | string | `normal` | Room to write below each line of printed code: `normal`, `double` (one empty line, 1.45em), `triple` (two), as `--md-code-line-gap`, a padding below each row of the code table, or below each line of plain code, which `codeTable` writes as a block per line for it (a line with no text, a comment's empty span included, keeping its height). The line height stays: a wrapped line's rows stay together, room below the line only. Rendered Markdown, CSV tables and notebook outputs keep theirs. |
@@ -775,9 +836,9 @@ which the Agents window lacks.
 Explicitly out of scope. Do not implement these, and do not add dependencies to
 support them:
 
-- Printing folders, or several files as one printout: the Explorer's `Print`
-  prints each file of a selection on its own and passes folders over, so no
-  include/exclude glob lists. No binary-file detection of its own either:
+- Printing folders: the Explorer's commands print the files of a selection and
+  pass folders over, so no include/exclude glob lists. Nor PDFs in one printout
+  with other files: the browser's own viewer prints them. No binary-file detection of its own either:
   VS Code's refusal to open a file as text is what is reported.
 - Diagram rendering other than Mermaid (PlantUML, Kroki).
 - Running notebooks, or drawing their interactive outputs (widgets, Plotly,
@@ -1052,6 +1113,14 @@ preview:
     a selection of several opens one browser tab each; an image among them
     prints on a page of its own, a screenshot on landscape paper, `foo.png`
     upright at its own size, one from the Desktop with no request for access; an archive gives an error naming it, and the others print.
+    With several files selected, `Print Together` is there too, below `Print`:
+    `markdown.md`, a wide CSV, a screenshot, `math.md`, `code.ts` and a PDF,
+    clicked with Cmd in another order than the Explorer's, open one tab, in
+    the order of the clicks, and the PDF on its own, a notification saying so.
+    In the print dialog each file starts a page under its path, nothing is
+    squeezed, the CSV's pages are turned to the left whole and the screenshot
+    by itself, over an upright footer, the page numbers run on, equations start from (1), and
+    with `basicprint.footer` `full` each page names its own file.
 
 **Notebooks** (`samples/notebook.ipynb`)
 

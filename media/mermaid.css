@@ -30,6 +30,6 @@
    included, one page further and leaving a page all but blank. */
 @media print {
   .mermaid svg {
-    max-height: calc(100vh - 7em);
+    max-height: calc(var(--basicprint-page-height, 100vh) - 7em);  /* set in files.css */
   }
 }

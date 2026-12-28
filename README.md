@@ -45,6 +45,14 @@ too. A diff and a Markdown preview always print whole. In the Explorer, right-cl
 a selection of several, and choose `Print`: each prints in a browser tab of its
 own, without being opened in VS Code; past ten files at once, it asks first.
 
+`Print Together`, in the same menu when several files are selected, makes one
+printout of them: each file starts on a new page, under its path, and the page
+numbers run on to the end. Files print in the order you `Cmd`-click them, or
+from the top down when you select them with `Shift`. Markdown, CSV, source
+code, notebooks and pictures go together; PDFs open on their own. Among
+portrait pages, a wide table or picture prints sideways, so that every sheet
+stays portrait.
+
 Pages open in the default browser, unless it is Safari: then in the first
 Chromium-based browser installed (Chrome, Edge, Brave, Arc, Dia, Vivaldi,
 Opera, Comet or Chromium), and a notification says so once. Safari leaves out
@@ -208,8 +216,8 @@ a Markdown file shows from the web.
 
 ## Not supported
 
-Windows and Linux, for now. Printing a folder, or several files as one
-printout. Diagrams other than Mermaid, such as PlantUML. Running notebooks, or
+Windows and Linux, for now. Printing a folder. PDFs in one printout with other
+files. Diagrams other than Mermaid, such as PlantUML. Running notebooks, or
 drawing their interactive outputs. Codespaces in a web browser. Dark colours:
 paper is white, so printouts follow a light colour theme even when the editor
 shows a dark one.

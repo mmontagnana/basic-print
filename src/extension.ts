@@ -15,6 +15,7 @@ import { NotebookCell, notebookHtml } from './notebook';
 import { cleanOldTempFiles, openForPrinting, openInBrowser, openPdfCopy, rememberNoticesIn } from './open';
 import { codeTable, highlightLines, renderCode, renderMarkdown } from './render';
 import { splitHighlightedLines } from './lines';
+import { closeOpenTags, FILES_SCRIPT, pageName, PrintPart, TEXT_SIZE, togetherBody, togetherTitle, TURN_SCRIPT } from './together';
 import { diffColorsCss, highlightCss, loadTheme, mermaidThemeVariables } from './theme';
 
 /** What is to be printed: a document, and optionally one range of it. */
@@ -73,7 +74,7 @@ export function activate(context: vscode.ExtensionContext) {
 			}
 			const image = activeImage();
 			if (image) {
-				await printImage(context, image);
+				await openPrintout(context, [await imagePart(context, image)]);
 				return;
 			}
 			// A diff prints as a diff, whichever side has the focus.
@@ -89,7 +90,7 @@ export function activate(context: vscode.ExtensionContext) {
 					vscode.window.showWarningMessage(NOTHING_SELECTED);
 					return;
 				}
-				await printNotebook(context, notebook, asSource);
+				await openPrintout(context, [await notebookPart(context, notebook, asSource)]);
 				return;
 			}
 			const editor = vscode.window.activeTextEditor;
@@ -102,7 +103,7 @@ export function activate(context: vscode.ExtensionContext) {
 				vscode.window.showWarningMessage(NOTHING_SELECTED);
 				return;
 			}
-			await printDocument(context, target, asSource);
+			await openPrintout(context, [await documentPart(context, target, asSource)]);
 		} catch (error) {
 			vscode.window.showErrorMessage(`Printing failed: ${error instanceof Error ? error.message : error}`);
 		}
@@ -110,14 +111,13 @@ export function activate(context: vscode.ExtensionContext) {
 
 	/**
 	 * The Explorer's: the files right-clicked, without opening them, each in a
-	 * browser tab of its own. The Explorer passes the file clicked and, when
-	 * there is one, the whole selection, which includes it.
+	 * browser tab of its own.
 	 */
 	const printFiles = (asSource: boolean) => async (clicked?: vscode.Uri, selected?: vscode.Uri[]) => {
 		if (runsRemotely(context)) {
 			return;
 		}
-		const uris = selected && selected.length > 0 ? selected : clicked ? [clicked] : [];
+		const uris = filesToPrint(clicked, selected);
 		if (uris.length > MANY_FILES) {
 			const answer = await vscode.window.showWarningMessage(`Print ${uris.length} files? Each opens in a browser tab of its own.`,
 				{ modal: true }, 'Print');
@@ -126,14 +126,50 @@ export function activate(context: vscode.ExtensionContext) {
 			}
 		}
 		for (const uri of uris) {
+			await reportingFailure(uri, async () => {
+				if (await isFolder(uri)) {
+					return;
+				}
+				if (isPdf(uri)) {
+					await openPdf(uri);
+					return;
+				}
+				await openPrintout(context, [await filePart(context, uri, asSource)]);
+			});
+		}
+	};
+
+	/** The Explorer's too: the files as one printout, in the order they were selected. */
+	const printFilesTogether = async (clicked?: vscode.Uri, selected?: vscode.Uri[]) => {
+		if (runsRemotely(context)) {
+			return;
+		}
+		const parts: PrintPart[] = [];
+		const pdfs: vscode.Uri[] = [];
+		for (const uri of filesToPrint(clicked, selected)) {
+			await reportingFailure(uri, async () => {
+				if (await isFolder(uri)) {
+					return;
+				}
+				if (isPdf(uri)) {
+					pdfs.push(uri);
+					return;
+				}
+				parts.push(await filePart(context, uri, false));
+			});
+		}
+		if (parts.length > 0) {
 			try {
-				await printFile(context, uri, asSource);
+				await openPrintout(context, parts);
 			} catch (error) {
-				// VS Code will not open a binary file as text: an archive, a video. Its
-				// message repeats the file's whole URI, already named here.
-				const reason = (error instanceof Error ? error.message : String(error)).replace(/^cannot open \S+\. Detail: /i, '');
-				vscode.window.showErrorMessage(`Cannot print ${path.basename(uri.path)}: ${reason}`);
+				vscode.window.showErrorMessage(`Printing failed: ${error instanceof Error ? error.message : error}`);
 			}
+		}
+		if (pdfs.length > 0) {
+			vscode.window.showWarningMessage(`A PDF cannot be printed together with other files. Opened on its own: ${pdfs.map(uri => path.basename(uri.path)).join(', ')}.`);
+		}
+		for (const uri of pdfs) {
+			await reportingFailure(uri, () => openPdf(uri));
 		}
 	};
 
@@ -146,6 +182,7 @@ export function activate(context: vscode.ExtensionContext) {
 		vscode.commands.registerCommand('basicprint.printCellsSource', print(true, true, true)),
 		vscode.commands.registerCommand('basicprint.printFiles', printFiles(false)),
 		vscode.commands.registerCommand('basicprint.printFilesSource', printFiles(true)),
+		vscode.commands.registerCommand('basicprint.printFilesTogether', printFilesTogether),
 		vscode.window.onDidChangeActiveNotebookEditor(noteSeveralCells),
 		vscode.window.onDidChangeNotebookEditorSelection(noteSeveralCells),
 	);
@@ -208,33 +245,115 @@ async function openPdf(pdf: vscode.Uri): Promise<void> {
 		: openPdfCopy(await vscode.workspace.fs.readFile(pdf), path.basename(pdf.path), browserPath));
 }
 
-/** One file from the Explorer, whole, as it would print from its editor. A folder is passed over. */
-async function printFile(context: vscode.ExtensionContext, uri: vscode.Uri, asSource: boolean): Promise<void> {
-	if ((await vscode.workspace.fs.stat(uri)).type & vscode.FileType.Directory) {
-		return;
+/**
+ * What the Explorer passes a command: the file clicked and, when there is one,
+ * the whole selection, which includes it. In the order of the clicks when made
+ * with Cmd, from the top down with Shift; the two mixed can name a file twice
+ * (VS Code 1.151).
+ */
+function filesToPrint(clicked: vscode.Uri | undefined, selected: vscode.Uri[] | undefined): vscode.Uri[] {
+	const uris = selected && selected.length > 0 ? selected : clicked ? [clicked] : [];
+	return [...new Map(uris.map(uri => [uri.toString(), uri])).values()];
+}
+
+async function isFolder(uri: vscode.Uri): Promise<boolean> {
+	return ((await vscode.workspace.fs.stat(uri)).type & vscode.FileType.Directory) !== 0;
+}
+
+function isPdf(uri: vscode.Uri): boolean {
+	return /\.pdf$/i.test(uri.path);
+}
+
+/** One of several files that will not print is named, and does not stop the others. */
+async function reportingFailure(uri: vscode.Uri, print: () => Promise<void>): Promise<void> {
+	try {
+		await print();
+	} catch (error) {
+		// VS Code will not open a binary file as text: an archive, a video. Its
+		// message repeats the file's whole URI, already named here.
+		const reason = (error instanceof Error ? error.message : String(error)).replace(/^cannot open \S+\. Detail: /i, '');
+		vscode.window.showErrorMessage(`Cannot print ${path.basename(uri.path)}: ${reason}`);
 	}
-	if (/\.pdf$/i.test(uri.path)) {
-		await openPdf(uri);
-		return;
-	}
+}
+
+/** One file from the Explorer, whole, as it would print from its editor. Not a PDF, which prints as it is. */
+async function filePart(context: vscode.ExtensionContext, uri: vscode.Uri, asSource: boolean): Promise<PrintPart> {
 	if (/\.ipynb$/i.test(uri.path)) {
-		await printNotebook(context, { notebook: await vscode.workspace.openNotebookDocument(uri) }, asSource);
-		return;
+		return notebookPart(context, { notebook: await vscode.workspace.openNotebookDocument(uri) }, asSource);
 	}
 	// An SVG is text too: Print Source prints what it is written in.
 	if (imageType(uri.path) && !(asSource && /\.svg$/i.test(uri.path))) {
-		await printImage(context, uri);
-		return;
+		return imagePart(context, uri);
 	}
 	const doc = await vscode.workspace.openTextDocument(uri);
-	await printDocument(context, { doc, tabSize: configuredTabSize(doc) }, asSource);
+	return documentPart(context, { doc, tabSize: configuredTabSize(doc) }, asSource);
 }
 
-async function printDocument(
+/**
+ * The page, written and opened in the browser: one file, or several in one
+ * printout, each starting on a page of its own. The stylesheet, the colours
+ * and the scripts are the page's, once whatever the files; a stylesheet of the
+ * user's, for Markdown and notebooks, is then the other files' too.
+ */
+async function openPrintout(context: vscode.ExtensionContext, parts: PrintPart[]): Promise<void> {
+	const config = vscode.workspace.getConfiguration('basicprint');
+	const together = parts.length > 1;
+	// Pictures have no colours to print: the theme is not read, nor warned about.
+	const colors = parts.every(part => part.picture) ? { css: '' } : printColors(context, config);
+	const pages = parts.map((part, i) => ({ file: part.file, name: together ? pageName(i) : undefined }));
+	const styles = await pageStyles(context, config, colors.css, parts.some(part => part.markdown), pages);
+	styles.push(...new Set(parts.flatMap(part => part.styles)));
+	const variables = together
+		? Object.fromEntries(parts.flatMap(part => Object.entries(part.variables)).filter(([name]) => name === TEXT_SIZE))
+		: parts[0].variables;
+	styles.push(`:root { ${Object.entries(variables).map(([name, value]) => `${name}: ${value};`).join(' ')} }`);
+	// Turned without being sized: the paper stays the print dialog's choice,
+	// the orientation is the table's, whatever the dialog shows.
+	if (!together && parts[0].landscape) {
+		styles.push('@page { size: landscape; }');
+	}
+
+	// Alone too, a comment never closed would take our scripts with it.
+	const body = together ? togetherBody(parts) : parts[0].markdown ? closeOpenTags(parts[0].body) : parts[0].body;
+	let scripts = together ? TURN_SCRIPT : parts[0].picture ? IMAGE_SCRIPT : undefined;
+	if (parts.some(part => part.diagrams)) {
+		styles.push(readMedia(context, 'mermaid.css'));
+		scripts = [scripts, mermaidPageScripts(context, markdownSize(config), colors.mermaid)].filter(Boolean).join('\n');
+	}
+	scripts = addMath(context, body, styles, scripts);
+	if (together) {
+		styles.push(readMedia(context, 'files.css'));
+		scripts = [scripts, FILES_SCRIPT].filter(Boolean).join('\n');
+	}
+
+	const title = togetherTitle(parts);
+	const html = buildDocument({
+		title,
+		baseHref: parts[0].baseHref,
+		styles,
+		heading: together ? undefined : parts[0].heading,
+		body,
+		scripts,
+		autoPrint: config.get<boolean>('autoPrint', false),
+	});
+	await openForPrinting(html, title, config.get<string>('browserPath', ''));
+}
+
+function markdownSize(config: vscode.WorkspaceConfiguration): number {
+	return config.get<number>('markdownFontSize', 11);
+}
+
+/** The sizes of Markdown, and of a notebook: code runs two points under the text, as in the stylesheet's own defaults. */
+function markdownSizes(config: vscode.WorkspaceConfiguration): Record<string, string> {
+	const size = markdownSize(config);
+	return { [TEXT_SIZE]: `${size}pt`, '--md-size-code': `${size - 2}pt` };
+}
+
+async function documentPart(
 	context: vscode.ExtensionContext,
 	{ doc, range, tabSize }: Target,
 	asSource: boolean,
-): Promise<void> {
+): Promise<PrintPart> {
 	const config = vscode.workspace.getConfiguration('basicprint');
 
 	// `asSource` sends Markdown and CSV down the code path instead: the file
@@ -243,28 +362,29 @@ async function printDocument(
 	const csvFile = csvKind(doc.uri.path, doc.languageId);
 	const csv = asSource ? undefined : csvFile;
 	const source = range ? doc.getText(range) : doc.getText();
-	// Markdown needs the highlighting colours too: its fenced blocks come back
-	// from the renderer already carrying hljs spans.
-	const colors = printColors(context, config);
 	const label = doc.isUntitled ? doc.uri.path : vscode.workspace.asRelativePath(doc.uri, false);
-	const styles = await pageStyles(context, config, colors.css, isMarkdown, tabSize, label);
-	let body: string;
-	let scripts: string | undefined;
+	const part = {
+		title: path.basename(doc.uri.path),
+		baseHref: baseHrefFor(doc.uri),
+		file: label,
+		heading: heading(config, label, range && `lines ${range.start.line + 1}–${lastLineOf(range) + 1} of ${printedLineCount(doc)}`),
+		variables: { '--md-tab-size': String(tabSize) },
+		markdown: isMarkdown,
+	};
 
 	if (isMarkdown) {
-		// Code runs two points under the text, as in the stylesheet's own defaults.
-		const textSize = config.get<number>('markdownFontSize', 11);
-		styles.push(`:root { --md-size-base: ${textSize}pt; --md-size-code: ${textSize - 2}pt; }`);
 		// In a remote window the renderer runs on the remote machine, and a document
 		// does not travel there: its text does.
 		const mermaid = transformMermaid(await renderMarkdown(range || vscode.env.remoteName ? source : doc));
-		body = isLocal(doc.uri) ? mermaid.html : await inlineImages(mermaid.html, src => readImage(doc.uri, src));
-		if (mermaid.diagrams > 0) {
-			styles.push(readMedia(context, 'mermaid.css'));
-			scripts = mermaidPageScripts(context, textSize, colors.mermaid);
-		}
-		scripts = addMath(context, body, styles, scripts);
-	} else if (csv) {
+		return {
+			...part,
+			body: isLocal(doc.uri) ? mermaid.html : await inlineImages(mermaid.html, src => readImage(doc.uri, src)),
+			styles: [],
+			variables: { ...part.variables, ...markdownSizes(config) },
+			diagrams: mermaid.diagrams > 0,
+		};
+	}
+	if (csv) {
 		// Separator and header are judged on the whole file, not on a selection
 		// that may be a couple of lines; a selection prints under the file's header.
 		const all = doc.getText();
@@ -276,42 +396,35 @@ async function printDocument(
 			rows.shift();
 		}
 		const table = csvTable(header, rows);
-		// Tables are set as in Markdown, at 0.85 of the text size.
-		styles.push(readMedia(context, 'csv.css'),
-			`:root { --md-size-base: ${config.get<number>('markdownFontSize', 11)}pt; }`);
-		// Turned without being sized: the paper stays the print dialog's choice,
-		// the orientation is the table's, whatever the dialog shows.
-		if (table.landscape) {
-			styles.push('@page { size: landscape; }');
-		}
-		body = table.html;
-	} else {
-		styles.push(...codeStyles(context, config));
-		const firstLine = range ? range.start.line : 0;
-		const lineNumbers = config.get<boolean>('lineNumbers', true);
-		if (csvFile && rainbow(config)) {
-			// Columns are counted from the start of the file, so the whole of it is
-			// coloured and the selected lines cut out after: a selection starting
-			// halfway through a row, or inside a quoted field, still lines up.
-			const all = doc.getText();
-			const lines = splitHighlightedLines(rainbowCsv(all, csvFile.delimiter ?? sniffDelimiter(all)));
-			const last = range ? lastLineOf(range) : lines.length - 1;
-			body = codeTable(lines.slice(firstLine, last + 1), firstLine + 1, lineNumbers, tabSize);
-		} else {
-			body = await renderCode(source, doc.languageId, firstLine + 1, lineNumbers, tabSize);
-		}
+		return {
+			...part,
+			body: table.html,
+			styles: [readMedia(context, 'csv.css')],
+			// Tables are set as in Markdown, at 0.85 of the text size.
+			variables: { ...part.variables, [TEXT_SIZE]: `${markdownSize(config)}pt` },
+			landscape: table.landscape,
+		};
 	}
-
-	const html = buildDocument({
-		title: path.basename(doc.uri.path),
-		baseHref: baseHrefFor(doc.uri),
-		styles,
-		heading: heading(config, label, range && `lines ${range.start.line + 1}–${lastLineOf(range) + 1} of ${printedLineCount(doc)}`),
+	const firstLine = range ? range.start.line : 0;
+	const lineNumbers = config.get<boolean>('lineNumbers', true);
+	let body: string;
+	if (csvFile && rainbow(config)) {
+		// Columns are counted from the start of the file, so the whole of it is
+		// coloured and the selected lines cut out after: a selection starting
+		// halfway through a row, or inside a quoted field, still lines up.
+		const all = doc.getText();
+		const lines = splitHighlightedLines(rainbowCsv(all, csvFile.delimiter ?? sniffDelimiter(all)));
+		const last = range ? lastLineOf(range) : lines.length - 1;
+		body = codeTable(lines.slice(firstLine, last + 1), firstLine + 1, lineNumbers, tabSize);
+	} else {
+		body = await renderCode(source, doc.languageId, firstLine + 1, lineNumbers, tabSize);
+	}
+	return {
+		...part,
 		body,
-		scripts,
-		autoPrint: config.get<boolean>('autoPrint', false),
-	});
-	await openForPrinting(html, path.basename(doc.uri.path), config.get<string>('browserPath', ''));
+		styles: [readMedia(context, 'code.css'), codeLineGap(config)],
+		variables: { ...part.variables, '--md-size-code': codeSize(config) },
+	};
 }
 
 /**
@@ -320,17 +433,11 @@ async function printDocument(
  * each cell's outputs below it. Without them for `asSource`. Code is numbered
  * as the editor numbers it, by `notebook.lineNumbers`, each cell from 1.
  */
-async function printNotebook(context: vscode.ExtensionContext, { notebook, cells }: NotebookTarget, asSource: boolean): Promise<void> {
+async function notebookPart(context: vscode.ExtensionContext, { notebook, cells }: NotebookTarget, asSource: boolean): Promise<PrintPart> {
 	const config = vscode.workspace.getConfiguration('basicprint');
-	const colors = printColors(context, config);
 	const label = notebook.isUntitled ? notebook.uri.path : vscode.workspace.asRelativePath(notebook.uri, false);
 	const code = notebook.getCells().find(cell => cell.kind === vscode.NotebookCellKind.Code);
 	const tabSize = configuredTabSize({ uri: notebook.uri, languageId: code?.document.languageId ?? 'markdown' });
-	const textSize = config.get<number>('markdownFontSize', 11);
-	const styles = await pageStyles(context, config, colors.css, true, tabSize, label);
-	// Code runs two points under the text, as in Markdown.
-	styles.push(`:root { --md-size-base: ${textSize}pt; --md-size-code: ${textSize - 2}pt; }`,
-		readMedia(context, 'code.css'), readMedia(context, 'notebook.css'), codeLineGap(config));
 	const lineNumbers = vscode.workspace.getConfiguration('notebook', notebook.uri).get<string>('lineNumbers', 'off') === 'on';
 
 	const chosen = cells ? cells.map(i => notebook.cellAt(i)) : notebook.getCells();
@@ -351,26 +458,18 @@ async function printNotebook(context: vscode.ExtensionContext, { notebook, cells
 		code: (text, language) => highlightLines(text, language),
 		codeBlock: lines => codeTable(lines, 1, lineNumbers, tabSize),
 	});
-	const body = isLocal(notebook.uri) ? page.html : await inlineImages(page.html, src => readImage(notebook.uri, src));
-	let scripts: string | undefined;
-	if (page.diagrams > 0) {
-		styles.push(readMedia(context, 'mermaid.css'));
-		scripts = mermaidPageScripts(context, textSize, colors.mermaid);
-	}
-	scripts = addMath(context, body, styles, scripts);
-
-	const name = path.basename(notebook.uri.path);
-	const html = buildDocument({
-		title: name,
+	return {
+		title: path.basename(notebook.uri.path),
 		baseHref: baseHrefFor(notebook.uri),
-		styles,
+		file: label,
 		heading: heading(config, label + (asSource ? '  ·  without outputs' : ''),
 			cells && `${cells.length} of ${notebook.cellCount} cells`),
-		body,
-		scripts,
-		autoPrint: config.get<boolean>('autoPrint', false),
-	});
-	await openForPrinting(html, name, config.get<string>('browserPath', ''));
+		body: isLocal(notebook.uri) ? page.html : await inlineImages(page.html, src => readImage(notebook.uri, src)),
+		styles: [readMedia(context, 'code.css'), readMedia(context, 'notebook.css'), codeLineGap(config)],
+		variables: { '--md-tab-size': String(tabSize), ...markdownSizes(config) },
+		markdown: true,
+		diagrams: page.diagrams > 0,
+	};
 }
 
 /**
@@ -428,8 +527,9 @@ async function printDiff(context: vscode.ExtensionContext, { files, label, multi
 		return;
 	}
 	const colors = printColors(context, config);
-	const styles = [...await pageStyles(context, config, colors.css, false, sections[0].tabSize, multi ? label : sections[0].file),
-		...codeStyles(context, config), readMedia(context, 'diff.css')];
+	// Each section sets its own tab size.
+	const styles = [...await pageStyles(context, config, colors.css, false, [{ file: multi ? label : sections[0].file }]),
+		readMedia(context, 'code.css'), `:root { --md-size-code: ${codeSize(config)}; }`, codeLineGap(config), readMedia(context, 'diff.css')];
 	const withHeading = config.get<boolean>('filePathHeading', true);
 
 	let title: string;
@@ -522,25 +622,27 @@ function textLines(text: string): string[] {
 	return text === '' ? [] : text.replace(/\r?\n$/, '').split(/\r?\n/);
 }
 
-/** The footer, the stylesheet, the colours and the tab size: what every printout has. */
+/** The footer, the stylesheet and the colours: what every printout has. `pages`: each file, and the name of its pages if there are several. */
 async function pageStyles(
 	context: vscode.ExtensionContext,
 	config: vscode.WorkspaceConfiguration,
 	colorsCss: string,
 	isMarkdown: boolean,
-	tabSize: number,
-	file: string,
+	pages: { file: string; name?: string }[],
 ): Promise<string[]> {
 	// The footer first, so that a custom stylesheet can restyle it.
 	const footer = config.get<string>('footer', 'pageNumber');
-	const styles = footer === 'none' ? []
-		: [readMedia(context, 'footer.css'), footerCss(footer, file, footer === 'full' ? await printDate() : '')];
-	styles.push(readStylesheet(context, config, isMarkdown), colorsCss, `:root { --md-tab-size: ${tabSize}; }`);
+	const styles: string[] = [];
+	if (footer !== 'none') {
+		const date = footer === 'full' ? await printDate() : '';
+		styles.push(readMedia(context, 'footer.css'), pages.map(page => footerCss(footer, page.file, date, page.name)).join('\n'));
+	}
+	styles.push(readStylesheet(context, config, isMarkdown), colorsCss);
 	return styles;
 }
 
-function codeStyles(context: vscode.ExtensionContext, config: vscode.WorkspaceConfiguration): string[] {
-	return [readMedia(context, 'code.css'), `:root { --md-size-code: ${config.get<number>('fontSize', 9)}pt; }`, codeLineGap(config)];
+function codeSize(config: vscode.WorkspaceConfiguration): string {
+	return `${config.get<number>('fontSize', 9)}pt`;
 }
 
 /**
@@ -659,24 +761,22 @@ function activeImage(): vscode.Uri | undefined {
  * and from a folder macOS guards, the Desktop or Downloads, the browser would
  * have to ask for access first (Edge 159 did, on macOS 27.2).
  */
-async function printImage(context: vscode.ExtensionContext, uri: vscode.Uri): Promise<void> {
+async function imagePart(context: vscode.ExtensionContext, uri: vscode.Uri): Promise<PrintPart> {
 	const config = vscode.workspace.getConfiguration('basicprint');
 	const name = path.basename(uri.path);
 	const label = vscode.workspace.asRelativePath(uri, false);
-	// No colours to print: the theme is not read, nor warned about.
-	const styles = await pageStyles(context, config, '', false, 4, label);
-	styles.push(readMedia(context, 'image.css'));
 	const src = dataUrl(imageType(uri.path) ?? 'image/png', await vscode.workspace.fs.readFile(uri));
-	const html = buildDocument({
+	return {
 		title: name,
 		baseHref: baseHrefFor(uri),
-		styles,
-		heading: config.get<boolean>('filePathHeading', true) ? label : undefined,
+		file: label,
+		heading: heading(config, label, undefined),
 		body: imageBody(src, name),
-		scripts: IMAGE_SCRIPT,
-		autoPrint: config.get<boolean>('autoPrint', false),
-	});
-	await openForPrinting(html, name, config.get<string>('browserPath', ''));
+		styles: [readMedia(context, 'image.css')],
+		variables: {},
+		markdown: false,
+		picture: true,
+	};
 }
 
 /**

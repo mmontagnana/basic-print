@@ -15,7 +15,7 @@ figure.basicprint-image img {
   display: block;
   margin: 0 auto;
   max-width: 100%;
-  max-height: calc(100vh - 4em);
+  max-height: calc(var(--basicprint-page-height, 100vh) - 4em);  /* set in files.css */
   width: auto;
   height: auto;
 }

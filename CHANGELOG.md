@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.2.0
+
+### New
+
+- `Print Together`, in the Explorer's right-click menu with several files selected: prints them as one printout, in one browser tab, each file starting on a new page and the page numbers running on. The files print in the order they were clicked with Cmd, or from the top down when selected with Shift. PDFs cannot be joined to the others: they open on their own.
+
+### Fixed
+
+- A selection made in the Explorer with both Cmd and Shift could print the same file twice.
+- An HTML comment never closed in a Markdown file left its diagrams undrawn, and `basicprint.autoPrint` without effect.
+
 ## 1.1.0
 
 ### New
