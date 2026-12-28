@@ -9,6 +9,7 @@ import { IMAGE_SCRIPT, imageBody } from './image';
 import { dataUrl, imageType, inlineImages } from './images';
 import { FIT_SCRIPT, hasMath, katexStylesheet, mathStyles } from './katex';
 import { completeFromGit, DiffFile } from './git';
+import { inExplorerOrder } from './explorerOrder';
 import { buildDocument, escapeHtml } from './html';
 import { mermaidScripts, transformMermaid } from './mermaid';
 import { NotebookCell, notebookHtml } from './notebook';
@@ -139,36 +140,96 @@ export function activate(context: vscode.ExtensionContext) {
 		}
 	};
 
-	/** The Explorer's too: the files as one printout, in the order they were selected. */
+	/**
+	 * The Explorer's too: the files as one printout, in the order they were
+	 * selected, a folder standing for the files in it, those in its own folders
+	 * left out. What of a folder does not print is named at the end, all at
+	 * once: nobody picked those files one by one.
+	 */
 	const printFilesTogether = async (clicked?: vscode.Uri, selected?: vscode.Uri[]) => {
 		if (runsRemotely(context)) {
 			return;
 		}
-		const parts: PrintPart[] = [];
-		const pdfs: vscode.Uri[] = [];
-		for (const uri of filesToPrint(clicked, selected)) {
+		const picked = filesToPrint(clicked, selected);
+		if (picked.length === 0) {
+			vscode.window.showWarningMessage(NOTHING_SELECTED);
+			return;
+		}
+		// By URI: a file selected with its folder prints once, at the first of its two places.
+		const files = new Map<string, { uri: vscode.Uri; inFolder: boolean }>();
+		const folders: string[] = [];
+		for (const uri of picked) {
 			await reportingFailure(uri, async () => {
-				if (await isFolder(uri)) {
-					return;
+				const folder = await isFolder(uri);
+				if (folder) {
+					folders.push(path.basename(uri.path));
 				}
-				if (isPdf(uri)) {
-					pdfs.push(uri);
-					return;
+				for (const file of folder ? await filesOfFolder(uri) : [uri]) {
+					if (!files.has(file.toString())) {
+						files.set(file.toString(), { uri: file, inFolder: folder });
+					}
 				}
-				parts.push(await filePart(context, uri, false));
 			});
 		}
+		const pdfs = [...files.values()].filter(file => isPdf(file.uri));
+		const toPrint = [...files.values()].filter(file => !isPdf(file.uri));
+		const notPrinted = pdfs.filter(file => file.inFolder).map(file => path.basename(file.uri.path));
+		const from = folders.length === 1 && picked.length === 1 ? ` from ${folders[0]}` : '';
+		if (toPrint.length > MANY_FILES) {
+			const answer = await vscode.window.showWarningMessage(`Print ${toPrint.length} files${from} as one printout?`, { modal: true }, 'Print');
+			if (answer !== 'Print') {
+				return;
+			}
+		}
+
+		const parts: PrintPart[] = [];
+		const prepare = async (cancelled?: vscode.CancellationToken) => {
+			for (const { uri, inFolder } of toPrint) {
+				if (cancelled?.isCancellationRequested) {
+					return false;
+				}
+				if (!inFolder) {
+					await reportingFailure(uri, async () => void parts.push(await filePart(context, uri, false)));
+					continue;
+				}
+				try {
+					parts.push(await filePart(context, uri, false));
+				} catch {
+					notPrinted.push(path.basename(uri.path));
+				}
+			}
+			return true;
+		};
+		const ready = toPrint.length > MANY_FILES
+			? await vscode.window.withProgress({
+				location: vscode.ProgressLocation.Notification, title: `Preparing ${toPrint.length} files to print…`, cancellable: true,
+			}, (_, cancelled) => prepare(cancelled))
+			: await prepare();
+		if (!ready) {
+			return;
+		}
+
 		if (parts.length > 0) {
 			try {
-				await openPrintout(context, parts);
+				await openPrintout(context, parts, from ? folders[0] : undefined);
 			} catch (error) {
 				vscode.window.showErrorMessage(`Printing failed: ${error instanceof Error ? error.message : error}`);
 			}
 		}
-		if (pdfs.length > 0) {
-			vscode.window.showWarningMessage(`A PDF cannot be printed together with other files. Opened on its own: ${pdfs.map(uri => path.basename(uri.path)).join(', ')}.`);
+		if (folders.length > 0 && files.size === 0) {
+			vscode.window.showWarningMessage(`No files to print in ${folders.join(', ')}. Folders inside a folder are not printed.`);
 		}
-		for (const uri of pdfs) {
+		if (notPrinted.length > 0) {
+			const named = notPrinted.slice(0, MANY_FILES).join(', ');
+			const others = notPrinted.length - MANY_FILES;
+			vscode.window.showWarningMessage(`Not printed${from}: ${named}${others > 0 ? ` and ${others} more` : ''}.`
+				+ (notPrinted.some(name => /\.pdf$/i.test(name)) ? ' A PDF prints on its own, with Print.' : ''));
+		}
+		const ownPdfs = pdfs.filter(file => !file.inFolder).map(file => file.uri);
+		if (ownPdfs.length > 0) {
+			vscode.window.showWarningMessage(`A PDF cannot be printed together with other files. Opened on its own: ${ownPdfs.map(uri => path.basename(uri.path)).join(', ')}.`);
+		}
+		for (const uri of ownPdfs) {
 			await reportingFailure(uri, () => openPdf(uri));
 		}
 	};
@@ -220,7 +281,7 @@ function noteSeveralCells(): void {
 	}
 }
 
-/** Files printed at one go past which the Explorer's Print asks first: each is a browser tab. */
+/** Files printed at one go past which the Explorer's commands ask first: a browser tab each, or a long printout. */
 const MANY_FILES = 10;
 
 /**
@@ -252,12 +313,33 @@ async function openPdf(pdf: vscode.Uri): Promise<void> {
  * (VS Code 1.151).
  */
 function filesToPrint(clicked: vscode.Uri | undefined, selected: vscode.Uri[] | undefined): vscode.Uri[] {
-	const uris = selected && selected.length > 0 ? selected : clicked ? [clicked] : [];
+	// Below the files, in a workspace of several folders, what is clicked is an empty object.
+	const uris = (selected && selected.length > 0 ? selected : [clicked]).filter(uri => uri instanceof vscode.Uri);
 	return [...new Map(uris.map(uri => [uri.toString(), uri])).values()];
 }
 
 async function isFolder(uri: vscode.Uri): Promise<boolean> {
 	return ((await vscode.workspace.fs.stat(uri)).type & vscode.FileType.Directory) !== 0;
+}
+
+/**
+ * The files in a folder that the Explorer shows, in its order; not those in
+ * the folders inside it. `findFiles` leaves out what `files.exclude` hides;
+ * what `explorer.excludeGitIgnore` hides, it does not.
+ */
+async function filesOfFolder(folder: vscode.Uri): Promise<vscode.Uri[]> {
+	const explorer = vscode.workspace.getConfiguration('explorer', folder);
+	const sortOrder = explorer.get<string>('sortOrder', 'default');
+	const files = await Promise.all((await vscode.workspace.findFiles(new vscode.RelativePattern(folder, '*'))).map(async uri => ({
+		uri,
+		name: path.basename(uri.path),
+		mtime: sortOrder === 'modified' ? (await vscode.workspace.fs.stat(uri)).mtime : undefined,
+	})));
+	return inExplorerOrder(files, {
+		sortOrder,
+		lexicographic: explorer.get<string>('sortOrderLexicographicOptions', 'default'),
+		reverse: explorer.get<boolean>('sortOrderReverse', false),
+	}).map(file => file.uri);
 }
 
 function isPdf(uri: vscode.Uri): boolean {
@@ -293,9 +375,10 @@ async function filePart(context: vscode.ExtensionContext, uri: vscode.Uri, asSou
  * The page, written and opened in the browser: one file, or several in one
  * printout, each starting on a page of its own. The stylesheet, the colours
  * and the scripts are the page's, once whatever the files; a stylesheet of the
- * user's, for Markdown and notebooks, is then the other files' too.
+ * user's, for Markdown and notebooks, is then the other files' too. `folder`:
+ * the one the files are from, whose name the printout then has.
  */
-async function openPrintout(context: vscode.ExtensionContext, parts: PrintPart[]): Promise<void> {
+async function openPrintout(context: vscode.ExtensionContext, parts: PrintPart[], folder?: string): Promise<void> {
 	const config = vscode.workspace.getConfiguration('basicprint');
 	const together = parts.length > 1;
 	// Pictures have no colours to print: the theme is not read, nor warned about.
@@ -326,7 +409,7 @@ async function openPrintout(context: vscode.ExtensionContext, parts: PrintPart[]
 		scripts = [scripts, FILES_SCRIPT].filter(Boolean).join('\n');
 	}
 
-	const title = togetherTitle(parts);
+	const title = folder ?? togetherTitle(parts);
 	const html = buildDocument({
 		title,
 		baseHref: parts[0].baseHref,

@@ -601,9 +601,23 @@ The files share one page, and what each could take for granted alone is seen to:
   a notebook among the files, `basicprint.stylesheetPath` applies to all of
   them. A `<style>` in a Markdown file reaches the others too: left so.
 
-A PDF opens on its own, after the page, and a notification says so. A file that
+**A folder** stands for the files in it, among other files too, a file selected
+along with its folder printing once. Not for those in its own folders: what
+prints is what the open folder shows, and a click on the wrong one, a
+`node_modules` below it, is not thousands of files. The Explorer passes the
+folder alone: `findFiles` lists the files, less what `files.exclude` hides (not
+what `explorer.excludeGitIgnore` does), and `explorerOrder.ts` puts them in the
+Explorer's order, from its `sortOrder`, `sortOrderLexicographicOptions` and
+`sortOrderReverse`; file nesting is ignored. Compared with the Explorer's rows
+on VS Code 1.151, by name, type, date and in reverse. The folder's name is the
+printout's. Its PDFs are not opened, there may be many, but named in one
+notification with the files that cannot be read. Past ten files, of a folder or
+selected, a modal asks first, and a notification that can cancel shows while
+they are prepared.
+
+A PDF selected by itself opens on its own, after the page, and a notification says so. A file that
 cannot be read is named, and the others print. The title, so the name of the
-PDF, is `a.md and 2 more`. `Print Together` has no variant for source.
+PDF, is `a.md and 2 more`, or the folder's name. `Print Together` has no variant for source.
 
 ## Step 3 — Opening
 
@@ -793,7 +807,7 @@ Menus:
   Markdown preview and the Markdown Editor `Print` and `Print Source`.
 - `explorer/context` — `basicprint.printFiles` on files, not folders
   (`!explorerResourceIsFolder`), `basicprint.printFilesTogether` below it with
-  several selected (`listMultiSelection`), and `basicprint.printFilesSource` on Markdown,
+  several selected (`listMultiSelection`) and alone on a folder, and `basicprint.printFilesSource` on Markdown,
   CSV and `.ipynb`, by `resourceLangId` and `resourceExtname` as in the editor menu. In
   `9_print` as there: the Explorer's own groups end at `7_modification`, so the
   entries come last, under a separator, after Rename and Delete, where they
@@ -836,8 +850,9 @@ which the Agents window lacks.
 Explicitly out of scope. Do not implement these, and do not add dependencies to
 support them:
 
-- Printing folders: the Explorer's commands print the files of a selection and
-  pass folders over, so no include/exclude glob lists. Nor PDFs in one printout
+- Printing the folders inside a folder: `Print Together` on a folder prints
+  the files the Explorer shows in it, no further, so no include/exclude glob
+  lists; `Print` passes folders over. Nor PDFs in one printout
   with other files: the browser's own viewer prints them. No binary-file detection of its own either:
   VS Code's refusal to open a file as text is what is reported.
 - Diagram rendering other than Mermaid (PlantUML, Kroki).
@@ -1120,7 +1135,10 @@ preview:
     In the print dialog each file starts a page under its path, nothing is
     squeezed, the CSV's pages are turned to the left whole and the screenshot
     by itself, over an upright footer, the page numbers run on, equations start from (1), and
-    with `basicprint.footer` `full` each page names its own file.
+    with `basicprint.footer` `full` each page names its own file. On a folder,
+    `Print Together` is there alone, and prints its files in the order they
+    show in, not those of the folders inside it; past ten it asks first, and a
+    notification names what was left out.
 
 **Notebooks** (`samples/notebook.ipynb`)
 

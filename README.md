@@ -53,6 +53,11 @@ code, notebooks and pictures go together; PDFs open on their own. Among
 portrait pages, a wide table or picture prints sideways, so that every sheet
 stays portrait.
 
+On a folder, `Print Together` prints the files in it, in the Explorer's order,
+but not those in the folders inside it. PDFs and files that cannot be printed
+are left out, and a notification names them. Past ten files, in a folder or
+selected, it asks first.
+
 Pages open in the default browser, unless it is Safari: then in the first
 Chromium-based browser installed (Chrome, Edge, Brave, Arc, Dia, Vivaldi,
 Opera, Comet or Chromium), and a notification says so once. Safari leaves out
@@ -216,8 +221,8 @@ a Markdown file shows from the web.
 
 ## Not supported
 
-Windows and Linux, for now. Printing a folder. PDFs in one printout with other
-files. Diagrams other than Mermaid, such as PlantUML. Running notebooks, or
+Windows and Linux, for now. The folders inside a folder, when printing it.
+PDFs in one printout with other files. Diagrams other than Mermaid, such as PlantUML. Running notebooks, or
 drawing their interactive outputs. Codespaces in a web browser. Dark colours:
 paper is white, so printouts follow a light colour theme even when the editor
 shows a dark one.

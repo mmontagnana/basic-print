@@ -172,7 +172,7 @@
         },
         {
           "command": "basicprint.printFilesTogether",
-          "when": "!explorerResourceIsFolder && listMultiSelection",
+          "when": "explorerResourceIsFolder || listMultiSelection",
           "group": "9_print@101"
         },
         {

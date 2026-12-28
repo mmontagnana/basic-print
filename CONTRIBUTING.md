@@ -81,8 +81,8 @@ invented markup; then the CSV reader and table, CSV and Markdown source,
 formulas in it as the editor finds and colours them, the KaTeX stylesheet, the
 Mermaid block rewrite, the notebook layout and its outputs, terminal colours,
 the line and word diff, the colour theme reader, the footer and its date,
-several files put together, the pictures written into the page for remote
-documents, and which scripts the page lets run.
+several files put together, the Explorer's order, the pictures written into the
+page for remote documents, and which scripts the page lets run.
 
 ## Stylesheets
 
