@@ -12,6 +12,7 @@ notebooks, CSV, source code, diffs, pictures and PDFs. On macOS.
 - **CSV as a table**, the header repeated on every page.
 - **Diffs as a diff**, inline, the changed words marked; **notebooks** with
   their outputs.
+- **Several files, or a folder, as one printout**, the page numbers running on.
 
 <p>
 <img src="images/markdown.png" width="49%" alt="A printed Markdown page: a heading, an Important callout, a Mermaid flowchart, a table, a formula and a Warning callout">
@@ -44,6 +45,19 @@ is; on Markdown, CSV and notebooks, `Print Selection Source` and `Print Source`
 too. A diff and a Markdown preview always print whole. In the Explorer, right-click a file, or
 a selection of several, and choose `Print`: each prints in a browser tab of its
 own, without being opened in VS Code; past ten files at once, it asks first.
+
+`Print Together`, in the same menu when several files are selected, makes one
+printout of them: each file starts on a new page, under its path, and the page
+numbers run on to the end. Files print in the order you `Cmd`-click them, or
+from the top down when you select them with `Shift`. Markdown, CSV, source
+code, notebooks and pictures go together; PDFs open on their own. Among
+portrait pages, a wide table or picture prints sideways, so that every sheet
+stays portrait.
+
+On a folder, `Print Together` prints the files in it, in the Explorer's order,
+but not those in the folders inside it. PDFs and files that cannot be printed
+are left out, and a notification names them. Past ten files, in a folder or
+selected, it asks first.
 
 Pages open in the default browser, unless it is Safari: then in the first
 Chromium-based browser installed (Chrome, Edge, Brave, Arc, Dia, Vivaldi,
@@ -190,7 +204,8 @@ Each with its default, in brackets.
   colours, with `Print Source`: `auto`, when Rainbow CSV is installed; `on`;
   `off`.
 - **`basicprint.stylesheetPath`** (empty): a CSS file of your own for Markdown
-  and notebooks, in place of the bundled [`media/print.css`](media/print.css).
+  and notebooks, and for the files printed together with them, in place of the
+  bundled [`media/print.css`](media/print.css).
 
 ## Remote windows and the Agents window
 
@@ -208,9 +223,10 @@ a Markdown file shows from the web.
 
 ## Not supported
 
-Windows and Linux, for now. Printing a folder, or several files as one
-printout. Diagrams other than Mermaid, such as PlantUML. Running notebooks, or
-drawing their interactive outputs. Codespaces in a web browser. Dark colours:
+Windows and Linux, for now. Printing the folders inside a folder. PDFs in one
+printout with other files. Diagrams other than Mermaid, such as PlantUML.
+Running notebooks, or drawing their interactive outputs. Codespaces in a web
+browser. Dark colours:
 paper is white, so printouts follow a light colour theme even when the editor
 shows a dark one.
 

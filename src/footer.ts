@@ -12,18 +12,19 @@ const MAX_FILE = 70;
 
 const PAGE = 'counter(page) " / " counter(pages)';
 
-/** The `@page` rule for `basicprint.footer`: `pageNumber`, `full` or `none`. */
-export function footerCss(mode: string, file: string, date: string): string {
+/** The `@page` rule for `basicprint.footer`: `pageNumber`, `full` or `none`; of one file's pages, when they have a name. */
+export function footerCss(mode: string, file: string, date: string, page?: string): string {
+	const rule = page ? `@page ${page}` : '@page';
 	if (mode === 'none') {
 		return '';
 	}
 	if (mode === 'full') {
-		return '@page {\n'
+		return `${rule} {\n`
 			+ `  @bottom-left { content: ${cssString(shortenPath(file))}; }\n`
 			+ `  @bottom-right { content: ${cssString(`${date}  ·  `)} ${PAGE}; }\n`
 			+ '}';
 	}
-	return `@page { @bottom-center { content: ${PAGE}; } }`;
+	return `${rule} { @bottom-center { content: ${PAGE}; } }`;
 }
 
 /**

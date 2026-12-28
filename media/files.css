@@ -1,0 +1,74 @@
+/* --------------------------------------------------------------------------
+   Several files as one printout, each in a section of its own. Last, over
+   print.css and katex.css. The section's `page`, a name of its own, is written
+   by the extension: it is what turns the paper and names the file in the footer.
+   -------------------------------------------------------------------------- */
+
+/* A container, for formulas to be fitted to the width of their own file's
+   pages: a printout may mix portrait and landscape. */
+.basicprint-file {
+  container-type: inline-size;
+  overflow-x: clip;            /* what sticks out would shrink every file */
+}
+
+/* A file wider than its page is scaled down as Edge would alone, to two
+   thirds at most. The width it needs is measured by the script in together.ts;
+   dividing lengths needs a recent Chromium (Edge 159 does it), without which
+   the file is cut at the margin instead. */
+@media print {
+  .basicprint-file > * {
+    zoom: clamp(0.667, 100cqi / var(--basicprint-needs, 1px), 1);
+  }
+}
+
+.basicprint-file + .basicprint-file {
+  break-before: page;
+  page-break-before: always;
+}
+
+.basicprint-file > :first-child { margin-top: 0; }
+
+/* Each file numbers its equations from (1). */
+.basicprint-file > :first-child { counter-reset: katexEqnNo mmlEqnNo; }
+
+/* On paper, vw and vh are the first page's, whatever the orientation of the
+   one being printed (Edge 159): a picture on landscape paper after a portrait
+   file would be too tall. Turning the paper leaves the sum of the page's
+   width and height as it was, and the width is the container's: the rest is
+   the height. */
+@media print {
+  .basicprint-file {
+    --basicprint-page-height: calc(100vw + 100vh - 100cqi);
+  }
+}
+
+/* A landscape picture among portrait files, turned a quarter to the left on
+   portrait paper: as wide as the page is tall, less the heading, and never
+   enlarged. Not when the paper is landscape, by the print dialog's choice:
+   wider than half its width and height together. On screen it stays upright. */
+@media print {
+  @container (max-width: calc(50vw + 50vh)) {
+    figure.basicprint-image.basicprint-turned {
+      position: relative;
+      height: calc(var(--basicprint-page-height) - 4em);
+    }
+
+    figure.basicprint-image.basicprint-turned img {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      max-width: calc(var(--basicprint-page-height) - 4em);
+      max-height: 100cqi;
+      transform-origin: 0 0;
+      transform: rotate(-90deg) translate(-100%, -50%);
+    }
+  }
+}
+
+@media screen {
+  .basicprint-file + .basicprint-file {
+    margin-top: 3em;
+    padding-top: 3em;
+    border-top: var(--md-rule-thick, 2px solid);
+  }
+}

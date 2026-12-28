@@ -10,7 +10,7 @@
   "bugs": {
     "url": "https://github.com/mmontagnana/basic-print/issues"
   },
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "publisher": "mmontagnana",
   "license": "MIT",
@@ -118,6 +118,11 @@
         "command": "basicprint.printFilesSource",
         "title": "Print Source",
         "category": "Basic Print"
+      },
+      {
+        "command": "basicprint.printFilesTogether",
+        "title": "Print Together",
+        "category": "Basic Print"
       }
     ],
     "menus": {
@@ -147,6 +152,10 @@
           "when": "false"
         },
         {
+          "command": "basicprint.printFilesTogether",
+          "when": "false"
+        },
+        {
           "command": "basicprint.printCells",
           "when": "false"
         },
@@ -162,9 +171,14 @@
           "group": "9_print@100"
         },
         {
+          "command": "basicprint.printFilesTogether",
+          "when": "explorerResourceIsFolder || listMultiSelection",
+          "group": "9_print@101"
+        },
+        {
           "command": "basicprint.printFilesSource",
           "when": "!explorerResourceIsFolder && (resourceLangId == markdown || resourceLangId =~ /^(csv|tsv)/ || resourceExtname =~ /^\\.(csv|tsv|tab|psv|ipynb)$/i)",
-          "group": "9_print@101"
+          "group": "9_print@102"
         }
       ],
       "editor/title": [
@@ -247,7 +261,7 @@
         "basicprint.stylesheetPath": {
           "type": "string",
           "default": "",
-          "markdownDescription": "Absolute path to a CSS file used for printing Markdown and notebooks. Empty means the bundled default. A custom sheet should style `.basicprint-header` if the file path heading is enabled."
+          "markdownDescription": "Absolute path to a CSS file used for printing Markdown and notebooks, and whatever is printed together with them. Empty means the bundled default. A custom sheet should style `.basicprint-header` if the file path heading is enabled."
         },
         "basicprint.browserPath": {
           "type": "string",

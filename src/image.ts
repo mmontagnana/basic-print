@@ -9,20 +9,29 @@ export function imageBody(src: string, alt: string): string {
 }
 
 /**
- * Turns the paper for a picture that prints larger on landscape paper than on
- * portrait, as for a wide CSV table: its size is known only once it has
- * loaded, so a stylesheet is added then, before the print dialog, which
- * `basicprintReady` holds back. The page inside the dialog's default margins,
- * A4 or Letter alike, is taken as about 720 by 1000 px, less 60 px of heading:
- * a picture that fits portrait stays upright, at its own size, and one nearly
- * square stays upright too, landscape paper having less height to give it.
- * An SVG with no size of its own stays upright.
+ * Whether a picture prints larger on landscape paper than on portrait, for the
+ * scripts of the page: its size is known only once it has loaded. The page
+ * inside the dialog's default margins, A4 or Letter alike, is taken as about
+ * 720 by 1000 px, less 60 px of heading: a picture that fits portrait stays
+ * upright, at its own size, and one nearly square stays upright too, landscape
+ * paper having less height to give it. An SVG with no size of its own stays
+ * upright.
+ */
+export const PRINTS_LARGER_TURNED = `const printsLargerTurned = img => {
+	const scale = (width, height) => Math.min(1, width / img.naturalWidth, (height - 60) / img.naturalHeight);
+	return img.naturalWidth > 0 && img.naturalHeight > 0 && scale(1000, 720) > scale(720, 1000);
+};`;
+
+/**
+ * Turns the paper for such a picture, as for a wide CSV table, with a
+ * stylesheet added before the print dialog, which `basicprintReady` holds
+ * back. For a picture printed alone; among other files, see together.ts.
  */
 export const IMAGE_SCRIPT = `<script>
 window.basicprintReady = new Promise(resolve => addEventListener('load', resolve)).then(() => {
+	${PRINTS_LARGER_TURNED}
 	const img = document.querySelector('figure.basicprint-image img');
-	const scale = (width, height) => Math.min(1, width / img.naturalWidth, (height - 60) / img.naturalHeight);
-	if (img && img.naturalWidth > 0 && img.naturalHeight > 0 && scale(1000, 720) > scale(720, 1000)) {
+	if (img && printsLargerTurned(img)) {
 		document.head.insertAdjacentHTML('beforeend', '<style>@page { size: landscape; }</style>');
 	}
 });

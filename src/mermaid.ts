@@ -82,7 +82,7 @@ const coloured = ${json(coloured)};
 const own = ${json(own)};
 // Now, not on load: Mermaid draws every .mermaid on load by itself unless told not to before.
 mermaid.initialize(coloured);
-window.basicprintReady = new Promise(resolve => addEventListener('load', resolve)).then(async () => {
+const drawn = new Promise(resolve => addEventListener('load', resolve)).then(async () => {
 	const diagrams = document.querySelectorAll('.mermaid');
 	for (let i = 0; i < diagrams.length; i++) {
 		const source = diagrams[i].textContent.trim();
@@ -99,5 +99,6 @@ window.basicprintReady = new Promise(resolve => addEventListener('load', resolve
 		}
 	}
 });
+window.basicprintReady = Promise.all([window.basicprintReady, drawn]);
 </script>`;
 }

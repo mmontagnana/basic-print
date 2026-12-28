@@ -16,9 +16,9 @@ Three steps instead, for every kind of document:
    own `markdown.api.render`; source code takes the same path, wrapped in a
    fenced block, and the highlighted result is split into one row per line.
    CSV, diffs, notebooks and pictures have paths of their own.
-2. The fragment is wrapped in a standalone HTML document, the print
-   stylesheets inlined and a `<base>` tag added, so that relative pictures
-   still resolve.
+2. The fragment, or one for each file printed together, is wrapped in a
+   standalone HTML document, the print stylesheets inlined and a `<base>` tag
+   added, so that relative pictures still resolve.
 3. The page is written to the temp directory and opened in a browser, whose
    print dialog does the rest.
 
@@ -60,7 +60,14 @@ margin=...)` stands in for choices in the print dialog, with one known
 difference: the dialog's custom margins break with a margin box (SPEC,
 Stylesheets), `page.pdf` does not show it.
 
-The print dialog itself, VS Code's menus and notifications, and remote windows
+The dialog's preview is not the printout: it gives every page the shape of the
+first (SPEC, Several files as one printout). To see it, start Edge from
+Playwright with a window, `--remote-debugging-port` and without its
+`--disable-print-preview`, call `print()`, and take a screenshot of the
+`edge://print` target over the DevTools protocol. Never with
+`--kiosk-printing`, which may send the page to a printer.
+
+What comes out of a printer, VS Code's menus and notifications, and remote windows
 can only be checked by hand. The manual checks are in SPEC, Acceptance
 criteria; `samples/` holds the files they use.
 
@@ -73,9 +80,9 @@ and the alert rewrite, whose fixtures are verbatim renderer output, not
 invented markup; then the CSV reader and table, CSV and Markdown source,
 formulas in it as the editor finds and colours them, the KaTeX stylesheet, the
 Mermaid block rewrite, the notebook layout and its outputs, terminal colours,
-the line and word diff, the colour theme reader, the footer and its date, the
-pictures written into the page for remote documents, and which scripts the page
-lets run.
+the line and word diff, the colour theme reader, the footer and its date,
+several files put together, the Explorer's order, the pictures written into the
+page for remote documents, and which scripts the page lets run.
 
 ## Stylesheets
 
@@ -85,9 +92,9 @@ page: edit it and the next printout picks it up, no reload needed.
 `csv.css` what CSV tables add to Markdown ones, `diff.css` diffs,
 `mermaid.css` the diagrams, `katex.css` the formulas, over VS Code's KaTeX
 stylesheet, `notebook.css` a notebook's cells and outputs, `image.css` a
-picture's page, `footer.css` the footer, `highlight-github.css` GitHub's syntax
-colours and `highlight-mono.css` the black and greys of `basicprint.colors:
-monochrome`.
+picture's page, `files.css` several files in one printout, `footer.css` the
+footer, `highlight-github.css` GitHub's syntax colours and `highlight-mono.css`
+the black and greys of `basicprint.colors: monochrome`.
 
 ```sh
 npm run preview

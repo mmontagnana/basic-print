@@ -32,8 +32,6 @@ in VS Code.
   To check it, the editor's own colouring could be had from the
   `monaco-editor` package in a headless browser. Open question: with
   `basicprint.colors` set to `github` too, or only with `editor`.
-- **Several files as one printout**, from a selection in the Explorer. A
-  Non-goal today (SPEC): reopening it is a decision to make.
 - **A diff in linear memory.** `myers()` in `diff.ts` keeps a trace that grows
   with the square of the changed lines. Measured on 2026-12-20, every line
   changed: 10,000 lines 0.5 GB, 20,000 1.8 GB, 30,000 3.9 GB; some 60,000
