@@ -14,7 +14,8 @@ A VS Code extension that prints:
    page of their own; and **PDFs**, sent to the browser as they are.
 
 Either the whole document or the current selection, from the editor, the
-Markdown preview, the diff editor, the notebook editor or the Explorer.
+Markdown preview, the diff editor, the notebook editor or the Explorer; and,
+from the Explorer, several files or a folder's as one printout.
 
 It has no Markdown pipeline of its own, which would print a document as some
 other renderer reads it, without what the preview adds: it reuses VS Code's
@@ -322,7 +323,8 @@ a table. The content alone never makes a file a CSV.
   zeros always print.
 - **Orientation.** When the columns' widths — each its longest cell, capped
   at 20 characters, plus padding — add up to more than 100, about what fits
-  across portrait A4, the extension appends `@page { size: landscape; }`. An
+  across portrait A4, the extension appends `@page { size: landscape; }`
+  (among other files, see Several files as one printout). An
   orientation with no size leaves the paper to the print dialog; Edge goes on
   showing its own orientation, but prints the page's (verified on Edge, 2026-12).
 - **Long words.** Only a cell with a 30-character run and no space or hyphen is
@@ -529,8 +531,8 @@ Build a complete HTML document:
 - `<meta charset="utf-8">`.
 - A `Content-Security-Policy` in a `<meta>`, before anything of the document's:
   only the scripts carrying this printout's nonce run, which are ours (Mermaid,
-  the fitting of formulas, the turning of the paper, the links to headings, the
-  automatic print). A `<script>`, an `onerror` or a `javascript:` link in a Markdown file
+  the fitting of formulas and of files printed together, the turning of the
+  paper, the links to headings, the automatic print). A `<script>`, an `onerror` or a `javascript:` link in a Markdown file
   or a notebook does not, and frames and plug-ins are not loaded: printing the
   README of a repo from anywhere must not run its code, and VS Code's preview
   does not either. Styles and pictures are not restricted.
@@ -539,11 +541,13 @@ Build a complete HTML document:
   Percent-encode the path; folder names may contain spaces. It turns `#heading`
   links into links to the folder: a script follows them in the page. In the PDF
   they work as they are.
-- `<title>` set to the document's basename.
+- `<title>` set to the document's basename, which names the PDF too.
 - A `<style>` block with the print stylesheet contents, inlined rather than
   linked (avoids a second file and a second base-path problem).
-- A second `<style>` block with the highlighting theme, for code documents only.
-- The rendered fragment inside `<body>`.
+- A second `<style>` block with the highlighting colours, but for pictures: the
+  fenced blocks of Markdown carry them too.
+- The rendered fragment inside `<body>`, what raw HTML in Markdown leaves open
+  closed first: a comment never ended would take the scripts after it.
 
 Optionally prepend a heading with the file path, controlled by a setting. When
 printing a selection, the heading notes the lines it prints and how many the
@@ -615,9 +619,10 @@ notification with the files that cannot be read. Past ten files, of a folder or
 selected, a modal asks first, and a notification that can cancel shows while
 they are prepared.
 
-A PDF selected by itself opens on its own, after the page, and a notification says so. A file that
-cannot be read is named, and the others print. The title, so the name of the
-PDF, is `a.md and 2 more`, or the folder's name. `Print Together` has no variant for source.
+A PDF selected by itself opens on its own, after the page, and a notification
+says so. A file that cannot be read is named, and the others print. The title,
+so the name of the PDF, is `a.md and 2 more`, or the folder's name. `Print
+Together` has no variant for source.
 
 ## Step 3 — Opening
 
@@ -678,8 +683,8 @@ Explorer's, all five hidden from the Command Palette (`when: false` under
 passes its command the resource: the toolbar button would hand
 `basicprint.print` the file of the tab, and the code would have to tell a
 click in the Explorer from one on the toolbar. Here the arguments are the
-Explorer's own — the file clicked, and the whole selection when there is one,
-which includes it — and each file is printed on its own, whole, through
+Explorer's own: the file clicked, and the whole selection when there is one,
+which includes it. `Print` prints each file on its own, whole, through
 `openTextDocument`, which loads it without showing it: the same path as from
 its editor, the tab size from `editor.tabSize`, there being no editor to ask.
 A PDF goes to the browser as from its preview, a picture prints as from its
@@ -699,7 +704,7 @@ no taller than `100vh - 4em`, the page inside its margins on paper less the
 heading, never enlarged past its natural size, and a block, so that no line's
 descent below it pushes it onto a second page under a two-line heading. A
 picture that prints larger on landscape paper than on portrait turns the paper,
-as a wide CSV table does, the page inside the dialog's default margins taken as
+as a wide CSV table does (among other files, the picture turns instead), the page inside the dialog's default margins taken as
 about 720 by 1000 px less 60 for the heading: its size is known only once
 loaded, so a script adds `@page { size: landscape; }` then, and
 `basicprintReady` holds the automatic print back for it. A small one, as
@@ -819,6 +824,7 @@ Configuration:
 | --- | ---- | ------- | ----------- |
 | `basicprint.stylesheetPath` | string | `""` | Absolute path to a CSS file used for printing Markdown and notebooks, and the files printed together with them. Empty means the bundled default. |
 | `basicprint.browserPath` | string | `""` | macOS application name or path used to open the print preview. Empty means the system default browser, or, when that is Safari, the first Chromium-based browser installed (see Step 3). |
+| `basicprint.autoPrint` | boolean | `false` | Open the browser's print dialog as soon as the page has loaded, diagrams drawn (`basicprintReady`). |
 | `basicprint.lineNumbers` | boolean | `true` | Show line numbers when printing source code. Notebook cells follow `notebook.lineNumbers`. |
 | `basicprint.lineSpacing` | string | `normal` | Room to write below each line of printed code: `normal`, `double` (one empty line, 1.45em), `triple` (two), as `--md-code-line-gap`, a padding below each row of the code table, or below each line of plain code, which `codeTable` writes as a block per line for it (a line with no text, a comment's empty span included, keeping its height). The line height stays: a wrapped line's rows stay together, room below the line only. Rendered Markdown, CSV tables and notebook outputs keep theirs. |
 | `basicprint.fontSize` | number | `9` | Point size for printed source code. |
@@ -852,9 +858,10 @@ support them:
 
 - Printing the folders inside a folder: `Print Together` on a folder prints
   the files the Explorer shows in it, no further, so no include/exclude glob
-  lists; `Print` passes folders over. Nor PDFs in one printout
-  with other files: the browser's own viewer prints them. No binary-file detection of its own either:
-  VS Code's refusal to open a file as text is what is reported.
+  lists; `Print` passes folders over.
+- PDFs in one printout with other files: the browser's own viewer prints them.
+- Binary-file detection of its own: VS Code's refusal to open a file as text is
+  what is reported.
 - Diagram rendering other than Mermaid (PlantUML, Kroki).
 - Running notebooks, or drawing their interactive outputs (widgets, Plotly,
   anything that needs its scripts): a notebook prints the outputs it has
@@ -864,8 +871,8 @@ support them:
   behind it to write the page on and open the browser. Remote windows of the
   desktop app are supported: see Remote windows.
 - Windows and Linux, for now: see TODO.md.
-- Matching the editor's colour theme. Printing is on white paper; the
-  highlighting theme is a light theme, always.
+- Dark colours. Printing is on white paper: the highlighting theme is a light
+  one, always, the editor's too with `basicprint.colors` set to `editor`.
 - Telemetry or analytics.
 
 Formulas use VS Code's own KaTeX, stylesheet and fonts (see Formulas): no
@@ -899,7 +906,8 @@ copy of KaTeX of its own, and no other math renderer (MathJax).
   `notebook.ts` (a notebook's cells and outputs), `ansi.ts` (terminal colours in
   outputs), `theme.ts` (colours from a colour theme), `footer.ts` (the footer's
   CSS and the date), `images.ts` (pictures written into the page, for remote
-  documents). No class hierarchy, no service layer, no abstraction over the
+  documents), `together.ts` (several files in one page, and its scripts),
+  `explorerOrder.ts` (a folder's files in the Explorer's order). No class hierarchy, no service layer, no abstraction over the
   browser launcher.
 - English everywhere the user can read it: notifications, the printed heading,
   settings descriptions, command titles. The documentation is in English and the
@@ -990,6 +998,9 @@ cells marked `long`.
 
 Ship `media/notebook.css`: a notebook's code boxes, counts and outputs, after
 `code.css`.
+
+Ship `media/files.css`: the sections of several files in one printout, last,
+over `print.css` and `katex.css`.
 
 ### Colours
 
@@ -1134,8 +1145,8 @@ preview:
     the order of the clicks, and the PDF on its own, a notification saying so.
     In the print dialog each file starts a page under its path, nothing is
     squeezed, the CSV's pages are turned to the left whole and the screenshot
-    by itself, over an upright footer, the page numbers run on, equations start from (1), and
-    with `basicprint.footer` `full` each page names its own file. On a folder,
+    by itself, over an upright footer, the page numbers run on, equations
+    start from (1), and with `basicprint.footer` `full` each page names its own file. On a folder,
     `Print Together` is there alone, and prints its files in the order they
     show in, not those of the folders inside it; past ten it asks first, and a
     notification names what was left out.

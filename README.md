@@ -12,6 +12,7 @@ notebooks, CSV, source code, diffs, pictures and PDFs. On macOS.
 - **CSV as a table**, the header repeated on every page.
 - **Diffs as a diff**, inline, the changed words marked; **notebooks** with
   their outputs.
+- **Several files, or a folder, as one printout**, the page numbers running on.
 
 <p>
 <img src="images/markdown.png" width="49%" alt="A printed Markdown page: a heading, an Important callout, a Mermaid flowchart, a table, a formula and a Warning callout">
@@ -203,7 +204,8 @@ Each with its default, in brackets.
   colours, with `Print Source`: `auto`, when Rainbow CSV is installed; `on`;
   `off`.
 - **`basicprint.stylesheetPath`** (empty): a CSS file of your own for Markdown
-  and notebooks, in place of the bundled [`media/print.css`](media/print.css).
+  and notebooks, and for the files printed together with them, in place of the
+  bundled [`media/print.css`](media/print.css).
 
 ## Remote windows and the Agents window
 
@@ -221,9 +223,10 @@ a Markdown file shows from the web.
 
 ## Not supported
 
-Windows and Linux, for now. The folders inside a folder, when printing it.
-PDFs in one printout with other files. Diagrams other than Mermaid, such as PlantUML. Running notebooks, or
-drawing their interactive outputs. Codespaces in a web browser. Dark colours:
+Windows and Linux, for now. Printing the folders inside a folder. PDFs in one
+printout with other files. Diagrams other than Mermaid, such as PlantUML.
+Running notebooks, or drawing their interactive outputs. Codespaces in a web
+browser. Dark colours:
 paper is white, so printouts follow a light colour theme even when the editor
 shows a dark one.
 

@@ -16,9 +16,9 @@ Three steps instead, for every kind of document:
    own `markdown.api.render`; source code takes the same path, wrapped in a
    fenced block, and the highlighted result is split into one row per line.
    CSV, diffs, notebooks and pictures have paths of their own.
-2. The fragment is wrapped in a standalone HTML document, the print
-   stylesheets inlined and a `<base>` tag added, so that relative pictures
-   still resolve.
+2. The fragment, or one for each file printed together, is wrapped in a
+   standalone HTML document, the print stylesheets inlined and a `<base>` tag
+   added, so that relative pictures still resolve.
 3. The page is written to the temp directory and opened in a browser, whose
    print dialog does the rest.
 

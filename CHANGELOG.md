@@ -4,7 +4,7 @@
 
 ### New
 
-- `Print Together`, in the Explorer's right-click menu with several files selected: prints them as one printout, in one browser tab, each file starting on a new page and the page numbers running on. The files print in the order they were clicked with Cmd, or from the top down when selected with Shift. PDFs cannot be joined to the others: they open on their own.
+- `Print Together`, in the Explorer's right-click menu with several files selected: prints them as one printout, in one browser tab, each file starting on a new page and the page numbers running on. The files print in the order they were clicked with Cmd, or from the top down when selected with Shift. Among portrait pages, a wide table or picture is turned sideways. PDFs cannot be joined to the others: they open on their own.
 - `Print Together` on a folder: prints the files in it as one printout, in the Explorer's order. Folders inside it are left out, and a notification names the files that cannot be printed, PDFs included. Past ten files, in a folder or selected, it asks first.
 
 ### Fixed
