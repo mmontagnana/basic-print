@@ -68,6 +68,15 @@ The port is on the `windows` branch, checked by its *Windows* workflow
 - Keep or drop the *Windows* workflow, which runs on this branch only; at least
   `npm test` on Windows in `test.yml`.
 
+- After the checks by hand, new defaults: `basicprint.footer` `full` and
+  `basicprint.filePathHeading` `false`, the footer naming the file on every
+  page already. A diff keeps its line at the top even so, as a selection does:
+  it says what is compared, `changes (Working Tree)`, and the footer does not.
+  Then the fallbacks in the code, README, SPEC, CHANGELOG (under `Changed`), and
+  the README's pictures, which show the path at the top.
+- Last, read README and SPEC through for what is still written for the Mac
+  only, and settle "10 and 11" in the CHANGELOG: Windows 10 is untried.
+
 ## Later: Linux
 
 - Opening a browser: `open -a` is macOS only. Launch the executable itself, as
