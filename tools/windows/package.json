@@ -1,0 +1,7 @@
+{
+  "name": "basic-print-windows-check",
+  "publisher": "mmontagnana",
+  "version": "0.0.0",
+  "private": true,
+  "engines": { "vscode": "^1.141.0" }
+}
