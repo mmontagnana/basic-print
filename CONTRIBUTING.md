@@ -47,7 +47,7 @@ A change to `package.json` (menus, settings) needs the reload too.
 
 ## Checking a printout
 
-Every printout is an HTML file in the macOS temp directory,
+Every printout is an HTML file in the system's temp directory,
 `$(node -e 'console.log(require("os").tmpdir())')/basicprint-<file>-<time>.html`
 (PDFs from a remote machine: `.pdf`). Whatever is open in the browser can be
 read from there.
@@ -70,6 +70,11 @@ Playwright with a window, `--remote-debugging-port` and without its
 What comes out of a printer, VS Code's menus and notifications, and remote windows
 can only be checked by hand. The manual checks are in SPEC, Acceptance
 criteria; `samples/` holds the files they use.
+
+On Windows, the *Windows* workflow, on every push to the `windows` branch,
+installs the package in a VS Code of its own, prints the samples with
+`tools/windows/`, and keeps the pages, their PDFs and the package as the run's
+artifacts.
 
 ## Tests
 

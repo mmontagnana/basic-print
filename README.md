@@ -1,7 +1,7 @@
 # Basic Print
 
 Prints from VS Code, through your browser's print dialog: Markdown, Jupyter
-notebooks, CSV, source code, diffs, pictures and PDFs. On macOS.
+notebooks, CSV, source code, diffs, pictures and PDFs. On macOS and Windows.
 
 - **Markdown as the preview shows it**, rendered by VS Code's own Markdown
   engine: GitHub alerts, Mermaid diagrams, formulas, footnotes, and whatever a
@@ -29,7 +29,8 @@ paper, with `basicprint.footer` set to `full`.*
 ## Printing
 
 Click the printer button next to the tabs, or right-click and choose `Print`.
-The page opens in your browser: print it from there, with `Cmd+P`.
+The page opens in your browser: print it from there, with `Cmd+P`, or `Ctrl+P`
+on Windows.
 
 | Command | What it prints |
 | --- | --- |
@@ -48,8 +49,8 @@ own, without being opened in VS Code; past ten files at once, it asks first.
 
 `Print Together`, in the same menu when several files are selected, makes one
 printout of them: each file starts on a new page, under its path, and the page
-numbers run on to the end. Files print in the order you `Cmd`-click them, or
-from the top down when you select them with `Shift`. Markdown, CSV, source
+numbers run on to the end. Files print in the order you `Cmd`-click them
+(`Ctrl`-click on Windows), or from the top down when you select them with `Shift`. Markdown, CSV, source
 code, notebooks and pictures go together; PDFs open on their own. Among
 portrait pages, a wide table or picture prints sideways, so that every sheet
 stays portrait.
@@ -59,11 +60,11 @@ but not those in the folders inside it. PDFs and files that cannot be printed
 are left out, and a notification names them. Past ten files, in a folder or
 selected, it asks first.
 
-Pages open in the default browser, unless it is Safari: then in the first
-Chromium-based browser installed (Chrome, Edge, Brave, Arc, Dia, Vivaldi,
-Opera, Comet or Chromium), and a notification says so once. Safari leaves out
-the footer, can split diagrams across pages, and numbers every equation (1).
-`basicprint.browserPath` chooses the browser.
+Pages open in the default browser. When that is Safari, on a Mac, they open in
+the first Chromium-based browser installed instead (Chrome, Edge, Brave, Arc,
+Dia, Vivaldi, Opera, Comet or Chromium), and a notification says so once.
+Safari leaves out the footer, can split diagrams across pages, and numbers
+every equation (1). `basicprint.browserPath` chooses the browser.
 
 ## What it prints
 
@@ -158,8 +159,9 @@ large as the page allows but never enlarged, and on landscape paper when it
 prints larger that way.
 
 A PDF, in VS Code's preview or in another extension's, opens in the browser of
-`basicprint.browserPath` as it is, ready for `Cmd+P`; with the setting empty,
-in the app that opens PDFs on the Mac, usually Preview.
+`basicprint.browserPath` as it is, ready to print; with the setting empty,
+in the app that opens PDFs on your computer: usually Preview on a Mac, Edge on
+Windows.
 
 ## Paper, margins and footer
 
@@ -178,8 +180,9 @@ Edge keeps the right and bottom margins at zero.
 
 Each with its default, in brackets.
 
-- **`basicprint.browserPath`** (empty): the app to print in, by name or path,
-  e.g. `Google Chrome`. Empty: the default browser, unless it is Safari (see
+- **`basicprint.browserPath`** (empty): the browser to print in, by name, e.g.
+  `Google Chrome`, `Microsoft Edge` or `Firefox`, or by path: on Windows, that
+  of its `.exe` file. Empty: the default browser, unless it is Safari (see
   Printing).
 - **`basicprint.autoPrint`** (`false`): open the print dialog as soon as the
   page has loaded, diagrams drawn. Off, the page is there to look at first.
@@ -209,21 +212,21 @@ Each with its default, in brackets.
 
 ## Remote windows and the Agents window
 
-In a remote window, over SSH, in a container or in WSL, Basic Print runs on the
-Mac and prints from there, with nothing to install on the remote machine. It
+In a remote window, over SSH, in a container or in WSL, Basic Print runs on
+your computer and prints from there, with nothing to install on the remote machine. It
 runs in VS Code's Agents window too, as in any other.
 
 ## Privacy
 
 Basic Print makes no network requests, and collects nothing. Mermaid is
 bundled, so diagrams are drawn offline. The page it prints is an HTML file in
-the macOS temporary folder, deleted once it is an hour old, the next time the
+your temporary folder, deleted once it is an hour old, the next time the
 extension starts. The browser, though, fetches whatever the page links to: the pictures
 a Markdown file shows from the web.
 
 ## Not supported
 
-Windows and Linux, for now. Printing the folders inside a folder. PDFs in one
+Linux, for now. Printing the folders inside a folder. PDFs in one
 printout with other files. Diagrams other than Mermaid, such as PlantUML.
 Running notebooks, or drawing their interactive outputs. Codespaces in a web
 browser. Dark colours:

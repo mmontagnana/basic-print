@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.3.0
+
+### New
+
+- Basic Print works on Windows too, 10 and 11. `basicprint.browserPath` takes a browser's name, such as `Google Chrome` or `Microsoft Edge`, or the path of its `.exe` file; the footer's date follows Windows' regional format.
+
+### Fixed
+
+- In a Markdown file with Windows' line ends, printed with `Print Source`, some formulas lost part of their colours.
+
 ## 1.2.0
 
 ### New

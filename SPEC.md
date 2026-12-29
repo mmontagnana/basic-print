@@ -32,7 +32,7 @@ while that extension is installed — but the printout would lose them silently
 the day it is not. This extension therefore produces the alert markup itself
 (see *Alerts*, below) rather than depending on another extension.
 
-Target platform: macOS only, at first; what Windows and Linux need is in
+Target platforms: macOS, and Windows from 1.3.0; what Linux needs is in
 [`TODO.md`](TODO.md). Written for the Marketplace from 1.0.0.
 
 ## Architecture
@@ -42,7 +42,7 @@ Three steps, for every kind of document:
 1. Produce an HTML fragment.
 2. Wrap it in a standalone HTML document with a print stylesheet and a `<base>` tag.
 3. Write it to a temp file and open it in an external browser, where the user
-   presses Cmd+P.
+   presses Cmd+P, or Ctrl+P.
 
 There is **no** embedded web server and **no** webview. Printing from a webview
 is not possible in VS Code — `window.print()` does not open a print dialog — so
@@ -631,8 +631,14 @@ Write to `path.join(os.tmpdir(), <basename>-<timestamp>.html)`.
 Then open it:
 
 - If `basicprint.browserPath` is set: `child_process.execFile('open', ['-a',
-  browserPath, tempFile])`. It always wins.
-- If it is empty, and Safari opens web pages: in the first Chromium-based
+  browserPath, tempFile])` on a Mac. On Windows, which has no `open -a`, the
+  browser's own program, started detached and not waited for (`browserProgram`
+  in `windows.ts`): the path given, quotes of Explorer's *Copy as path*
+  dropped, or a known browser's name, macOS's names included since the setting
+  travels with Settings Sync, looked for in `%ProgramFiles%`,
+  `%ProgramFiles(x86)%` and `%LOCALAPPDATA%`. One not found is an error saying
+  what to write. The setting always wins.
+- If it is empty, on a Mac, and Safari opens web pages: in the first Chromium-based
   browser installed, by `open -b <bundle id>`, which fails for one that is
   not; the list and its order are in `browser.ts`, Chrome and Edge first.
   Which app would open the page is asked of macOS at every printout, for
@@ -647,13 +653,17 @@ Then open it:
 - Otherwise: `vscode.env.openExternal(...)` on a `vscode.Uri.file(...)` of
   the temp file.
 
+`file:` URLs in the page have a Windows drive as browsers write it,
+`file:///C:/`: `Uri.toString()` gives `file:///c%3A/`, no drive to a URL
+parser, and a picture at `/images/a.png` would lose it.
+
 Why not Safari, as printed from Safari 27.2 (2026-12-16): it leaves out the
 footer, having no `@page` margin boxes; it splits Mermaid diagrams across
 pages, and leaves their headings alone at the foot of one; it numbers every
 equation (1), and cuts display formulas wider than the page. Markdown, code,
 tables, callouts, pictures and page breaks print right, KaTeX's fonts
 included. Firefox prints all but the footer, and is left alone. PDFs go to
-the app macOS opens them with, as before.
+the app the system opens them with, as before.
 
 Not writing the setting itself: it would travel with Settings Sync to Macs
 without that browser, and outlive a change of default browser.
@@ -823,7 +833,7 @@ Configuration:
 | key | type | default | description |
 | --- | ---- | ------- | ----------- |
 | `basicprint.stylesheetPath` | string | `""` | Absolute path to a CSS file used for printing Markdown and notebooks, and the files printed together with them. Empty means the bundled default. |
-| `basicprint.browserPath` | string | `""` | macOS application name or path used to open the print preview. Empty means the system default browser, or, when that is Safari, the first Chromium-based browser installed (see Step 3). |
+| `basicprint.browserPath` | string | `""` | Browser used to open the print preview, by name or path. Empty means the system default browser, or, when that is Safari, the first Chromium-based browser installed (see Step 3). |
 | `basicprint.autoPrint` | boolean | `false` | Open the browser's print dialog as soon as the page has loaded, diagrams drawn (`basicprintReady`). |
 | `basicprint.lineNumbers` | boolean | `true` | Show line numbers when printing source code. Notebook cells follow `notebook.lineNumbers`. |
 | `basicprint.lineSpacing` | string | `normal` | Room to write below each line of printed code: `normal`, `double` (one empty line, 1.45em), `triple` (two), as `--md-code-line-gap`, a padding below each row of the code table, or below each line of plain code, which `codeTable` writes as a block per line for it (a line with no text, a comment's empty span included, keeping its height). The line height stays: a wrapped line's rows stay together, room below the line only. Rendered Markdown, CSV tables and notebook outputs keep theirs. |
@@ -870,7 +880,7 @@ support them:
 - Codespaces in a web browser, or any window with no computer of the user's
   behind it to write the page on and open the browser. Remote windows of the
   desktop app are supported: see Remote windows.
-- Windows and Linux, for now: see TODO.md.
+- Linux, for now: see TODO.md.
 - Dark colours. Printing is on white paper: the highlighting theme is a light
   one, always, the editor's too with `basicprint.colors` set to `editor`.
 - Telemetry or analytics.
@@ -952,7 +962,9 @@ Ship `media/print.css`:
   their `content`, the file as a CSS string, cut at the start to 70
   characters (`…/docs/guida.md`), and the date as the Mac's region writes it,
   read from `defaults read -g AppleLocale` (`en_US@rg=itzzzz` is English with
-  Italian dates, 10/12/2026), since Node sees only the language. The right
+  Italian dates, 10/12/2026), since Node sees only the language; on
+  Windows, as the *Regional format* does, `LocaleName` under `HKCU\Control
+  Panel\International`. The right
   box does not wrap; the file does, on narrow paper. Both go before the
   stylesheet, so a custom one can restyle them, and nothing at all with
   `none`: any margin box, even an empty one, makes Edge's dialog keep custom
@@ -1171,7 +1183,7 @@ preview:
     preview — custom margins only with `basicprint.footer` set to `none` — and
     a wide CSV table stays landscape whatever Layout says.
 20. `basicprint.footer`: `pageNumber` prints `3 / 12` in the middle; `full`
-    the file on the left, the date as the Mac's region writes it and the page
+    the file on the left, the date as the system's region writes it and the page
     on the right; `none` nothing.
 
 **Where it runs**
@@ -1186,6 +1198,10 @@ preview:
     the notification naming it shows the first time only. With
     `basicprint.browserPath` set to `Safari`, it opens in Safari, with no
     notification.
+    On Windows, `browserPath` empty opens the default browser, `Microsoft
+    Edge` Edge, and the path of an `.exe` that browser; a name that is not a
+    browser's is an error that says what to write. A WSL window prints as an
+    SSH one does (22).
 
 **Black and white**
 

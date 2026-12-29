@@ -10,7 +10,7 @@
   "bugs": {
     "url": "https://github.com/mmontagnana/basic-print/issues"
   },
-  "version": "1.2.0",
+  "version": "1.3.0",
   "private": true,
   "publisher": "mmontagnana",
   "license": "MIT",
@@ -39,7 +39,8 @@
     "source code",
     "line numbers",
     "github alerts",
-    "macos"
+    "macos",
+    "windows"
   ],
   "icon": "media/icon.png",
   "main": "./out/extension.js",
@@ -266,12 +267,12 @@
         "basicprint.browserPath": {
           "type": "string",
           "default": "",
-          "markdownDescription": "macOS application name or path used to open the print preview, e.g. `Google Chrome` or `Safari`. Empty means the default browser, unless it is Safari, which leaves out the footer, splits diagrams across pages and misnumbers equations: then the first of Chrome, Edge, Brave, Arc, Dia, Vivaldi, Opera, Comet and Chromium that is installed, else Safari all the same."
+          "markdownDescription": "Browser used to open the print preview, by name, e.g. `Google Chrome` or `Microsoft Edge`, or by path: on Windows, that of its `.exe` file. Empty means the default browser, unless it is Safari, which leaves out the footer, splits diagrams across pages and misnumbers equations: then the first of Chrome, Edge, Brave, Arc, Dia, Vivaldi, Opera, Comet and Chromium that is installed, else Safari all the same."
         },
         "basicprint.autoPrint": {
           "type": "boolean",
           "default": false,
-          "description": "Open the browser's print dialog as soon as the page has loaded, instead of waiting for Cmd+P. Off by default: the page is also useful just to look at."
+          "description": "Open the browser's print dialog as soon as the page has loaded, instead of waiting for Cmd+P, or Ctrl+P on Windows. Off by default: the page is also useful just to look at."
         },
         "basicprint.lineNumbers": {
           "type": "boolean",
