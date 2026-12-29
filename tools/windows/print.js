@@ -14,11 +14,23 @@ const printed = [];
 
 const files = () => new Set(fs.readdirSync(os.tmpdir()).filter(name => name.startsWith('basicprint-')));
 
+/**
+ * Closes the browsers, on GitHub's machine only: one already open is handed the
+ * file by a program gone at once, and could not be told from none.
+ */
+function closeBrowsers() {
+	if (process.env.GITHUB_ACTIONS) {
+		for (const name of ['msedge.exe', 'chrome.exe', 'firefox.exe']) {
+			try { execFileSync('taskkill', ['/F', '/T', '/IM', name], { stdio: 'ignore' }); } catch { /* not running */ }
+		}
+	}
+}
+
 /** The programs started with a printout's name on their command line. */
 function openedIn(name) {
 	const list = execFileSync('powershell', ['-NoProfile', '-Command',
 		'Get-CimInstance Win32_Process | Select-Object Name, CommandLine | ConvertTo-Json -Compress'], { encoding: 'utf8', maxBuffer: 1e8 });
-	return [...new Set(JSON.parse(list).filter(p => p.Name !== 'powershell.exe' && p.CommandLine?.includes(name)).map(p => p.Name))];
+	return [...new Set(JSON.parse(list).filter(p => p.Name !== 'powershell.exe' && p.CommandLine?.includes(name)).map(p => `${p.Name}: ${p.CommandLine.slice(-160)}`))];
 }
 
 async function print(label, command, { args = [], browser = 'No Such Browser', settings = {} } = {}) {
@@ -26,6 +38,9 @@ async function print(label, command, { args = [], browser = 'No Such Browser', s
 	const all = { browserPath: browser, ...settings };
 	for (const [key, value] of Object.entries(all)) {
 		await config.update(key, value, vscode.ConfigurationTarget.Global);
+	}
+	if (browser !== 'No Such Browser') {
+		closeBrowsers();
 	}
 	const before = files();
 	let error;
@@ -37,7 +52,7 @@ async function print(label, command, { args = [], browser = 'No Such Browser', s
 	let opened;
 	if (browser !== 'No Such Browser') {
 		const name = made[0] ?? path.basename(args[0].fsPath);
-		for (let i = 0; i < 5 && !opened?.length; i++) {
+		for (let i = 0; i < 8 && !opened?.length; i++) {
 			await wait(500);
 			opened = openedIn(name);
 		}

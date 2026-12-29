@@ -35,6 +35,9 @@ $env:BP_PDF = "$work\a file.pdf"
 Copy-Item "$repo\tools\windows\sample.pdf" $env:BP_PDF
 $arguments = @('--user-data-dir', "`"$work\user`"", '--extensions-dir', "`"$work\extensions`"",
 	"--extensionDevelopmentPath=`"$repo\tools\windows`"", "--extensionTestsPath=`"$repo\tools\windows\print.js`"", "`"$ws`"")
+# As on an Italian PC, for a user with a space and an accent in the name.
+if ($env:GITHUB_ACTIONS) { Set-ItemProperty 'HKCU:\Control Panel\International' LocaleName 'it-IT' }
+$env:TEMP = $env:TMP = (New-Item -ItemType Directory -Force "$work\Nicolò Rossi\Temp").FullName
 $code = Start-Process "$work\vscode\Code.exe" $arguments -PassThru
 if (-not $code.WaitForExit(3 * 60 * 1000)) { $code.Kill($true); Write-Host '::error::VS Code did not finish.' }
 
