@@ -8,8 +8,10 @@ $work = Join-Path $env:RUNNER_TEMP 'bp'
 New-Item -ItemType Directory -Force $work, $Out | Out-Null
 $Out = (Resolve-Path $Out).Path
 
+$ProgressPreference = 'SilentlyContinue' # drawing it slows the download
 Invoke-WebRequest 'https://update.code.visualstudio.com/latest/win32-x64-archive/stable' -OutFile "$work\vscode.zip"
-Expand-Archive "$work\vscode.zip" "$work\vscode"
+New-Item -ItemType Directory "$work\vscode" | Out-Null
+tar -xf "$work\vscode.zip" -C "$work\vscode" # much faster than Expand-Archive
 
 # A folder with a space and an accent, as a user's may have, and a file changed
 # since its commit. The samples come with Windows' line ends from the checkout.
@@ -34,7 +36,7 @@ Copy-Item "$repo\tools\windows\sample.pdf" $env:BP_PDF
 $arguments = @('--user-data-dir', "`"$work\user`"", '--extensions-dir', "`"$work\extensions`"",
 	"--extensionDevelopmentPath=`"$repo\tools\windows`"", "--extensionTestsPath=`"$repo\tools\windows\print.js`"", "`"$ws`"")
 $code = Start-Process "$work\vscode\Code.exe" $arguments -PassThru
-if (-not $code.WaitForExit(8 * 60 * 1000)) { $code.Kill($true); Write-Host '::error::VS Code did not finish.' }
+if (-not $code.WaitForExit(3 * 60 * 1000)) { $code.Kill($true); Write-Host '::error::VS Code did not finish.' }
 
 Get-Content "$Out\printed.json"
 python "$repo\tools\windows\pages.py" $Out

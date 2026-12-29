@@ -28,15 +28,20 @@ async function print(label, command, { args = [], browser = 'No Such Browser', s
 		await config.update(key, value, vscode.ConfigurationTarget.Global);
 	}
 	const before = files();
-	// Not awaited for long: with a browser that is not there, the command ends in a notification.
 	let error;
 	await Promise.race([vscode.commands.executeCommand(command, ...args).then(undefined, e => { error = String(e); }), wait(20000)]);
-	await wait(browser === 'No Such Browser' ? 500 : 6000);
 	const made = [...files()].filter(name => !before.has(name));
 	for (const name of made) {
 		fs.copyFileSync(path.join(os.tmpdir(), name), path.join(out, label + path.extname(name)));
 	}
-	const opened = browser === 'No Such Browser' ? undefined : made.concat(args.map(uri => path.basename(uri.fsPath ?? ''))).filter(Boolean).flatMap(openedIn);
+	let opened;
+	if (browser !== 'No Such Browser') {
+		const name = made[0] ?? path.basename(args[0].fsPath);
+		for (let i = 0; i < 5 && !opened?.length; i++) {
+			await wait(500);
+			opened = openedIn(name);
+		}
+	}
 	printed.push({ label, browser, made, opened, error });
 	for (const key of Object.keys(settings)) {
 		await config.update(key, undefined, vscode.ConfigurationTarget.Global);
@@ -48,7 +53,7 @@ exports.run = async function () {
 		const folder = vscode.workspace.workspaceFolders[0].uri;
 		const file = name => vscode.Uri.joinPath(folder, ...name.split('/'));
 		const open = async uri => vscode.window.showTextDocument(await vscode.workspace.openTextDocument(uri));
-		await wait(5000);
+		await wait(2000);
 		const extension = vscode.extensions.getExtension('mmontagnana.basic-print');
 		printed.push({ label: 'extension', version: extension?.packageJSON.version, path: extension?.extensionPath, vscode: vscode.version });
 
