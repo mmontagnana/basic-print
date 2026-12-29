@@ -18,6 +18,7 @@ import { codeTable, highlightLines, renderCode, renderMarkdown } from './render'
 import { splitHighlightedLines } from './lines';
 import { closeOpenTags, FILES_SCRIPT, pageName, PrintPart, TEXT_SIZE, togetherBody, togetherTitle, TURN_SCRIPT } from './together';
 import { diffColorsCss, highlightCss, loadTheme, mermaidThemeVariables } from './theme';
+import { capitalDrive, plainDrive } from './windows';
 
 /** What is to be printed: a document, and optionally one range of it. */
 interface Target {
@@ -445,7 +446,7 @@ async function documentPart(
 	const csvFile = csvKind(doc.uri.path, doc.languageId);
 	const csv = asSource ? undefined : csvFile;
 	const source = range ? doc.getText(range) : doc.getText();
-	const label = doc.isUntitled ? doc.uri.path : vscode.workspace.asRelativePath(doc.uri, false);
+	const label = doc.isUntitled ? doc.uri.path : pathLabel(doc.uri);
 	const part = {
 		title: path.basename(doc.uri.path),
 		baseHref: baseHrefFor(doc.uri),
@@ -518,7 +519,7 @@ async function documentPart(
  */
 async function notebookPart(context: vscode.ExtensionContext, { notebook, cells }: NotebookTarget, asSource: boolean): Promise<PrintPart> {
 	const config = vscode.workspace.getConfiguration('basicprint');
-	const label = notebook.isUntitled ? notebook.uri.path : vscode.workspace.asRelativePath(notebook.uri, false);
+	const label = notebook.isUntitled ? notebook.uri.path : pathLabel(notebook.uri);
 	const code = notebook.getCells().find(cell => cell.kind === vscode.NotebookCellKind.Code);
 	const tabSize = configuredTabSize({ uri: notebook.uri, languageId: code?.document.languageId ?? 'markdown' });
 	const lineNumbers = vscode.workspace.getConfiguration('notebook', notebook.uri).get<string>('lineNumbers', 'off') === 'on';
@@ -575,7 +576,7 @@ function katexCssUrl(): string | undefined {
 	try {
 		const stylesheet = katexStylesheet(JSON.parse(fs.readFileSync(path.join(folder, 'package.json'), 'utf8')));
 		const file = stylesheet && path.join(folder, stylesheet);
-		return file && fs.existsSync(file) ? vscode.Uri.file(file).toString() : undefined;
+		return file && fs.existsSync(file) ? urlOf(vscode.Uri.file(file)) : undefined;
 	} catch {
 		return undefined;
 	}
@@ -583,7 +584,7 @@ function katexCssUrl(): string | undefined {
 
 /** Mermaid is 5 MB: linked from the extension, not copied into every printout. */
 function mermaidPageScripts(context: vscode.ExtensionContext, textSize: number, colors?: Record<string, string> | 'monochrome'): string {
-	return mermaidScripts(vscode.Uri.file(path.join(context.extensionPath, 'media', 'mermaid.min.js')).toString(),
+	return mermaidScripts(urlOf(vscode.Uri.file(path.join(context.extensionPath, 'media', 'mermaid.min.js'))),
 		textSize * 0.85, colors);
 }
 
@@ -634,7 +635,7 @@ async function printDiff(context: vscode.ExtensionContext, { files, label, multi
 	const folder = vscode.workspace.workspaceFolders?.[0]?.uri;
 	const html = buildDocument({
 		title,
-		baseHref: folder ? `${folder.toString()}/` : 'file:///',
+		baseHref: folder ? `${urlOf(folder)}/` : 'file:///',
 		styles,
 		heading: withHeading ? heading : undefined,
 		body,
@@ -649,7 +650,7 @@ async function diffSection(
 	editor: vscode.TextEditor | undefined,
 ): Promise<DiffSection> {
 	const uri = (modified ?? original)!;
-	const file = uri.scheme === 'untitled' ? uri.path : vscode.workspace.asRelativePath(fileOf(uri), false);
+	const file = uri.scheme === 'untitled' ? uri.path : pathLabel(fileOf(uri));
 	const status = !original ? 'added' : !modified ? 'deleted' : undefined;
 	let oldDoc: vscode.TextDocument | undefined;
 	let newDoc: vscode.TextDocument | undefined;
@@ -847,7 +848,7 @@ function activeImage(): vscode.Uri | undefined {
 async function imagePart(context: vscode.ExtensionContext, uri: vscode.Uri): Promise<PrintPart> {
 	const config = vscode.workspace.getConfiguration('basicprint');
 	const name = path.basename(uri.path);
-	const label = vscode.workspace.asRelativePath(uri, false);
+	const label = pathLabel(uri);
 	const src = dataUrl(imageType(uri.path) ?? 'image/png', await vscode.workspace.fs.readFile(uri));
 	return {
 		title: name,
@@ -988,8 +989,17 @@ function baseHrefFor(uri: vscode.Uri): string {
 	const folder = uri.scheme === 'file'
 		? vscode.Uri.file(path.dirname(uri.fsPath))
 		: vscode.workspace.workspaceFolders?.[0]?.uri;
-	// Uri.toString() percent-encodes the path, which folder names with spaces need.
-	return folder ? `${folder.toString()}/` : 'file:///';
+	return folder ? `${urlOf(folder)}/` : 'file:///';
+}
+
+/** The URL the browser gets: percent-encoded, which folder names with spaces need, and with the drive, on Windows, as it wants it. */
+function urlOf(uri: vscode.Uri): string {
+	return plainDrive(uri.toString());
+}
+
+/** A file's path as printed: from the workspace folder, or the whole of it outside. */
+function pathLabel(uri: vscode.Uri): string {
+	return capitalDrive(vscode.workspace.asRelativePath(uri, false));
 }
 
 function readStylesheet(

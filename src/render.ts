@@ -55,7 +55,8 @@ export async function renderCode(
 
 /** Source highlighted in its language, one HTML string per line. */
 export async function highlightLines(source: string, languageId: string): Promise<string[]> {
-	const text = source.replace(/\r?\n$/, '');
+	// Windows' line ends made plain: the colours of formulas in Markdown look for `\n`.
+	const text = source.replace(/\r\n/g, '\n').replace(/\n$/, '');
 	// Markdown source carries code and formulas of its own, which highlight.js
 	// does not tell apart.
 	const html = languageId === 'markdown'

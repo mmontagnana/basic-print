@@ -20,6 +20,7 @@ test('cuts a long path at the start, at a folder when it can', () => {
 	assert.equal(shortenPath('src/a.ts'), 'src/a.ts');
 	assert.equal(shortenPath('projects/clients/rossi/docs/guide/installation.md', 30), '…/docs/guide/installation.md');
 	assert.equal(shortenPath('x'.repeat(40) + '.md', 10), '…' + 'x'.repeat(6) + '.md');
+	assert.equal(shortenPath('C:\\Users\\rossi\\Documents\\guide\\installation.md', 30), '…\\guide\\installation.md');
 	assert.ok(shortenPath('a/'.repeat(60) + 'b.md').length <= 70);
 });
 

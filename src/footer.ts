@@ -1,4 +1,6 @@
 import * as child_process from 'child_process';
+import * as path from 'path';
+import { localeOfRegistry } from './windows';
 
 /**
  * The footer, in the bottom margin of every page: the page number in the
@@ -41,7 +43,7 @@ export function shortenPath(file: string, max = MAX_FILE): string {
 		return file;
 	}
 	const tail = file.slice(file.length - (max - 1));
-	const slash = tail.indexOf('/');
+	const slash = tail.search(/[\\/]/);
 	return '…' + (slash >= 0 && slash < tail.length - 1 ? tail.slice(slash) : tail);
 }
 
@@ -54,7 +56,10 @@ export function localeOfAppleLocale(value: string): string | undefined {
 	const [base, keywords = ''] = value.trim().split('@');
 	const parts = base.split('_');
 	const region = /(?:^|;)rg=([a-z]{2})/i.exec(keywords)?.[1] ?? (parts.length > 1 ? parts[parts.length - 1] : undefined);
-	const tag = region ? `${parts[0]}-${region.toUpperCase()}` : parts[0];
+	return knownLocale(region ? `${parts[0]}-${region.toUpperCase()}` : parts[0]);
+}
+
+function knownLocale(tag: string): string | undefined {
 	try {
 		return Intl.DateTimeFormat.supportedLocalesOf(tag).length > 0 ? tag : undefined;
 	} catch {
@@ -63,14 +68,27 @@ export function localeOfAppleLocale(value: string): string | undefined {
 }
 
 /**
- * Today's date as the Mac writes it, in System Settings > General > Language &
- * Region. Node knows only the language, and would write an Italian date the
- * American way when the language is English.
+ * Today's date as the system writes it: on a Mac by System Settings > General >
+ * Language & Region, on Windows by Settings > Time & language > Language &
+ * region > Regional format. Node knows only the language, and would write an
+ * Italian date the American way when the language is English.
  */
-export function printDate(): Promise<string> {
+export async function printDate(): Promise<string> {
+	return new Date().toLocaleDateString(await dateLocale());
+}
+
+async function dateLocale(): Promise<string | undefined> {
+	if (process.platform === 'win32') {
+		const reg = path.join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'reg.exe');
+		const tag = localeOfRegistry(await output(reg, ['query', 'HKCU\\Control Panel\\International', '/v', 'LocaleName']));
+		return tag && knownLocale(tag);
+	}
+	return localeOfAppleLocale(await output('defaults', ['read', '-g', 'AppleLocale']));
+}
+
+/** What a command prints, nothing when it fails. */
+function output(command: string, args: string[]): Promise<string> {
 	return new Promise(resolve => {
-		child_process.execFile('defaults', ['read', '-g', 'AppleLocale'], (error, stdout) => {
-			resolve(new Date().toLocaleDateString(error ? undefined : localeOfAppleLocale(stdout)));
-		});
+		child_process.execFile(command, args, (error, stdout) => resolve(error ? '' : stdout));
 	});
 }

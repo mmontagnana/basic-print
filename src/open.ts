@@ -4,6 +4,7 @@ import * as os from 'os';
 import * as path from 'path';
 import * as vscode from 'vscode';
 import { CHROMIUM_BROWSERS, isSafari, OPENER_SCRIPT } from './browser';
+import { browserProgram } from './windows';
 
 const PREFIX = 'basicprint-';
 const MAX_AGE_MS = 60 * 60 * 1000;
@@ -30,6 +31,9 @@ export async function openForPrinting(html: string, basename: string, browserPat
 
 /** Asked at every printout, of the page itself: the default browser may change meanwhile. */
 async function safariWouldOpen(file: string): Promise<boolean> {
+	if (process.platform !== 'darwin') {
+		return false;
+	}
 	return new Promise(resolve => {
 		child_process.execFile('osascript', ['-l', 'JavaScript', '-e', OPENER_SCRIPT, file], (error, stdout) => {
 			resolve(!error && isSafari(stdout.trim()));
@@ -82,17 +86,44 @@ function tempFile(basename: string, extension: string): string {
 
 /**
  * Opens a file in the browser of `basicprint.browserPath`, or else in the
- * application macOS opens its kind with: the default browser for a page, for a
- * PDF whatever reads PDFs, usually Preview.
+ * application the system opens its kind with: the default browser for a page,
+ * for a PDF whatever reads PDFs, usually Preview on a Mac.
  */
 export async function openInBrowser(file: string, browserPath: string): Promise<void> {
 	if (browserPath.trim() === '') {
 		await vscode.env.openExternal(vscode.Uri.file(file));
 		return;
 	}
+	if (process.platform === 'win32') {
+		await openWithProgram(file, browserPath);
+		return;
+	}
 	await new Promise<void>((resolve, reject) => {
 		child_process.execFile('open', ['-a', browserPath, file], error => {
 			error ? reject(error) : resolve();
+		});
+	});
+}
+
+/**
+ * Windows has no `open -a`: the browser's own program is started, and hands
+ * the file to the browser already open, if there is one. Not waited for, since
+ * the first one started runs until the browser is closed, and detached, so
+ * that closing VS Code does not close it.
+ */
+async function openWithProgram(file: string, browserPath: string): Promise<void> {
+	const program = browserProgram(browserPath, process.env, fs.existsSync);
+	const failure = (reason: string) => new Error(`${reason} Set basicprint.browserPath to a browser's name, such as Google Chrome `
+		+ 'or Microsoft Edge, or to the full path of its .exe file, or leave it empty for the default browser.');
+	if (!program) {
+		throw failure(`no browser found for "${browserPath.trim()}".`);
+	}
+	await new Promise<void>((resolve, reject) => {
+		const browser = child_process.spawn(program, [file], { detached: true, stdio: 'ignore' });
+		browser.once('error', error => reject(failure(`"${program}" could not be started (${error.message}).`)));
+		browser.once('spawn', () => {
+			browser.unref();
+			resolve();
 		});
 	});
 }
