@@ -90,18 +90,34 @@ function tempFile(basename: string, extension: string): string {
  * for a PDF whatever reads PDFs, usually Preview on a Mac.
  */
 export async function openInBrowser(file: string, browserPath: string): Promise<void> {
-	if (browserPath.trim() === '') {
-		await vscode.env.openExternal(vscode.Uri.file(file));
+	if (process.platform === 'win32') {
+		await (browserPath.trim() === '' ? openWithDefault(file) : openWithProgram(file, browserPath));
 		return;
 	}
-	if (process.platform === 'win32') {
-		await openWithProgram(file, browserPath);
+	if (browserPath.trim() === '') {
+		await vscode.env.openExternal(vscode.Uri.file(file));
 		return;
 	}
 	await new Promise<void>((resolve, reject) => {
 		child_process.execFile('open', ['-a', browserPath, file], error => {
 			error ? reject(error) : resolve();
 		});
+	});
+}
+
+/**
+ * The default application on Windows, through PowerShell: with an accent in
+ * the path, as in the temp folder of a user named Nicolò, VS Code's
+ * `openExternal` opens nothing, and says it did (1.151.1, Windows Server). The
+ * path goes in the environment, where no character of it means anything. About
+ * 0.3 s.
+ */
+async function openWithDefault(file: string): Promise<void> {
+	const powershell = path.join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
+	await new Promise<void>((resolve, reject) => {
+		child_process.execFile(powershell, ['-NoProfile', '-NonInteractive', '-Command', '$ErrorActionPreference = "Stop"; Invoke-Item -LiteralPath $env:BASICPRINT_FILE'],
+			{ env: { ...process.env, BASICPRINT_FILE: file }, windowsHide: true },
+			(error, _, stderr) => error ? reject(new Error(stderr.trim() || error.message)) : resolve());
 	});
 }
 

@@ -650,8 +650,11 @@ Then open it:
   page goes to Safari, and another notification, once, says what to expect.
   Both remembered in `globalState`, which the Agents window keeps apart, in a
   profile of its own: so once there too.
-- Otherwise: `vscode.env.openExternal(...)` on a `vscode.Uri.file(...)` of
-  the temp file.
+- Otherwise, on a Mac: `vscode.env.openExternal(...)` on a
+  `vscode.Uri.file(...)` of the temp file. On Windows, PowerShell's
+  `Invoke-Item`, the path in an environment variable: there `openExternal`
+  opens nothing when the path has an accent, a user's name being in that of
+  the temp folder, and answers `true` all the same (VS Code 1.151.1).
 
 `file:` URLs in the page have a Windows drive as browsers write it,
 `file:///C:/`: `Uri.toString()` gives `file:///c%3A/`, no drive to a URL
