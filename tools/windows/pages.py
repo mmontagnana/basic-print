@@ -1,6 +1,7 @@
 """Opens each printout of a folder in Edge, as the browser would, and writes
-beside it its PDF, and in pages.json what is amiss:
-pictures not loaded, diagrams not drawn, errors, KaTeX's fonts missing.
+beside it its PDF, and in pages.json what it found.
+Fails when something is amiss there or in printed.json: a picture not loaded, an
+error, KaTeX's fonts missing, a file no program opened.
 
 Usage: pages.py <folder of printouts>
 """
@@ -38,6 +39,19 @@ async def render(browser: Browser, html: pathlib.Path) -> dict:
     return {**state, 'errors': errors}
 
 
+def problems(pages: dict, printed: list[dict]) -> list[str]:
+    wrong = [f"{p['label']}: {p['error']}" for p in printed if p.get('error')]
+    wrong += [f"{p['label']}: opened in no program" for p in printed if p.get('opened') == []]
+    wrong += [f"{p['label']}: not printed" for p in printed if p.get('made') == [] and p['label'] != 'open-pdf']
+    for name, page in pages.items():
+        wrong += [f'{name}: picture missing, {src}' for src in page['imagesMissing']]
+        # The samples have one diagram wrong on purpose.
+        wrong += [f'{name}: {error[:300]}' for error in page['errors'] if 'Parse error on line 3' not in error]
+        if page['formulas'] and not page['katexFonts']:
+            wrong.append(f"{name}: KaTeX's fonts missing")
+    return wrong
+
+
 async def main(folder: pathlib.Path) -> None:
     pages = sorted(folder.glob('*.html'))
     async with async_playwright() as p:
@@ -46,6 +60,9 @@ async def main(folder: pathlib.Path) -> None:
         await browser.close()
     report = {html.stem: state for html, state in zip(pages, states)}
     (folder / 'pages.json').write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding='utf-8')
+    wrong = problems(report, json.loads((folder / 'printed.json').read_text(encoding='utf-8')))
+    print('\n'.join(f'::error::{line}' for line in wrong) or 'Nothing amiss.')
+    sys.exit(1 if wrong else 0)
 
 
 if __name__ == '__main__':

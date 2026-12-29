@@ -31,7 +31,8 @@ if ($LASTEXITCODE) { throw 'The package was not installed.' }
 
 $env:BP_OUT = $Out
 $env:BP_OUTSIDE = "$work\outside.ts"
-$env:BP_PDF = "$work\a file.pdf"
+New-Item -ItemType Directory -Force "$work\Nicolò Rossi" | Out-Null
+$env:BP_PDF = "$work\Nicolò Rossi\100%, a & b.pdf"
 Copy-Item "$repo\tools\windows\sample.pdf" $env:BP_PDF
 $arguments = @('--user-data-dir', "`"$work\user`"", '--extensions-dir', "`"$work\extensions`"",
 	"--extensionDevelopmentPath=`"$repo\tools\windows`"", "--extensionTestsPath=`"$repo\tools\windows\print.js`"", "`"$ws`"")
@@ -43,4 +44,4 @@ if (-not $code.WaitForExit(3 * 60 * 1000)) { $code.Kill($true); Write-Host '::er
 
 Get-Content "$Out\printed.json"
 python "$repo\tools\windows\pages.py" $Out
-Get-Content "$Out\pages.json" -Encoding utf8
+exit $LASTEXITCODE
