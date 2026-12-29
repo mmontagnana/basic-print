@@ -21,7 +21,7 @@ test('follows include, the including file winning', () => {
 			"tokenColors": [{ "scope": "keyword", "settings": { "foreground": "#0000ff" } }] }`,
 		[path.join('/t', 'light_vs.json')]: '{ "tokenColors": [{ "scope": "comment", "settings": { "foreground": "#008000" } }] }',
 	};
-	const theme = loadTheme('/t/light_modern.json', f => files[f]);
+	const theme = loadTheme(path.join('/t', 'light_modern.json'), f => files[f]);
 	assert.deepEqual(theme.colors, { 'editor.background': '#ffffff', 'editor.foreground': '#000000' });
 	assert.equal(colorOfScope(theme, 'comment.line'), '#008000');
 	assert.equal(colorOfScope(theme, 'keyword.control'), '#0000ff');
@@ -32,7 +32,7 @@ test('reads tokenColors from the JSON file a theme names', () => {
 		[path.join('/t', 'theme.json')]: '{ "tokenColors": "./tokens.json" }',
 		[path.join('/t', 'tokens.json')]: '{ "tokenColors": [{ "scope": "string", "settings": { "foreground": "#a31515" } }] }',
 	};
-	assert.equal(colorOfScope(loadTheme('/t/theme.json', f => files[f]), 'string.quoted'), '#a31515');
+	assert.equal(colorOfScope(loadTheme(path.join('/t', 'theme.json'), f => files[f]), 'string.quoted'), '#a31515');
 });
 
 test('matches scopes as TextMate does', () => {
