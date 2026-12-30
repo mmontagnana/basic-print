@@ -1006,8 +1006,11 @@ Ship `media/print.css`:
   The boxes are aligned to the top of the margin: in its middle, where Chromium
   puts them, the line was 8 to 18 pt from the edge of the paper with the
   dialog's default margins, and a printer that stops at 12.5 pt cut it in half
-  (Samsung M2020, 2026-12-30). A `padding` on `@page`, to part it from the text,
-  was left out: the dialog's preview came out doubtful with it.
+  (Samsung M2020, 2026-12-30). With it goes `padding: 5mm 0` on `@page`, for
+  room between text and footer, and as much at the top: unlike a `margin`, it
+  adds to the dialog's own, *Default* or *Minimum*, which in Edge differ at the
+  sides more than at the top and bottom (9.8 and 3.9 mm against 10 and 9; Edge
+  159). `100vh` leaves the padding out, so what is fitted to a page still fits.
   Chromium prints margin boxes (verified on Edge 154); Safari and Firefox
   ignore them, which leaves pages unnumbered, not broken. `var()` resolves
   inside the margin box, so it shares the sheet's muted colour and mono font.

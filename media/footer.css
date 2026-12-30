@@ -14,8 +14,13 @@
    At the top of the margin, not in its middle, where Chromium puts them: with
    the dialog's default margins, 1 cm, the middle is 8 to 18 pt from the edge,
    and a laser printer that stops at 12.5 pt (Samsung M2020) cut the line in
-   half. At the top it is 17 to 27 pt from it. */
+   half. At the top it is 17 to 27 pt from it.
+
+   The padding parts the text from the footer, and as much from the top: it adds
+   to the margins the dialog has chosen, where a `margin` would override them
+   (Edge 159, Default and Minimum). `100vh` is the page less the padding. */
 @page {
+  padding: 5mm 0;
   @bottom-left {
     font-family: var(--md-font-mono);
     font-size: 8pt;

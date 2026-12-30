@@ -16,6 +16,7 @@
 - With `basicprint.colors` set to `monochrome`, ticked boxes print in grey. They printed in blue.
 - With `basicprint.colors` set to `editor`, the borders and arrows of diagrams are darkened when too pale for paper. With VS Code's `Light 2026` theme they all but vanished.
 - With `basicprint.colors` set to `editor`, the text on the coloured boxes of a mindmap or a timeline is white where that reads better. It was in the theme's text colour everywhere, hard to read on dark red.
+- With a footer, pages have 5 mm more room at the top and at the bottom, on top of the margins chosen in the print dialog.
 
 ### Fixed
 
