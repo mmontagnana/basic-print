@@ -31,6 +31,7 @@
   --md-surface: #f6f8fa;       /* code block background, alternate rows */
   --md-inline-code-bg: #eff1f3;
   --md-accent: #0969da;        /* links */
+  --md-checkbox: #0075ff;      /* ticked boxes: Chromium's own blue on a Mac */
 
   /* GitHub alerts */
   --md-alert-note: #0969da;
@@ -164,6 +165,7 @@ li > p > input[type="checkbox"] {
   height: 0.9em;
   margin: 0;
   font-size: inherit;
+  accent-color: var(--md-checkbox);
 }
 /* In a numbered list the number has that place: the box follows it, in the text. */
 ol > li > input[type="checkbox"],

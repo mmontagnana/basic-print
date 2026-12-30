@@ -7,6 +7,7 @@
    -------------------------------------------------------------------------- */
 :root {
   --md-accent: var(--md-fg);
+  --md-checkbox: #57606a;
   --md-alert-note: #57606a;
   --md-alert-tip: #57606a;
   --md-alert-important: #57606a;

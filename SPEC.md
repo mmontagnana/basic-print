@@ -111,7 +111,8 @@ nested inside each other.
 `- [ ]` and `- [x]` come back as text: VS Code's renderer has no task lists
 (1.151), and its preview shows the brackets. The boxes come from Markdown All
 in One, as the alerts did, and `taskLists.ts`, pure and unit-tested, makes them
-here for the same reason, in the markup that extension writes. So without it the
+here for the same reason, in the markup that extension writes, not `disabled`,
+which would print them grey. So without it the
 printout has boxes where the preview has brackets.
 
 The returned HTML is a **body fragment only**. None of the preview's own styling

@@ -4,7 +4,7 @@ import { transformTaskLists } from '../taskLists';
 
 const LI = '<li data-line="112" class="code-line" dir="auto">';
 const P = '<p data-line="112" class="code-line" dir="auto">';
-const box = (checked: boolean) => `<input class="task-list-item-checkbox"${checked ? ' checked=""' : ''} disabled="" type="checkbox">`;
+const box = (checked: boolean) => `<input class="task-list-item-checkbox"${checked ? ' checked=""' : ''} type="checkbox">`;
 
 test('draws the box of an item, ticked or not, in a tight list and in a loose one', () => {
 	assert.equal(transformTaskLists(`${LI}[x] Done</li>\n${LI}[ ] To do</li>`), `${LI}${box(true)} Done</li>\n${LI}${box(false)} To do</li>`);
