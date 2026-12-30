@@ -14,6 +14,7 @@
 - The browser's own header, the date and the file's name, no longer prints above the page, as it did with *Headers and footers* on in its print dialog. Its footer already gave way to the extension's. With both gone, Edge's dialog offers *Headers and footers* only when `basicprint.footer` is `none`.
 - In a diff, a stretch written anew prints as one change, the removed lines and then the added ones, much as VS Code shows it. It was cut into many small ones, at every blank line the two versions had in common.
 - With `basicprint.colors` set to `monochrome`, ticked boxes print in grey. They printed in blue.
+- With `basicprint.colors` set to `monochrome`, the greys of a diff are a little darker, and so are the comments, line numbers and signs on them. The added lines' grey was so pale that it hardly showed on paper.
 - With `basicprint.colors` set to `editor`, the borders and arrows of diagrams are darkened when too pale for paper. With VS Code's `Light 2026` theme they all but vanished.
 - With `basicprint.colors` set to `editor`, the text on the coloured boxes of a mindmap or a timeline is white where that reads better. It was in the theme's text colour everywhere, hard to read on dark red.
 - With a footer, pages have 5 mm more room at the top and at the bottom, on top of the margins chosen in the print dialog.

@@ -1118,8 +1118,10 @@ after `print.css`.
   and fences grey. Terminal colours in a notebook's outputs are dropped, their
   bold and italics kept.
 - **Page.** The alert colours and the link colour are the root variables'
-  greys; diffs take two greys apart, the changed words bold, the signs saying
-  which is which.
+  greys; diffs take two greys apart, the changed words bold, the signs, black,
+  saying which is which. The paler is `#e9e9e9`: `#f3f3f3` all but vanished on a
+  laser printer. Comments and line numbers are darker there than elsewhere, to
+  stay readable on the four greys.
 - **Diagrams** in Mermaid's `neutral` theme. Two kinds ignore themes: C4 takes
   its element colours from its own `c4` settings, given greys dark enough for
   its white labels; Sankey colours nodes and flows from a palette of its own,

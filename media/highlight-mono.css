@@ -14,15 +14,28 @@
   --md-alert-warning: #57606a;
   --md-alert-caution: #57606a;
   /* Inline diffs: two greys apart, the signs and the bold changed words tell
-     which is which. */
-  --diff-inserted-line: #f3f3f3;
-  --diff-removed-line: #e6e6e6;
-  --diff-inserted-text: #d9d9d9;
-  --diff-removed-text: #c2c2c2;
+     which is which. No paler: on a laser printer #f3f3f3 all but vanished
+     (Samsung M2020, 2026-12-30). */
+  --diff-inserted-line: #e9e9e9;
+  --diff-removed-line: #d9d9d9;
+  --diff-inserted-text: #cdcdcd;
+  --diff-removed-text: #b8b8b8;
 }
 
 table.basicprint-diff .diff-ins,
 table.basicprint-diff .diff-del { font-weight: 600; }
+
+/* On those greys the muted text, comments and line numbers, is darker, for a
+   contrast of 4.5:1 or so on the darkest; the signs are black. */
+table.basicprint-diff tr.ins td.ln,
+table.basicprint-diff tr.del td.ln,
+table.basicprint-diff tr.ins :is(.hljs-comment, .hljs-quote, .hljs-code, .bp-tex-comment, .bp-tex-comment-sign, .basicprint-fence),
+table.basicprint-diff tr.del :is(.hljs-comment, .hljs-quote, .hljs-code, .bp-tex-comment, .bp-tex-comment-sign, .basicprint-fence) {
+  color: #424a53;
+}
+
+table.basicprint-diff tr.ins td.sign,
+table.basicprint-diff tr.del td.sign { color: var(--md-fg); }
 
 /* Every highlighted token in the text colour, then the few that differ. */
 [class^="hljs-"], [class*=" hljs-"], [class^="bp-tex"], .basicprint-fence {
