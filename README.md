@@ -16,7 +16,7 @@ notebooks, CSV, source code, diffs, pictures and PDFs. On macOS and Windows.
 
 <p>
 <img src="images/markdown.png" width="49%" alt="A printed Markdown page: a heading, an Important callout, a Mermaid flowchart, a table, a formula and a Warning callout">
-<img src="images/source.png" width="49%" alt="A printed selection of TypeScript, lines 257 to 299 of 367, highlighted, with its line numbers">
+<img src="images/source.png" width="49%" alt="A printed selection of TypeScript, lines 272 to 317 of 385, highlighted, with its line numbers">
 </p>
 <p>
 <img src="images/diff.png" width="49%" alt="A printed diff: removed lines in red, added lines in green, the changed words darker, both line numbers on the left">
