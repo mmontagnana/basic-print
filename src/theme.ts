@@ -239,7 +239,11 @@ function firstColor(theme: ColorTheme, scopes: string[]): string | undefined {
  * out; a theme file alone does not have them, and Mermaid derives what is
  * missing from the rest. Translucent colours are laid on white, the paper, and
  * the lines, borders and arrows, darkened to 3:1, what WCAG asks of graphics:
- * Light 2026's borders, `#e4e5e6`, all but vanish on it.
+ * Light 2026's borders, `#e4e5e6`, all but vanish on it. Two more variables
+ * the preview leaves to Mermaid: the border of a Gantt chart's active task,
+ * which Mermaid makes as pale as the boxes, and the text on the series'
+ * colours, in a mindmap or a timeline, white where it reads better than the
+ * theme's own.
  */
 export function mermaidThemeVariables(colors: Record<string, string>): Record<string, string> {
 	const fg = ['charts.foreground', 'editor.foreground', 'foreground'];
@@ -253,6 +257,7 @@ export function mermaidThemeVariables(colors: Record<string, string>): Record<st
 		['primaryBorderColor', line],
 		['mainBkg', ['editorWidget.background']],
 		['nodeBorder', line],
+		['activeTaskBorderColor', line],
 		['secondaryColor', ['input.background', 'editorWidget.background']],
 		['secondaryTextColor', ['input.foreground', 'foreground']],
 		['secondaryBorderColor', ['input.border', 'editorWidget.border']],
@@ -282,6 +287,14 @@ export function mermaidThemeVariables(colors: Record<string, string>): Record<st
 			}
 		}
 	}
+	const text = contrastOnWhite(parseColor(variables.textColor) ?? [0, 0, 0]);
+	series.forEach((key, i) => {
+		const rgb = parseColor(colors[key]);
+		// Of two colours, the contrast is the ratio of their contrasts on white.
+		if (rgb && contrastOnWhite(rgb) > text / contrastOnWhite(rgb)) {
+			variables[`cScaleLabel${i}`] = '#ffffff';
+		}
+	});
 	return variables;
 }
 

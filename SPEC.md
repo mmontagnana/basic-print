@@ -1089,10 +1089,14 @@ A theme that cannot be found or read prints in `github`, with a warning.
   `chart.line`, `editorWidget.border`, `focusBorder`; pie slices: the six
   `charts.*` colours). The preview reads the colours VS Code has already
   completed with its defaults; a theme file lacks those, and Mermaid derives
-  what is missing from the rest. Translucent colours are laid on white. Lines,
-  borders and arrows too pale for paper are darkened to 3:1, the one departure
-  from the preview: with Light 2026, VS Code's default, borders are `#e4e5e6`
-  and boxes `#fafafd`, and on paper nothing but the text was left.
+  what is missing from the rest. Translucent colours are laid on white. Two
+  departures from the preview. Lines, borders and arrows too pale for paper are
+  darkened to 3:1: with Light 2026, VS Code's default, borders are `#e4e5e6` and
+  boxes `#fafafd`, and on paper nothing but the text was left. A Gantt chart's
+  active task takes the same border, where Mermaid gives it the boxes' own
+  colour. And the text on the `charts.*` colours, in a mindmap or a timeline, is
+  white where that reads better than the theme's: on Light 2026's red, `#ad0707`,
+  its near black has a contrast of 2.2:1, white 7.5:1.
 
 Colour alone is not enough on a monochrome printer: in both modes comments are
 italic, keywords and function names bold, so the distinctions survive greyscale.

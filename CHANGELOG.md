@@ -15,6 +15,7 @@
 - In a diff, a stretch written anew prints as one change, the removed lines and then the added ones, much as VS Code shows it. It was cut into many small ones, at every blank line the two versions had in common.
 - With `basicprint.colors` set to `monochrome`, ticked boxes print in grey. They printed in blue.
 - With `basicprint.colors` set to `editor`, the borders and arrows of diagrams are darkened when too pale for paper. With VS Code's `Light 2026` theme they all but vanished.
+- With `basicprint.colors` set to `editor`, the text on the coloured boxes of a mindmap or a timeline is white where that reads better. It was in the theme's text colour everywhere, hard to read on dark red.
 
 ### Fixed
 

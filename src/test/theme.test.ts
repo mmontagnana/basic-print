@@ -122,6 +122,20 @@ test('maps workbench colours onto Mermaid as the preview does', () => {
 	assert.equal(variables.pie1, '#256abf');
 	assert.equal(variables.cScale0, '#256abf');
 	assert.equal(variables.pie2, undefined);
+	assert.equal(variables.activeTaskBorderColor, '#c6613f', 'Mermaid would take the pale fill of the boxes');
+});
+
+test('writes in white on the series\' colours where it reads better than the text', () => {
+	const variables = mermaidThemeVariables({
+		'editor.foreground': '#202020',
+		'charts.green': '#388a34',
+		'charts.orange': '#d18616',
+		'charts.red': '#ad0707',
+	});
+	assert.equal(variables.cScaleLabel0, undefined, 'the theme has no blue');
+	assert.equal(variables.cScaleLabel1, '#ffffff');
+	assert.equal(variables.cScaleLabel2, undefined, 'the text reads better on orange');
+	assert.equal(variables.cScaleLabel3, '#ffffff');
 });
 
 test('falls back along the list, and lays translucent lines on white', () => {
