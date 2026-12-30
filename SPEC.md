@@ -395,15 +395,22 @@ Each section carries its own tab size; the page heading is the tab's label,
 
 - **Lines.** Myers' shortest edit script, the default of `git diff`, after the
   common head and tail are set aside. VS Code's own diff algorithm is not exposed
-  to extensions, so results can differ on heavily rewritten blocks. With
+  to extensions; of its rules one is followed, the one that shows (`joinNearChanges`,
+  read in monaco-editor 0.58): two changes with four characters or fewer shared
+  between them, blanks aside, are one when either is of more than five lines.
+  Without it a stretch written anew was cut at every blank line, `markdown.md`
+  against `math.md` into 24 changes, where VS Code shows 2; now 1. What still
+  differs is mostly which of two equal lines counts as the added one: on this
+  repo's history, 388 changed files, 252 come out block for block as VS Code's. With
   `diffEditor.ignoreTrimWhitespace` (default on) lines are compared trimmed, as
   on screen; a shared line prints as in the new version.
 - **Blocks.** In each run of changes every removed line comes before every added
   one, as in VS Code's inline view. Old and new lines are paired for their word
   highlights by similarity, not position: the pairs, in order, sharing the most
   words, a pair needing a third of its words in common — so a line kept below an
-  inserted one still finds its counterpart. A block over 2,500 pairs, or over
-  2 million characters to compare, is paired in order.
+  inserted one still finds its counterpart. Blank lines are no pair. A block over
+  20,000 pairs, or over 2 million characters to compare, is paired in order,
+  the lines too unlike left out.
 - **Words.** Tokens are words, runs of blanks and single characters, diffed with
   the same algorithm; ranges a blank or one character apart are joined. Two lines
   sharing no word get none: the line's colour says it. So do two more than

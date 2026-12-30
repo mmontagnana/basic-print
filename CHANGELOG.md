@@ -12,6 +12,7 @@
 - `basicprint.footer` is `full` by default: the file on the left, the date and the page number on the right. It was `pageNumber`, the page number only.
 - `basicprint.filePathHeading` is off by default, the footer naming the file on every page. It was on. With it off, a diff still says at the top what it compares, `changes (Working Tree)`, and a notebook printed with `Print Source` that it is `without outputs`: before, neither did.
 - The browser's own header, the date and the file's name, no longer prints above the page when *Headers and footers* is on in its print dialog, unless `basicprint.footer` is `none`. Its footer already gave way to the extension's.
+- In a diff, a stretch written anew prints as one change, the removed lines and then the added ones, much as VS Code shows it. It was cut into many small ones, at every blank line the two versions had in common.
 - With `basicprint.colors` set to `monochrome`, ticked boxes print in grey. They printed in blue.
 - With `basicprint.colors` set to `editor`, the borders and arrows of diagrams are darkened when too pale for paper. With VS Code's `Light 2026` theme they all but vanished.
 
