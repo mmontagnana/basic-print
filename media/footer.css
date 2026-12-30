@@ -9,23 +9,31 @@
 
    With a margin box, even an empty one, Edge's print dialog keeps custom right
    and bottom margins at zero and leaves the box out of the preview (Edge,
-   2026-12): hence none at all when the footer is off. */
+   2026-12): hence none at all when the footer is off.
+
+   At the top of the margin, not in its middle, where Chromium puts them: with
+   the dialog's default margins, 1 cm, the middle is 8 to 18 pt from the edge,
+   and a laser printer that stops at 12.5 pt (Samsung M2020) cut the line in
+   half. At the top it is 17 to 27 pt from it. */
 @page {
   @bottom-left {
     font-family: var(--md-font-mono);
     font-size: 8pt;
     color: var(--md-fg-muted);
+    vertical-align: top;
   }
   @bottom-center {
     font-family: var(--md-font-mono);
     font-size: 8pt;
     color: var(--md-fg-muted);
+    vertical-align: top;
     white-space: nowrap;           /* the file on the left gives way instead */
   }
   @bottom-right {
     font-family: var(--md-font-mono);
     font-size: 8pt;
     color: var(--md-fg-muted);
+    vertical-align: top;
     white-space: nowrap;           /* the file on the left gives way instead */
   }
 }

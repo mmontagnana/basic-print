@@ -19,6 +19,7 @@
 
 ### Fixed
 
+- The footer was too close to the edge of the paper for some printers, which cut it in half. It is now about 3 mm higher.
 - In a Markdown file with Windows' line ends, printed with `Print Source`, some formulas lost part of their colours.
 
 ## 1.2.0

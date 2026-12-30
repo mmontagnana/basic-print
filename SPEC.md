@@ -1003,6 +1003,11 @@ Ship `media/print.css`:
   page has a margin box at the top, and its footer, the temp file's URL, unless
   it has one at the bottom (Edge 159). So neither ever prints beside ours, and
   the dialog, with nothing to add, does not show the option (Edge 159, macOS).
+  The boxes are aligned to the top of the margin: in its middle, where Chromium
+  puts them, the line was 8 to 18 pt from the edge of the paper with the
+  dialog's default margins, and a printer that stops at 12.5 pt cut it in half
+  (Samsung M2020, 2026-12-30). A `padding` on `@page`, to part it from the text,
+  was left out: the dialog's preview came out doubtful with it.
   Chromium prints margin boxes (verified on Edge 154); Safari and Firefox
   ignore them, which leaves pages unnumbered, not broken. `var()` resolves
   inside the margin box, so it shares the sheet's muted colour and mono font.
