@@ -63,6 +63,10 @@ The port is on the `windows` branch, checked by its *Windows* workflow
 - By hand, on a real PC: a page on paper, and the default browser once more,
   now started directly, with no question from Windows about `.html` files. The
   rest was checked on Windows 11 on 2026-12-29, a WSL window included.
+- By hand, in both Chrome and Edge on that PC: whether the print dialog hides
+  *Headers and footers* beside the extension's footer. Seen only in Edge on a
+  Mac so far; if Chrome or Windows differs, correct the CHANGELOG (1.3.0), the
+  README (Paper, margins and footer) and SPEC.
 - Decide the packages: `win32-x64` and `win32-arm64` beside the Macs' two in
   `publish.yml`, and the texts that name them (CONTRIBUTING, Publishing a
   version; `tools/release-notes.js`).
