@@ -39,6 +39,14 @@ $arguments = @('--user-data-dir', "`"$work\user`"", '--extensions-dir', "`"$work
 # As on an Italian PC, for a user with a space and an accent in the name.
 if ($env:GITHUB_ACTIONS) { Set-ItemProperty 'HKCU:\Control Panel\International' LocaleName 'it-IT' }
 $env:TEMP = $env:TMP = (New-Item -ItemType Directory -Force "$work\Nicolò Rossi\Temp").FullName
+# The default browser Chrome, .html files left to Edge: the page must go to Chrome.
+if ($env:GITHUB_ACTIONS) {
+	$choice = 'HKCU:\Software\Microsoft\Windows\Shell\Associations\UrlAssociations\https'
+	Get-ChildItem $choice -Recurse -ErrorAction SilentlyContinue | Out-String | Write-Host
+	New-Item -Force "$choice\UserChoice" | Out-Null
+	Set-ItemProperty "$choice\UserChoice" ProgId 'ChromeHTML'
+	Write-Host "Chrome's command: $((Get-Item 'Registry::HKEY_CLASSES_ROOT\ChromeHTML\shell\open\command').GetValue(''))"
+}
 $code = Start-Process "$work\vscode\Code.exe" $arguments -PassThru
 if (-not $code.WaitForExit(3 * 60 * 1000)) { $code.Kill($true); Write-Host '::error::VS Code did not finish.' }
 

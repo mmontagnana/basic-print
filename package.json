@@ -337,8 +337,8 @@
         },
         "basicprint.filePathHeading": {
           "type": "boolean",
-          "default": true,
-          "markdownDescription": "Print the file path as a heading at the top of the document. A selection says what part of the file it is, as `lines 1–10 of 345`, even with this off."
+          "default": false,
+          "markdownDescription": "Print the file path as a heading at the top of the document. A selection says what part of the file it is, as `lines 1–10 of 345`, and a diff what it compares, even with this off."
         },
         "basicprint.footer": {
           "type": "string",
@@ -352,7 +352,7 @@
             "The file on the left, the date and the page number on the right.",
             "No footer. Edge's custom margins need it: with a footer, its print dialog keeps the right and bottom ones at zero."
           ],
-          "default": "pageNumber",
+          "default": "full",
           "description": "What prints in the bottom margin of every page. Printed by Edge and Chrome; Safari and Firefox leave it out."
         }
       }

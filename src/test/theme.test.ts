@@ -116,7 +116,7 @@ test('maps workbench colours onto Mermaid as the preview does', () => {
 	assert.equal(variables.primaryColor, '#ffffff');
 	assert.equal(variables.primaryBorderColor, '#c6613f', 'chart.line comes before the widget border');
 	assert.equal(variables.lineColor, '#c6613f');
-	assert.equal(variables.clusterBorder, '#e1e0d9');
+	assert.equal(variables.clusterBorder, '#91918d', 'too pale for paper: darkened to 3:1');
 	assert.equal(variables.noteBkgColor, '#eae9e4');
 	assert.equal(variables.tertiaryTextColor, undefined, 'no colour of its list is set');
 	assert.equal(variables.pie1, '#256abf');
@@ -126,7 +126,7 @@ test('maps workbench colours onto Mermaid as the preview does', () => {
 
 test('falls back along the list, and lays translucent lines on white', () => {
 	const variables = mermaidThemeVariables({ 'charts.lines': '#0b0b0b66', foreground: '#333333' });
-	assert.equal(variables.lineColor, '#9d9d9d');
+	assert.equal(variables.lineColor, '#8d8d8d', '#9d9d9d on white, darkened to 3:1');
 	assert.equal(variables.textColor, '#333333');
 });
 

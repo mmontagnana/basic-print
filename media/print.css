@@ -161,6 +161,12 @@ li > p > input[type="checkbox"] {
   margin: 0;
   font-size: inherit;
 }
+/* In a numbered list the number has that place: the box follows it, in the text. */
+ol > li > input[type="checkbox"],
+ol > li > p > input[type="checkbox"] {
+  position: static;
+  vertical-align: -0.1em;
+}
 
 dl dt { font-weight: 600; margin-top: 0.6em; }
 dl dd { margin: 0 0 0.4em 1.5em; }

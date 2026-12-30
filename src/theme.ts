@@ -237,7 +237,9 @@ function firstColor(theme: ColorTheme, scopes: string[]): string | undefined {
  * `base` theme: each variable takes the first colour of its list the theme
  * defines. The preview gets VS Code's defaults for the colours a theme leaves
  * out; a theme file alone does not have them, and Mermaid derives what is
- * missing from the rest. Translucent colours are laid on white, the paper.
+ * missing from the rest. Translucent colours are laid on white, the paper, and
+ * the lines, borders and arrows, darkened to 3:1, what WCAG asks of graphics:
+ * Light 2026's borders, `#e4e5e6`, all but vanish on it.
  */
 export function mermaidThemeVariables(colors: Record<string, string>): Record<string, string> {
 	const fg = ['charts.foreground', 'editor.foreground', 'foreground'];
@@ -275,7 +277,7 @@ export function mermaidThemeVariables(colors: Record<string, string>): Record<st
 		for (const key of keys) {
 			const rgb = parseColor(colors[key]);
 			if (rgb) {
-				variables[name] = toHex(rgb);
+				variables[name] = toHex(/^line|Border/.test(name) ? darkened(rgb, 3) : rgb);
 				break;
 			}
 		}
@@ -328,10 +330,13 @@ export function contrastOnWhite(rgb: Rgb): number {
 
 /** A colour as printed: on white, and darkened towards black until it reads at 4.5:1. */
 export function onPaper(value: string): string | undefined {
-	let rgb = parseColor(value);
-	if (!rgb) { return undefined; }
-	while (contrastOnWhite(rgb) < 4.5) {
+	const rgb = parseColor(value);
+	return rgb && toHex(darkened(rgb, 4.5));
+}
+
+function darkened(rgb: Rgb, contrast: number): Rgb {
+	while (contrastOnWhite(rgb) < contrast) {
 		rgb = rgb.map(c => Math.floor(c * 0.95)) as Rgb;
 	}
-	return toHex(rgb);
+	return rgb;
 }

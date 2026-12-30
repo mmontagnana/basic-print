@@ -3,8 +3,9 @@ import * as assert from 'node:assert/strict';
 import { cssString, footerCss, localeOfAppleLocale, shortenPath } from '../footer';
 
 test('puts the page number in the middle, or the file left and date and page right', () => {
-	assert.equal(footerCss('pageNumber', 'a.md', ''), '@page { @bottom-center { content: counter(page) " / " counter(pages); } }');
+	assert.equal(footerCss('pageNumber', 'a.md', ''), '@page { @top-center { content: ""; } @bottom-center { content: counter(page) " / " counter(pages); } }');
 	const full = footerCss('full', 'docs/a.md', '10/12/2026');
+	assert.match(full, /@top-center \{ content: ""; \}/, 'keeps the browser\'s own header out');
 	assert.match(full, /@bottom-left \{ content: "docs\/a\.md"; \}/);
 	assert.match(full, /@bottom-right \{ content: "10\/12\/2026  ·  " counter\(page\) " \/ " counter\(pages\); \}/);
 	assert.doesNotMatch(full, /bottom-center/);

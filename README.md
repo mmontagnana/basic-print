@@ -24,7 +24,7 @@ notebooks, CSV, source code, diffs, pictures and PDFs. On macOS and Windows.
 </p>
 
 *Markdown, a selection of source code, a diff and a CSV file, as printed on A4
-paper, with `basicprint.footer` set to `full`.*
+paper.*
 
 ## Printing
 
@@ -48,8 +48,8 @@ a selection of several, and choose `Print`: each prints in a browser tab of its
 own, without being opened in VS Code; past ten files at once, it asks first.
 
 `Print Together`, in the same menu when several files are selected, makes one
-printout of them: each file starts on a new page, under its path, and the page
-numbers run on to the end. Files print in the order you `Cmd`-click them
+printout of them: each file starts on a new page, its path at the foot, and the
+page numbers run on to the end. Files print in the order you `Cmd`-click them
 (`Ctrl`-click on Windows), or from the top down when you select them with `Shift`. Markdown, CSV, source
 code, notebooks and pictures go together; PDFs open on their own. Among
 portrait pages, a wide table or picture prints sideways, so that every sheet
@@ -75,6 +75,8 @@ preview itself, with what Markdown extensions add to it.
 
 - **GitHub alerts**: `> [!NOTE]`, `> [!TIP]`, `> [!IMPORTANT]`, `> [!WARNING]`
   and `> [!CAUTION]` print as callouts, icon included, with no extension
+  needed.
+- **Task lists**: `- [ ]` and `- [x]` print as tick boxes, with no extension
   needed.
 - **Mermaid diagrams**, from a ` ```mermaid ` or a `::: mermaid` block, drawn
   in the same font as the text, and never cut in two by a page break: one too
@@ -166,11 +168,11 @@ Windows.
 ## Paper, margins and footer
 
 Paper size, orientation and margins are chosen in the browser's print dialog.
-Every page carries its number at the bottom, `3 / 12`; with
-`basicprint.footer` set to `full`, the file on the left and the date and the
-page number on the right, so that loose pages still say where they come from.
-The dialog's own *Headers and footers* can stay off: they show the address of a
-temporary file. Edge and Chrome print the footer; Safari and Firefox leave it
+At the bottom, every page has the file on the left and the date and the page
+number, `3 / 12`, on the right, so that loose pages still say where they come
+from; with `basicprint.footer` set to `pageNumber`, the number only. They take
+the place of the browser's own, whether *Headers and footers* is on or off in
+the dialog. Edge and Chrome print the footer; Safari and Firefox leave it
 out.
 
 Edge's *Custom* margins need `basicprint.footer` set to `none`: with a footer,
@@ -190,12 +192,11 @@ Each with its default, in brackets.
   `editor`, those of your colour theme, or of
   `workbench.preferredLightColorTheme` when it is a dark one; `monochrome`,
   black and greys for the whole page but its pictures.
-- **`basicprint.footer`** (`pageNumber`): the bottom of every page:
-  `pageNumber`, `3 / 12`; `full`, the file, the date and the page number;
-  `none`.
-- **`basicprint.filePathHeading`** (`true`): the file's path at the top of the
-  printout. A selection says which part of the file it is, `lines 1–10 of
-  345`, either way.
+- **`basicprint.footer`** (`full`): the bottom of every page: `full`, the file,
+  the date and the page number; `pageNumber`, `3 / 12`; `none`.
+- **`basicprint.filePathHeading`** (`false`): the file's path at the top of
+  the printout too. A selection says which part of the file it is, `lines 1–10
+  of 345`, and a diff what it compares, either way.
 - **`basicprint.lineNumbers`** (`true`): line numbers on source code. Notebook
   cells follow `notebook.lineNumbers`, as on screen.
 - **`basicprint.lineSpacing`** (`normal`): room below each line of code for

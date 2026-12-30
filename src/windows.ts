@@ -66,3 +66,36 @@ export function capitalDrive(file: string): string {
 export function localeOfRegistry(stdout: string): string | undefined {
 	return /\sLocaleName\s+REG_SZ\s+([\w-]+?)(?:_\w+)?\s*$/m.exec(stdout)?.[1];
 }
+
+/**
+ * Opens the file in the environment variable `BASICPRINT_FILE` with PowerShell:
+ * a page in the default browser's own program, anything else, a PDF, in the
+ * application Windows opens its kind with. A page not by its kind too: Windows
+ * may ask which application opens `.html` files, as it does once a new one can,
+ * VS Code among them, and an answer other than the browser would send every
+ * printout there (seen on Windows 11). The default browser is the one of web
+ * addresses; newer versions of Windows are said to keep it in
+ * `UserChoiceLatest`, looked at first. One
+ * from the Microsoft Store has no program to start, and gets the file by kind.
+ */
+export const OPEN_SCRIPT = `
+$ErrorActionPreference = 'Stop'
+$file = $env:BASICPRINT_FILE
+$browser = $null
+if ($file -like '*.html') {
+	try {
+		$choice = 'HKCU:\\Software\\Microsoft\\Windows\\Shell\\Associations\\UrlAssociations\\https'
+		$id = foreach ($key in 'UserChoiceLatest\\ProgId', 'UserChoice') {
+			if (Test-Path "$choice\\$key") { (Get-Item "$choice\\$key").GetValue('ProgId') }
+		}
+		$id = @($id | Where-Object { $_ })[0]
+		$command = (Get-Item -LiteralPath "Registry::HKEY_CLASSES_ROOT\\$id\\shell\\open\\command").GetValue('')
+		if ($command -match '^\\s*"([^"]+\\.exe)"' -or $command -match '^\\s*(.+?\\.exe)(\\s|$)') { $browser = $Matches[1] }
+	} catch { }
+}
+if ($browser -and (Test-Path -LiteralPath $browser)) {
+	Start-Process -FilePath $browser -ArgumentList ('"' + $file + '"')
+} else {
+	Invoke-Item -LiteralPath $file
+}
+`;

@@ -3,6 +3,7 @@ import { transformAlerts } from './alerts';
 import { escapeHtml } from './html';
 import { extractCodeInner, fenceFor, indentWidth, splitHighlightedLines } from './lines';
 import { highlightMarkdownSource } from './markdownSource';
+import { transformTaskLists } from './taskLists';
 
 /** languageId values the highlighter knows under another name. */
 const INFO_STRINGS: Record<string, string> = {
@@ -29,7 +30,7 @@ async function render(input: vscode.TextDocument | string): Promise<string> {
 }
 
 export async function renderMarkdown(input: vscode.TextDocument | string): Promise<string> {
-	return transformAlerts(await render(input));
+	return transformTaskLists(transformAlerts(await render(input)));
 }
 
 /**

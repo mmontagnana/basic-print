@@ -4,7 +4,7 @@ import * as os from 'os';
 import * as path from 'path';
 import * as vscode from 'vscode';
 import { CHROMIUM_BROWSERS, isSafari, OPENER_SCRIPT } from './browser';
-import { browserProgram } from './windows';
+import { browserProgram, OPEN_SCRIPT } from './windows';
 
 const PREFIX = 'basicprint-';
 const MAX_AGE_MS = 60 * 60 * 1000;
@@ -106,8 +106,8 @@ export async function openInBrowser(file: string, browserPath: string): Promise<
 }
 
 /**
- * The default application on Windows, through PowerShell: with an accent in
- * the path, as in the temp folder of a user named Nicolò, VS Code's
+ * The default browser, or application, on Windows, through PowerShell: with an
+ * accent in the path, as in the temp folder of a user named Nicolò, VS Code's
  * `openExternal` opens nothing, and says it did (1.151.1, Windows Server). The
  * path goes in the environment, where no character of it means anything. About
  * 0.3 s.
@@ -115,7 +115,7 @@ export async function openInBrowser(file: string, browserPath: string): Promise<
 async function openWithDefault(file: string): Promise<void> {
 	const powershell = path.join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
 	await new Promise<void>((resolve, reject) => {
-		child_process.execFile(powershell, ['-NoProfile', '-NonInteractive', '-Command', '$ErrorActionPreference = "Stop"; Invoke-Item -LiteralPath $env:BASICPRINT_FILE'],
+		child_process.execFile(powershell, ['-NoProfile', '-NonInteractive', '-Command', OPEN_SCRIPT],
 			{ env: { ...process.env, BASICPRINT_FILE: file }, windowsHide: true },
 			(error, _, stderr) => error ? reject(new Error(stderr.trim() || error.message)) : resolve());
 	});

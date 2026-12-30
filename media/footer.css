@@ -5,8 +5,7 @@
 
    Margin boxes, so they exist on paper only and never on screen. Chromium
    (Edge, Chrome) prints them; Safari and Firefox ignore them. The browser's own
-   "Headers and footers" can stay off: they add the date and the temp file's
-   URL, not the file's.
+   "Headers and footers" give way to them, on or off in its dialog (footer.ts).
 
    With a margin box, even an empty one, Edge's print dialog keeps custom right
    and bottom margins at zero and leaves the box out of the preview (Edge,

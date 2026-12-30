@@ -43,6 +43,8 @@ def problems(pages: dict, printed: list[dict]) -> list[str]:
     wrong = [f"{p['label']}: {p['error']}" for p in printed if p.get('error')]
     wrong += [f"{p['label']}: opened in no program" for p in printed if p.get('opened') == []]
     wrong += [f"{p['label']}: not printed" for p in printed if p.get('made') == [] and p['label'] != 'open-pdf']
+    wrong += [f"{p['label']}: opened in {p['opened'][0][:60]}, not in the default browser" for p in printed
+              if p['label'] == 'open-default' and p.get('opened') and not p['opened'][0].startswith('chrome.exe')]
     for name, page in pages.items():
         wrong += [f'{name}: picture missing, {src}' for src in page['imagesMissing']]
         # The samples have one diagram wrong on purpose.

@@ -106,6 +106,14 @@ unit-tested: all five kinds, marker alone in its own paragraph, ordinary
 blockquote untouched, already-transformed markup untouched, alerts and quotes
 nested inside each other.
 
+### Task lists
+
+`- [ ]` and `- [x]` come back as text: VS Code's renderer has no task lists
+(1.151), and its preview shows the brackets. The boxes come from Markdown All
+in One, as the alerts did, and `taskLists.ts`, pure and unit-tested, makes them
+here for the same reason, in the markup that extension writes. So without it the
+printout has boxes where the preview has brackets.
+
 The returned HTML is a **body fragment only**. None of the preview's own styling
 comes with it. That is intentional: screen styling is not print styling.
 
@@ -128,7 +136,8 @@ ships as dozens of chunks with hashed names that change between releases.
 
 The diagrams are drawn on `load`, once fonts are in, since Mermaid measures its
 labels. The drawing sets `window.basicprintReady`, and the automatic print
-waits on it. Labels are set in the system font at 0.85 of the text size, as
+waits on it. Labels are set in the system font (Segoe UI on
+Windows) at 0.85 of the text size, as
 tables are, instead of Mermaid's Trebuchet at 16 px; the font list carries no
 quotes, because Mermaid discards all theme variables when one holds a quote.
 The Mermaid version follows the one VS Code's preview bundles (12.2.0 in VS
@@ -418,7 +427,9 @@ palette. With `basicprint.colors: editor`, `diffColorsCss` sets them from the
 theme's `diffEditor.inserted/removedLine/TextBackground`, or VS Code's defaults
 for light themes where the theme has none; translucent colours stay translucent,
 so a word's shade lies over its line's as on screen. The heading is the file's
-path and the tab's label without the file name: `changes (Working Tree)`.
+path and the tab's label without the file name: `changes (Working Tree)`. With
+`basicprint.filePathHeading` off the latter stays, alone, the footer naming the
+file: without it the page would not say what is compared.
 
 ### Notebook path
 
@@ -651,10 +662,16 @@ Then open it:
   Both remembered in `globalState`, which the Agents window keeps apart, in a
   profile of its own: so once there too.
 - Otherwise, on a Mac: `vscode.env.openExternal(...)` on a
-  `vscode.Uri.file(...)` of the temp file. On Windows, PowerShell's
-  `Invoke-Item`, the path in an environment variable: there `openExternal`
-  opens nothing when the path has an accent, a user's name being in that of
-  the temp folder, and answers `true` all the same (VS Code 1.151.1).
+  `vscode.Uri.file(...)` of the temp file. On Windows, a PowerShell script
+  (`OPEN_SCRIPT` in `windows.ts`), the path in an environment variable: there
+  `openExternal` opens nothing when the path has an accent, a user's name being
+  in that of the temp folder, and answers `true` all the same (VS Code 1.151.1).
+  The script starts the program of the default browser, the one web addresses
+  open in, by the registry. Not the application of `.html` files: Windows 11
+  asks which one that is once a new program can open them, VS Code included, and
+  another answer would send every printout there. With no program found, as for
+  a browser from the Microsoft Store, and for a PDF, `Invoke-Item` opens the
+  file by its kind.
 
 `file:` URLs in the page have a Windows drive as browsers write it,
 `file:///C:/`: `Uri.toString()` gives `file:///c%3A/`, no drive to a URL
@@ -844,8 +861,8 @@ Configuration:
 | `basicprint.markdownFontSize` | number | `11` | Point size for printed Markdown text, and notebooks. Code in it is printed two points smaller. Written as `:root` variables after the stylesheet. |
 | `basicprint.colors` | string | `github` | Colours of code and diagrams: `github`, or `editor` for those of `workbench.preferredLightColorTheme`, or `monochrome`, black and white for the whole page (see Colours). |
 | `basicprint.csvRainbow` | string | `auto` | Colour the columns of CSV source as Rainbow CSV does: `auto` (when Rainbow CSV is installed), `on`, `off`. |
-| `basicprint.filePathHeading` | boolean | `true` | Print the file path as a heading at the top of the document. A selection's part, `lines 1–10 of 345`, `3 of 17 cells`, is printed there even with the setting off. |
-| `basicprint.footer` | string | `pageNumber` | The bottom margin of every page: `pageNumber` (`3 / 12` in the middle), `full` (the file left, the date and page number right), `none` (nothing, and Edge's custom margins work). See Stylesheets. |
+| `basicprint.filePathHeading` | boolean | `false` | Print the file path as a heading at the top of the document. What is printed when it is not the whole file as it stands, `lines 1–10 of 345`, `3 of 17 cells`, `without outputs`, a diff's `changes (Working Tree)`, is there even with the setting off. Off by default since 1.3.0, as the footer names the file. |
+| `basicprint.footer` | string | `full` | The bottom margin of every page: `pageNumber` (`3 / 12` in the middle), `full` (the file left, the date and page number right), `none` (nothing, and Edge's custom margins work). See Stylesheets. |
 
 `activationEvents`: rely on `onCommand` inference; do not use `*`.
 
@@ -973,6 +990,10 @@ Ship `media/print.css`:
   `none`: any margin box, even an empty one, makes Edge's dialog keep custom
   right and bottom margins at zero and leave the footer out of the preview
   (verified on Edge, 2026-12).
+  With a footer goes an empty `@top-center`: with the dialog's *Headers and
+  footers* on, the browser prints its header, the date and the title, unless the
+  page has a margin box at the top, and its footer, the temp file's URL, unless
+  it has one at the bottom (Edge 159). So neither ever prints beside ours.
   Chromium prints margin boxes (verified on Edge 154); Safari and Firefox
   ignore them, which leaves pages unnumbered, not broken. `var()` resolves
   inside the margin box, so it shares the sheet's muted colour and mono font.
@@ -1055,7 +1076,10 @@ A theme that cannot be found or read prints in `github`, with a warning.
   `chart.line`, `editorWidget.border`, `focusBorder`; pie slices: the six
   `charts.*` colours). The preview reads the colours VS Code has already
   completed with its defaults; a theme file lacks those, and Mermaid derives
-  what is missing from the rest. Translucent colours are laid on white.
+  what is missing from the rest. Translucent colours are laid on white. Lines,
+  borders and arrows too pale for paper are darkened to 3:1, the one departure
+  from the preview: with Light 2026, VS Code's default, borders are `#e4e5e6`
+  and boxes `#fafafd`, and on paper nothing but the text was left.
 
 Colour alone is not enough on a monochrome printer: in both modes comments are
 italic, keywords and function names bold, so the distinctions survive greyscale.
@@ -1089,7 +1113,8 @@ preview:
 
 1. All five GitHub alert types render as styled boxes, not plain blockquotes,
    and none is split across a page break.
-2. An image referenced by a relative path (`images/foo.png`) loads.
+2. An image referenced by a relative path (`images/foo.png`) loads. The list at
+   the end has tick boxes, with Markdown All in One disabled too.
 3. A table longer than a page breaks between rows.
 4. A heading immediately before a page break moves to the next page with its
    paragraph. The section after `<div class="page-break"></div>` starts a new
@@ -1187,7 +1212,8 @@ preview:
     a wide CSV table stays landscape whatever Layout says.
 20. `basicprint.footer`: `pageNumber` prints `3 / 12` in the middle; `full`
     the file on the left, the date as the system's region writes it and the page
-    on the right; `none` nothing.
+    on the right; `none` nothing. With the dialog's *Headers and footers* on,
+    the browser adds nothing of its own but with `none`.
 
 **Where it runs**
 

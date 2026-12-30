@@ -60,20 +60,15 @@ Not worth it:
 The port is on the `windows` branch, checked by its *Windows* workflow
 (`tools/windows/`). Left to do before it is merged:
 
-- By hand, on a real PC: the print dialog and the paper, the default browser,
-  `basicprint.browserPath`, the menus, a WSL window.
+- By hand, on a real PC: a page on paper, and the default browser once more,
+  now started directly, with no question from Windows about `.html` files. The
+  rest was checked on Windows 11 on 2026-12-29, a WSL window included.
 - Decide the packages: `win32-x64` and `win32-arm64` beside the Macs' two in
   `publish.yml`, and the texts that name them (CONTRIBUTING, Publishing a
   version; `tools/release-notes.js`).
 - Keep or drop the *Windows* workflow, which runs on this branch only; at least
   `npm test` on Windows in `test.yml`.
 
-- After the checks by hand, new defaults: `basicprint.footer` `full` and
-  `basicprint.filePathHeading` `false`, the footer naming the file on every
-  page already. A diff keeps its line at the top even so, as a selection does:
-  it says what is compared, `changes (Working Tree)`, and the footer does not.
-  Then the fallbacks in the code, README, SPEC, CHANGELOG (under `Changed`), and
-  the README's pictures, which show the path at the top.
 - Last, read README and SPEC through for what is still written for the Mac
   only, and settle "10 and 11" in the CHANGELOG: Windows 10 is untried.
 

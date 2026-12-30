@@ -15,7 +15,7 @@ test('gives each file a section on pages of its own, under its path', () => {
 	assert.equal(html, '<section class="basicprint-file" data-page="basicprint-1" style="page: basicprint-1; --md-tab-size: 2">\n'
 		+ '<header class="basicprint-header">a.md</header>\n<p>a</p>\n</section>\n'
 		+ '<section class="basicprint-file" data-page="basicprint-2" style="page: basicprint-2">\n<p>b</p>\n</section>');
-	assert.match(footerCss('full', 'b.ts', '1/1/2027', 'basicprint-2'), /^@page basicprint-2 \{\n {2}@bottom-left \{ content: "b\.ts"; \}/);
+	assert.match(footerCss('full', 'b.ts', '1/1/2027', 'basicprint-2'), /^@page basicprint-2 \{\n {2}@top-center \{ content: ""; \}\n {2}@bottom-left \{ content: "b\.ts"; \}/);
 });
 
 test('marks a landscape table, for the script to turn its pages', () => {

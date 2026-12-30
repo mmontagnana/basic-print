@@ -14,6 +14,14 @@ const MAX_FILE = 70;
 
 const PAGE = 'counter(page) " / " counter(pages)';
 
+/**
+ * The browser's own header, the date and the title, out of the way: with "Headers
+ * and footers" on in its dialog, it leaves out the one of the two that has a
+ * margin box of the page's in its place, even an empty one (Edge 159). So the
+ * footer needs nothing for its own.
+ */
+const NO_BROWSER_HEADER = '@top-center { content: ""; }';
+
 /** The `@page` rule for `basicprint.footer`: `pageNumber`, `full` or `none`; of one file's pages, when they have a name. */
 export function footerCss(mode: string, file: string, date: string, page?: string): string {
 	const rule = page ? `@page ${page}` : '@page';
@@ -22,11 +30,12 @@ export function footerCss(mode: string, file: string, date: string, page?: strin
 	}
 	if (mode === 'full') {
 		return `${rule} {\n`
+			+ `  ${NO_BROWSER_HEADER}\n`
 			+ `  @bottom-left { content: ${cssString(shortenPath(file))}; }\n`
 			+ `  @bottom-right { content: ${cssString(`${date}  ·  `)} ${PAGE}; }\n`
 			+ '}';
 	}
-	return `${rule} { @bottom-center { content: ${PAGE}; } }`;
+	return `${rule} { ${NO_BROWSER_HEADER} @bottom-center { content: ${PAGE}; } }`;
 }
 
 /**

@@ -75,7 +75,7 @@ exports.run = async function () {
 		for (const name of ['markdown.md', 'math.md', 'mermaid.md', 'data.csv', 'code.ts', 'notebook.ipynb', 'images/foo.png']) {
 			await print(path.basename(name), 'basicprint.printFiles', { args: [file(name)], settings: { footer: 'full' } });
 		}
-		await print('math-source', 'basicprint.printFilesSource', { args: [file('math.md')] });
+		await print('math-source', 'basicprint.printFilesSource', { args: [file('math.md')], settings: { filePathHeading: true, footer: 'pageNumber' } });
 		await print('markdown-editor-colours', 'basicprint.printFiles', { args: [file('markdown.md')], settings: { colors: 'editor' } });
 		await print('folder', 'basicprint.printFilesTogether', { args: [folder], settings: { footer: 'full' } });
 		await print('outside-the-workspace', 'basicprint.printFiles', { args: [vscode.Uri.file(process.env.BP_OUTSIDE)], settings: { footer: 'full' } });

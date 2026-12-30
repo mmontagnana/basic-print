@@ -546,8 +546,8 @@ async function notebookPart(context: vscode.ExtensionContext, { notebook, cells 
 		title: path.basename(notebook.uri.path),
 		baseHref: baseHrefFor(notebook.uri),
 		file: label,
-		heading: heading(config, label + (asSource ? '  ·  without outputs' : ''),
-			cells && `${cells.length} of ${notebook.cellCount} cells`),
+		heading: heading(config, label, [asSource ? 'without outputs' : '', cells ? `${cells.length} of ${notebook.cellCount} cells` : '']
+			.filter(Boolean).join('  ·  ') || undefined),
 		body: isLocal(notebook.uri) ? page.html : await inlineImages(page.html, src => readImage(notebook.uri, src)),
 		styles: [readMedia(context, 'code.css'), readMedia(context, 'notebook.css'), codeLineGap(config)],
 		variables: { '--md-tab-size': String(tabSize), ...markdownSizes(config) },
@@ -614,14 +614,13 @@ async function printDiff(context: vscode.ExtensionContext, { files, label, multi
 	// Each section sets its own tab size.
 	const styles = [...await pageStyles(context, config, colors.css, false, [{ file: multi ? label : sections[0].file }]),
 		readMedia(context, 'code.css'), `:root { --md-size-code: ${codeSize(config)}; }`, codeLineGap(config), readMedia(context, 'diff.css')];
-	const withHeading = config.get<boolean>('filePathHeading', true);
 
 	let title: string;
-	let heading: string;
+	let top: string | undefined;
 	let body: string;
 	if (multi) {
 		title = label;
-		heading = label;
+		top = label;
 		body = sections.map(section => `<h2 class="basicprint-diff-file">${escapeHtml(section.file)}`
 			+ `${section.status ? ` <span>${section.status}</span>` : ''}</h2>\n${section.html}`).join('\n');
 	} else {
@@ -629,7 +628,7 @@ async function printDiff(context: vscode.ExtensionContext, { files, label, multi
 		const [section] = sections;
 		title = path.basename(section.uri.path);
 		const versions = label.startsWith(title) ? label.slice(title.length).trim() : label;
-		heading = `${section.file}  ·  changes${versions ? ` ${versions}` : ''}`;
+		top = heading(config, section.file, `changes${versions ? ` ${versions}` : ''}`);
 		body = section.html;
 	}
 	const folder = vscode.workspace.workspaceFolders?.[0]?.uri;
@@ -637,7 +636,7 @@ async function printDiff(context: vscode.ExtensionContext, { files, label, multi
 		title,
 		baseHref: folder ? `${urlOf(folder)}/` : 'file:///',
 		styles,
-		heading: withHeading ? heading : undefined,
+		heading: top,
 		body,
 		autoPrint: config.get<boolean>('autoPrint', false),
 	});
@@ -715,7 +714,7 @@ async function pageStyles(
 	pages: { file: string; name?: string }[],
 ): Promise<string[]> {
 	// The footer first, so that a custom stylesheet can restyle it.
-	const footer = config.get<string>('footer', 'pageNumber');
+	const footer = config.get<string>('footer', 'full');
 	const styles: string[] = [];
 	if (footer !== 'none') {
 		const date = footer === 'full' ? await printDate() : '';
@@ -801,13 +800,14 @@ function activePdf(): vscode.Uri | undefined {
 }
 
 /**
- * The line at the top of the page: the file's path, and what part of the file
- * a selection is. With `basicprint.filePathHeading` off, a whole file has none,
- * but a selection still says what part it is, so that the page is not taken
- * for the whole file.
+ * The line at the top of the page: the file's path, and what of the file is
+ * printed when it is not the whole of it as it stands: the part a selection is,
+ * the versions a diff compares, a notebook without its outputs. With
+ * `basicprint.filePathHeading` off, only the latter, so that the page is not
+ * taken for the whole file.
  */
 function heading(config: vscode.WorkspaceConfiguration, file: string, part: string | undefined): string | undefined {
-	if (config.get<boolean>('filePathHeading', true)) {
+	if (config.get<boolean>('filePathHeading', false)) {
 		return part ? `${file}  ·  ${part}` : file;
 	}
 	return part;
