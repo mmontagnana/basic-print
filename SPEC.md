@@ -391,6 +391,12 @@ file `openTextDocument` refuses, a binary one, prints a line saying so.
 Each section carries its own tab size; the page heading is the tab's label,
 `923a40b - message`.
 
+The footer and the title name the file on the right, the newer version. When
+the left is another file, by *Compare with Selected* or a rename, they name
+both, `markdown.md ↔ math.md`, each path cut so that the footer has room for the
+two. The sides count as one file when an extension serves one of them, under a
+scheme of its own, and the name is the same.
+
 `diff.ts`, pure and unit-tested, does the rest:
 
 - **Lines.** Myers' shortest edit script, the default of `git diff`, after the

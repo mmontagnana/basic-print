@@ -86,6 +86,9 @@ exports.run = async function () {
 		await vscode.commands.executeCommand('git.openChange', file('changed.md'));
 		await wait(3000);
 		await print('diff', 'basicprint.print', { settings: { footer: 'full' } });
+		await vscode.commands.executeCommand('vscode.diff', file('markdown.md'), file('math.md'), 'markdown.md ↔ math.md');
+		await wait(3000);
+		await print('diff-two-files', 'basicprint.print', { settings: { footer: 'full' } });
 
 		// Which browser opens: the default one, one by name, one by its path in quotes.
 		await print('open-default', 'basicprint.printFiles', { args: [file('code.ts')], browser: '' });

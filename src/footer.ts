@@ -57,6 +57,14 @@ export function shortenPath(file: string, max = MAX_FILE): string {
 	return '…' + (slash >= 0 && slash < tail.length - 1 ? tail.slice(slash) : tail);
 }
 
+/** The two files of a diff, `old.md ↔ new.md`, each cut if need be so that a footer keeps both names. */
+export function bothFiles(old: string, now: string, max = MAX_FILE): string {
+	const room = max - ' ↔ '.length;
+	const half = Math.floor(room / 2);
+	const first = shortenPath(old, Math.max(half, room - now.length));
+	return `${first} ↔ ${shortenPath(now, room - first.length)}`;
+}
+
 /**
  * A locale tag from macOS's `AppleLocale`: `it_IT`, or `en_US@rg=itzzzz` for
  * English with dates and numbers as in Italy. The region of `rg`, when there is

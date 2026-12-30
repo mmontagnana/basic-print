@@ -4,7 +4,7 @@ import * as vscode from 'vscode';
 import { csvKind, csvTable, hasHeader, parseCsv, sniffDelimiter } from './csv';
 import { rainbowCsv } from './csvSource';
 import { diffRows, diffTable } from './diff';
-import { footerCss, printDate } from './footer';
+import { bothFiles, footerCss, printDate } from './footer';
 import { IMAGE_SCRIPT, imageBody } from './image';
 import { dataUrl, imageType, inlineImages } from './images';
 import { FIT_SCRIPT, hasMath, katexStylesheet, mathStyles } from './katex';
@@ -48,6 +48,8 @@ interface NotebookTarget {
 interface DiffSection {
 	uri: vscode.Uri;
 	file: string;
+	/** The file on the left, when it is another one and not an earlier version. */
+	comparedWith?: string;
 	status?: 'added' | 'deleted';
 	html: string;
 	tabSize: number;
@@ -612,7 +614,9 @@ async function printDiff(context: vscode.ExtensionContext, { files, label, multi
 	}
 	const colors = printColors(context, config);
 	// Each section sets its own tab size.
-	const styles = [...await pageStyles(context, config, colors.css, false, [{ file: multi ? label : sections[0].file }]),
+	const { file, comparedWith } = sections[0];
+	const footerFile = multi ? label : comparedWith ? bothFiles(comparedWith, file) : file;
+	const styles = [...await pageStyles(context, config, colors.css, false, [{ file: footerFile }]),
 		readMedia(context, 'code.css'), `:root { --md-size-code: ${codeSize(config)}; }`, codeLineGap(config), readMedia(context, 'diff.css')];
 
 	let title: string;
@@ -623,6 +627,11 @@ async function printDiff(context: vscode.ExtensionContext, { files, label, multi
 		top = label;
 		body = sections.map(section => `<h2 class="basicprint-diff-file">${escapeHtml(section.file)}`
 			+ `${section.status ? ` <span>${section.status}</span>` : ''}</h2>\n${section.html}`).join('\n');
+	} else if (comparedWith) {
+		// The label names both files, `a.md ↔ b.md`, without their folders.
+		title = `${path.basename(comparedWith)} ↔ ${path.basename(file)}`;
+		top = `changes ${config.get<boolean>('filePathHeading', false) ? `${comparedWith} ↔ ${file}` : label}`;
+		body = sections[0].html;
 	} else {
 		// The tab's label is the file name and what is compared, `extension.ts (Working Tree)`.
 		const [section] = sections;
@@ -649,7 +658,8 @@ async function diffSection(
 	editor: vscode.TextEditor | undefined,
 ): Promise<DiffSection> {
 	const uri = (modified ?? original)!;
-	const file = uri.scheme === 'untitled' ? uri.path : pathLabel(fileOf(uri));
+	const file = fileLabel(uri);
+	const comparedWith = original && modified && otherFile(original, modified) ? fileLabel(original) : undefined;
 	const status = !original ? 'added' : !modified ? 'deleted' : undefined;
 	let oldDoc: vscode.TextDocument | undefined;
 	let newDoc: vscode.TextDocument | undefined;
@@ -658,7 +668,7 @@ async function diffSection(
 	} catch (error) {
 		// An image, a PDF: VS Code will not open a binary file as text.
 		const reason = error instanceof Error ? error.message : String(error);
-		return { uri, file, status, tabSize: 4, html: `<p class="basicprint-diff-note">Not shown: ${escapeHtml(reason)}</p>` };
+		return { uri, file, comparedWith, status, tabSize: 4, html: `<p class="basicprint-diff-note">Not shown: ${escapeHtml(reason)}</p>` };
 	}
 	const doc = (newDoc ?? oldDoc)!;
 	const tabSize = editor ? tabSizeOf(editor) : configuredTabSize(doc);
@@ -697,7 +707,7 @@ async function diffSection(
 		html = diffTable(rows, oldHtml, newHtml, config.get<boolean>('lineNumbers', true), tabSize);
 	}
 	// Files in one printout may be indented differently.
-	return { uri, file, status, tabSize, html: `<div style="--md-tab-size: ${tabSize}">${html}</div>` };
+	return { uri, file, comparedWith, status, tabSize, html: `<div style="--md-tab-size: ${tabSize}">${html}</div>` };
 }
 
 /** The lines of a text, without the empty one a final line break would add. */
@@ -961,6 +971,21 @@ function fileOf(uri: vscode.Uri): vscode.Uri {
 	}
 	const folder = vscode.workspace.workspaceFolders?.[0]?.uri;
 	return folder ? folder.with({ path: uri.path, query: '', fragment: '' }) : vscode.Uri.file(uri.path);
+}
+
+/** A side of a diff by its file's path, whichever version of it it is. */
+function fileLabel(uri: vscode.Uri): string {
+	return uri.scheme === 'untitled' ? uri.path : pathLabel(fileOf(uri));
+}
+
+/**
+ * Whether the sides of a diff are two files, and not two versions of one. An
+ * extension's version of a file may have a path of its own: only another name
+ * tells then.
+ */
+function otherFile(original: vscode.Uri, modified: vscode.Uri): boolean {
+	const [a, b] = [fileOf(original), fileOf(modified)];
+	return a.scheme === b.scheme ? a.path !== b.path : path.basename(a.path) !== path.basename(b.path);
 }
 
 /** Whether the browser can read the document's folder: a file on this computer, or none at all. */
