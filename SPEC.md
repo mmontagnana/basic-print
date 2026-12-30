@@ -1004,6 +1004,10 @@ Ship `media/print.css`:
   `tr`, never on `table`, which must break between rows (criterion 3), and the
   line-number table is one long table.
 - `break-after: avoid` on `h1`–`h4`, so a heading never ends a page.
+- Every `h1` but a file's first starts a page, and all print at the same height,
+  1.5em below the margin, the first included: a first element is otherwise set
+  at the very top. Mermaid's extension puts a hidden `<span>` before it, which
+  had the same effect, but only while it is there.
 - On paper every `h1` but the first starts a page, and so does
   `<div class="page-break"></div>`, on a line of its own in the Markdown: the
   convention other Markdown printers follow, so

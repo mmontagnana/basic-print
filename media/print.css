@@ -96,6 +96,10 @@ h6 { font-size: 0.9em; color: var(--md-fg-muted); }
 /* The first heading must not push the page down */
 body > :first-child,
 h1:first-child, h2:first-child { margin-top: 0; }
+/* ...but an H1 keeps its space at the top of the first page, as the others,
+   each on a page of its own, keep theirs: all of them print at one height. */
+body > h1:first-child,
+.basicprint-file > h1:first-child { margin-top: 1.5em; }
 
 /* --------------------------------------------------------------------------
    4. Text, links, lists
