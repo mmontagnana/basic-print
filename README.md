@@ -171,9 +171,9 @@ Paper size, orientation and margins are chosen in the browser's print dialog.
 At the bottom, every page has the file on the left and the date and the page
 number, `3 / 12`, on the right, so that loose pages still say where they come
 from; with `basicprint.footer` set to `pageNumber`, the number only. They take
-the place of the browser's own, whether *Headers and footers* is on or off in
-the dialog. Edge and Chrome print the footer; Safari and Firefox leave it
-out.
+the place of the browser's own: Edge's dialog offers *Headers and footers* only
+with the setting at `none`. Edge and Chrome print the footer; Safari and Firefox
+leave it out.
 
 Edge's *Custom* margins need `basicprint.footer` set to `none`: with a footer,
 Edge keeps the right and bottom margins at zero.

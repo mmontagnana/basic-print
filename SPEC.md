@@ -1001,7 +1001,8 @@ Ship `media/print.css`:
   With a footer goes an empty `@top-center`: with the dialog's *Headers and
   footers* on, the browser prints its header, the date and the title, unless the
   page has a margin box at the top, and its footer, the temp file's URL, unless
-  it has one at the bottom (Edge 159). So neither ever prints beside ours.
+  it has one at the bottom (Edge 159). So neither ever prints beside ours, and
+  the dialog, with nothing to add, does not show the option (Edge 159, macOS).
   Chromium prints margin boxes (verified on Edge 154); Safari and Firefox
   ignore them, which leaves pages unnumbered, not broken. `var()` resolves
   inside the margin box, so it shares the sheet's muted colour and mono font.
@@ -1224,8 +1225,8 @@ preview:
     a wide CSV table stays landscape whatever Layout says.
 20. `basicprint.footer`: `pageNumber` prints `3 / 12` in the middle; `full`
     the file on the left, the date as the system's region writes it and the page
-    on the right; `none` nothing. With the dialog's *Headers and footers* on,
-    the browser adds nothing of its own but with `none`.
+    on the right; `none` nothing. Edge's dialog has *Headers and footers* with
+    `none` only.
 
 **Where it runs**
 
