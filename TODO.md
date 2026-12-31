@@ -70,6 +70,20 @@ WSL window too. Not tried: Windows 10, a PC with an ARM processor, and paper.
   to a visible folder in the home instead.
 - One package for every system then: no native dependencies. The font stacks
   in `print.css` already name Noto Sans.
-- Checking needs a virtual machine with a desktop, UTM with Ubuntu ARM and its
-  Firefox snap. An OrbStack machine has no desktop: good for `npm test` and
-  Playwright on Linux, not for the browser and the print dialog.
+
+Checking it without a Linux computer, in this order:
+
+1. A *Linux* workflow on GitHub Actions, like the *Windows* one: the tests, and
+   the samples printed by the packaged extension in a VS Code of its own.
+2. By hand, a virtual machine with a desktop: UTM on a Mac, with Ubuntu. For
+   Apple silicon there are ARM versions of Ubuntu Desktop (26.04.1, a 4 GB
+   download), VS Code, Chrome, and the Firefox and Chromium snaps (checked on
+   2026-12-31); allow some 30 GB of disk. For the browser that opens, Firefox's
+   snap first of all, the print dialog, the menus and the look of the pages.
+3. If a doubt is left, Ubuntu started from a USB stick on a PC, without
+   installing it.
+
+A Docker container or an OrbStack machine has no desktop: good for `npm test`
+and Playwright on Linux, not for the browser and the print dialog. Left out by
+all this: paper, unless a printer is connected to the virtual machine, and
+distributions other than Ubuntu.
