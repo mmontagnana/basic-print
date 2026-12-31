@@ -1,11 +1,12 @@
-# The Windows port, while it is on its branch: the tests on Windows, then the
-# samples printed by the packaged extension in VS Code, their pages rendered in
-# Edge. The package and the pages are the run's artifacts. Publishes nothing.
+# The tests on Windows, then the samples printed by the packaged extension in
+# VS Code, their pages rendered in Edge. The package and the pages are the run's
+# artifacts. Publishes nothing.
 name: Windows
 
 on:
   push:
-    branches: [windows]
+    branches: [main]
+  pull_request:
   workflow_dispatch:
 
 permissions:

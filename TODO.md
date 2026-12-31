@@ -57,18 +57,8 @@ Not worth it:
 
 ## Windows
 
-The port is on the `windows` branch, checked by its *Windows* workflow
-(`tools/windows/`). Checked by hand on
-Windows 11 on 2026-12-29 and 30, in Chrome and Edge, from a WSL window too; not
-on paper. Left to do before it is merged:
-
-- Decide the packages: `win32-x64` and `win32-arm64` beside the Macs' two in
-  `publish.yml`, and the texts that name them (CONTRIBUTING, Publishing a
-  version; `tools/release-notes.js`).
-- Keep or drop the *Windows* workflow, which runs on this branch only; at least
-  `npm test` on Windows in `test.yml`.
-- Last, read README and SPEC through for what is still written for the Mac
-  only, and settle "10 and 11" in the CHANGELOG: Windows 10 is untried.
+Checked by hand on Windows 11 on 2026-12-29 and 30, in Chrome and Edge, from a
+WSL window too. Not tried: Windows 10, a PC with an ARM processor, and paper.
 
 ## Later: Linux
 

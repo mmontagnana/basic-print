@@ -112,8 +112,8 @@ nested inside each other.
 (1.151), and its preview shows the brackets. The boxes come from Markdown All
 in One, as the alerts did, and `taskLists.ts`, pure and unit-tested, makes them
 here for the same reason, in the markup that extension writes, not `disabled`,
-which would print them grey. So without it the
-printout has boxes where the preview has brackets.
+which would print them grey. So without it the printout has boxes where the
+preview has brackets.
 
 The returned HTML is a **body fragment only**. None of the preview's own styling
 comes with it. That is intentional: screen styling is not print styling.
@@ -178,7 +178,7 @@ The page links KaTeX's stylesheet from VS Code's own `markdown-math`, the
 paper and preview are drawn by the same KaTeX, as diagrams by the same Mermaid.
 Linked with an `@import`, not copied: with its fonts it is 370 kB. Only a page
 with formulas gets it, and `media/katex.css` after it. The local copy serves
-remote windows too: the extension runs on the Mac, and the server is the same
+remote windows too: the extension runs on the user's computer, and the server is the same
 VS Code version. Without the file the browser draws the MathML on its own,
 `.katex-html` hidden: worse (no equation numbers, no `\boxed`, no `\mathbb`),
 but once.
@@ -508,7 +508,7 @@ the selected cells, even one, and `Print Selection Source` without outputs.
 
 This is the hardest part of the extension, and one of the main reasons for it.
 Requirement: a line numbered 1145 in
-the printout is line 1145 in the editor, so the user can hit Cmd+G and land on
+the printout is line 1145 in the editor, so the user can hit Ctrl+G and land on
 it. This holds for selections too — a selection starting at editor line 200 is
 numbered from 200, not from 1.
 
@@ -701,7 +701,7 @@ tables, callouts, pictures and page breaks print right, KaTeX's fonts
 included. Firefox prints all but the footer, and is left alone. PDFs go to
 the app the system opens them with, as before.
 
-Not writing the setting itself: it would travel with Settings Sync to Macs
+Not writing the setting itself: it would travel with Settings Sync to computers
 without that browser, and outlive a change of default browser.
 
 Do not delete the temp file immediately; the browser may still be loading it.
@@ -737,7 +737,7 @@ A PDF goes to the browser as from its preview, a picture prints as from its
 preview (see Pictures). A folder in the selection is passed over; a file
 VS Code will not open as text (an archive) is reported by name, with VS Code's reason less the URI it repeats, and the
 others print. Past ten files a modal asks first, each being a browser tab.
-The selection comes in the order of the clicks when made with Cmd, whichever
+The selection comes in the order of the clicks when made with Cmd, or Ctrl, whichever
 file the menu is opened on, and from the top down with Shift; with the two
 mixed, a file can come twice, so repeats are dropped (undocumented; verified on
 VS Code 1.151). `basicprint.printFilesTogether` makes one printout of it: see
@@ -941,11 +941,12 @@ copy of KaTeX of its own, and no other math renderer (MathJax).
 - Keep it small and flat: `extension.ts` (commands and wiring), `render.ts` (the
   renderer, for Markdown and highlighting), `html.ts` (step 2, tested), `open.ts` (step
   3, and the temp files), and beside them, each pure and tested unless noted:
-  `lines.ts` (the splitter), `alerts.ts` (the alert rewrite), `mermaid.ts` (the
+  `lines.ts` (the splitter), `alerts.ts` (the alert rewrite), `taskLists.ts` (the tick boxes), `mermaid.ts` (the
   diagram blocks and their script), `katex.ts` (formulas: the stylesheet and the
   fitting script), `markdownSource.ts` (Markdown printed as source),
   `mathSource.ts` (formulas in it), `image.ts` (a picture's page), `browser.ts`
   (the default browser, and the Chromium ones to use instead of Safari),
+  `windows.ts` (browsers, paths and the regional format on Windows),
   `csv.ts` (the CSV parser and table), `csvSource.ts` (CSV source in Rainbow
   CSV's colours), `diff.ts` (the line and word diff and its table), `git.ts`
   (the files a multi-file diff leaves out; not tested, it asks Git),
@@ -983,6 +984,7 @@ window:
   without the files added or deleted that VS Code leaves out. Rainbow CSV
   installed only there is not seen by `csvRainbow: auto`.
 
+## Stylesheets
 
 Ship `media/print.css`:
 
@@ -1035,8 +1037,8 @@ Ship `media/print.css`:
   1.5em below the margin, the first included: a first element is otherwise set
   at the very top. Mermaid's extension puts a hidden `<span>` before it, which
   had the same effect, but only while it is there.
-- On paper every `h1` but the first starts a page, and so does
-  `<div class="page-break"></div>`, on a line of its own in the Markdown: the
+- `<div class="page-break"></div>`, on a line of its own in the Markdown,
+  starts a page too: the
   convention other Markdown printers follow, so
   documents written for them break where they meant to. An empty `div` shows
   nothing in the preview nor on GitHub, where a marker such as `\newpage`
@@ -1218,7 +1220,7 @@ preview:
     upright at its own size, one from the Desktop with no request for access; an archive gives an error naming it, and the others print.
     With several files selected, `Print Together` is there too, below `Print`:
     `markdown.md`, a wide CSV, a screenshot, `math.md`, `code.ts` and a PDF,
-    clicked with Cmd in another order than the Explorer's, open one tab, in
+    clicked with Cmd, or Ctrl, in another order than the Explorer's, open one tab, in
     the order of the clicks, and the PDF on its own, a notification saying so.
     In the print dialog each file starts a page under its path, nothing is
     squeezed, the CSV's pages are turned to the left whole and the screenshot
@@ -1256,7 +1258,7 @@ preview:
 
 21. In the Agents window, printing works as in an ordinary window, with no
     `extensions.supportAgentsWindow` in the settings.
-22. In a remote window over SSH, with the extension installed on the Mac only:
+22. In a remote window over SSH, with the extension installed on this computer only:
     source, Markdown with a picture and a diagram, CSV, a diff, a notebook and
     a PDF on the remote machine all print.
 23. Safari as the default browser (System Settings > Desktop & Dock), and

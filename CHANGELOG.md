@@ -4,7 +4,7 @@
 
 ### New
 
-- Basic Print works on Windows too, 10 and 11. `basicprint.browserPath` takes a browser's name, such as `Google Chrome` or `Microsoft Edge`, or the path of its `.exe` file; the footer's date follows Windows' regional format.
+- Basic Print works on Windows too. `basicprint.browserPath` takes a browser's name, such as `Google Chrome` or `Microsoft Edge`, or the path of its `.exe` file; the footer's date follows Windows' regional format.
 - `- [ ]` and `- [x]` in Markdown print as tick boxes. Before, they did only with an extension such as Markdown All in One installed, and printed as text without.
 
 ### Changed

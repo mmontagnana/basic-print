@@ -43,17 +43,18 @@ The button is there only on what it can print: text files, Markdown previews,
 notebooks, diffs, pictures and PDFs. The right-click menu and the Command
 Palette show `Print Selection` when something is selected, `Print` when nothing
 is; on Markdown, CSV and notebooks, `Print Selection Source` and `Print Source`
-too. A diff and a Markdown preview always print whole. In the Explorer, right-click a file, or
-a selection of several, and choose `Print`: each prints in a browser tab of its
-own, without being opened in VS Code; past ten files at once, it asks first.
+too. A diff and a Markdown preview always print whole. In the Explorer,
+right-click a file, or a selection of several, and choose `Print`: each prints
+in a browser tab of its own, without being opened in VS Code; past ten files at
+once, it asks first.
 
 `Print Together`, in the same menu when several files are selected, makes one
 printout of them: each file starts on a new page, its path at the foot, and the
 page numbers run on to the end. Files print in the order you `Cmd`-click them
-(`Ctrl`-click on Windows), or from the top down when you select them with `Shift`. Markdown, CSV, source
-code, notebooks and pictures go together; PDFs open on their own. Among
-portrait pages, a wide table or picture prints sideways, so that every sheet
-stays portrait.
+(`Ctrl`-click on Windows), or from the top down when you select them with
+`Shift`. Markdown, CSV, source code, notebooks and pictures go together; PDFs
+open on their own. Among portrait pages, a wide table or picture prints
+sideways, so that every sheet stays portrait.
 
 On a folder, `Print Together` prints the files in it, in the Explorer's order,
 but not those in the folders inside it. PDFs and files that cannot be printed
@@ -129,7 +130,8 @@ CSV colours them when that extension is installed (`basicprint.csvRainbow`).
 The changes of a file in Source Control, of a commit, of a pull request, print
 inline however the editor shows them: removed lines in red and marked `-`,
 added lines in green and marked `+`, the changed words darker, and each line
-with its number in the old version and in the new. Only the changes print,
+with its number in the old version and in the new. Two files compared with
+*Compare with Selected* print the same way. Only the changes print,
 with the lines around them, as the diff editor's own settings say
 (`diffEditor.hideUnchangedRegions`, `diffEditor.ignoreTrimWhitespace`).
 
@@ -173,9 +175,9 @@ number, `3 / 12`, on the right, so that loose pages still say where they come
 from; with `basicprint.footer` set to `pageNumber`, the number only. They take
 the place of the browser's own, so the dialog does not offer *Headers and
 footers*; if it does, with *Minimum* margins, it adds nothing. With the setting
-at `none`, it is there and works. With a footer, pages get 5 mm more room at the top
-and at the bottom than the dialog's margins give them. Edge and Chrome print the
-footer; Safari and Firefox leave it out.
+at `none`, it is there and works. With a footer, pages get 5 mm more room at the
+top and at the bottom than the dialog's margins give them. Edge and Chrome print
+the footer; Safari and Firefox leave it out.
 
 Edge's *Custom* margins need `basicprint.footer` set to `none`: with a footer,
 Edge keeps the right and bottom margins at zero.
@@ -216,23 +218,22 @@ Each with its default, in brackets.
 ## Remote windows and the Agents window
 
 In a remote window, over SSH, in a container or in WSL, Basic Print runs on
-your computer and prints from there, with nothing to install on the remote machine. It
-runs in VS Code's Agents window too, as in any other.
+your computer and prints from there, with nothing to install on the remote
+machine. It runs in VS Code's Agents window too, as in any other.
 
 ## Privacy
 
 Basic Print makes no network requests, and collects nothing. Mermaid is
 bundled, so diagrams are drawn offline. The page it prints is an HTML file in
 your temporary folder, deleted once it is an hour old, the next time the
-extension starts. The browser, though, fetches whatever the page links to: the pictures
-a Markdown file shows from the web.
+extension starts. The browser, though, fetches whatever the page links to: the
+pictures a Markdown file shows from the web.
 
 ## Not supported
 
-Linux, for now. Printing the folders inside a folder. PDFs in one
-printout with other files. Diagrams other than Mermaid, such as PlantUML.
-Running notebooks, or drawing their interactive outputs. Codespaces in a web
-browser. Dark colours:
+Linux, for now. Printing the folders inside a folder. PDFs in one printout with
+other files. Diagrams other than Mermaid, such as PlantUML. Running notebooks,
+or drawing their interactive outputs. Codespaces in a web browser. Dark colours:
 paper is white, so printouts follow a light colour theme even when the editor
 shows a dark one.
 
