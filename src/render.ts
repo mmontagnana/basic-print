@@ -3,6 +3,7 @@ import { transformAlerts } from './alerts';
 import { escapeHtml } from './html';
 import { extractCodeInner, fenceFor, indentWidth, splitHighlightedLines } from './lines';
 import { highlightMarkdownSource } from './markdownSource';
+import { transformTaskLists } from './taskLists';
 
 /** languageId values the highlighter knows under another name. */
 const INFO_STRINGS: Record<string, string> = {
@@ -29,7 +30,7 @@ async function render(input: vscode.TextDocument | string): Promise<string> {
 }
 
 export async function renderMarkdown(input: vscode.TextDocument | string): Promise<string> {
-	return transformAlerts(await render(input));
+	return transformTaskLists(transformAlerts(await render(input)));
 }
 
 /**
@@ -55,7 +56,8 @@ export async function renderCode(
 
 /** Source highlighted in its language, one HTML string per line. */
 export async function highlightLines(source: string, languageId: string): Promise<string[]> {
-	const text = source.replace(/\r?\n$/, '');
+	// Windows' line ends made plain: the colours of formulas in Markdown look for `\n`.
+	const text = source.replace(/\r\n/g, '\n').replace(/\n$/, '');
 	// Markdown source carries code and formulas of its own, which highlight.js
 	// does not tell apart.
 	const html = languageId === 'markdown'

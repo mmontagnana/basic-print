@@ -10,7 +10,7 @@
   "bugs": {
     "url": "https://github.com/mmontagnana/basic-print/issues"
   },
-  "version": "1.2.0",
+  "version": "1.3.0",
   "private": true,
   "publisher": "mmontagnana",
   "license": "MIT",
@@ -39,7 +39,8 @@
     "source code",
     "line numbers",
     "github alerts",
-    "macos"
+    "macos",
+    "windows"
   ],
   "icon": "media/icon.png",
   "main": "./out/extension.js",
@@ -266,12 +267,12 @@
         "basicprint.browserPath": {
           "type": "string",
           "default": "",
-          "markdownDescription": "macOS application name or path used to open the print preview, e.g. `Google Chrome` or `Safari`. Empty means the default browser, unless it is Safari, which leaves out the footer, splits diagrams across pages and misnumbers equations: then the first of Chrome, Edge, Brave, Arc, Dia, Vivaldi, Opera, Comet and Chromium that is installed, else Safari all the same."
+          "markdownDescription": "Browser used to open the print preview, by name, e.g. `Google Chrome` or `Microsoft Edge`, or by path: on Windows, that of its `.exe` file. Empty means the default browser, unless it is Safari, which leaves out the footer, splits diagrams across pages and misnumbers equations: then the first of Chrome, Edge, Brave, Arc, Dia, Vivaldi, Opera, Comet and Chromium that is installed, else Safari all the same."
         },
         "basicprint.autoPrint": {
           "type": "boolean",
           "default": false,
-          "description": "Open the browser's print dialog as soon as the page has loaded, instead of waiting for Cmd+P. Off by default: the page is also useful just to look at."
+          "description": "Open the browser's print dialog as soon as the page has loaded, instead of waiting for Cmd+P, or Ctrl+P on Windows. Off by default: the page is also useful just to look at."
         },
         "basicprint.lineNumbers": {
           "type": "boolean",
@@ -336,8 +337,8 @@
         },
         "basicprint.filePathHeading": {
           "type": "boolean",
-          "default": true,
-          "markdownDescription": "Print the file path as a heading at the top of the document. A selection says what part of the file it is, as `lines 1–10 of 345`, even with this off."
+          "default": false,
+          "markdownDescription": "Print the file path as a heading at the top of the document. A selection says what part of the file it is, as `lines 1–10 of 345`, and a diff what it compares, even with this off."
         },
         "basicprint.footer": {
           "type": "string",
@@ -351,7 +352,7 @@
             "The file on the left, the date and the page number on the right.",
             "No footer. Edge's custom margins need it: with a footer, its print dialog keeps the right and bottom ones at zero."
           ],
-          "default": "pageNumber",
+          "default": "full",
           "description": "What prints in the bottom margin of every page. Printed by Edge and Chrome; Safari and Firefox leave it out."
         }
       }

@@ -15,4 +15,4 @@ if (!entry) {
 }
 console.log(`${entry}
 
-Install it from the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=${publisher}.${name}), or download the package for your Mac below, \`darwin-arm64\` for Apple silicon, \`darwin-x64\` for Intel, and choose **Extensions: Install from VSIX…** in VS Code. Every change is in the [changelog](https://github.com/mmontagnana/basic-print/blob/main/CHANGELOG.md).`);
+Install it from the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=${publisher}.${name}), or download the package for your computer below, \`darwin-arm64\` for a Mac with Apple silicon, \`darwin-x64\` for one with Intel, \`win32-x64\` for Windows, \`win32-arm64\` for Windows on ARM, and choose **Extensions: Install from VSIX…** in VS Code. Every change is in the [changelog](https://github.com/mmontagnana/basic-print/blob/main/CHANGELOG.md).`);

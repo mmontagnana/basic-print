@@ -57,3 +57,9 @@ test('draws in Mermaid\'s grey neutral theme in black and white', () => {
 	assert.match(scripts, /const coloured = \{[^\n]*"theme":"neutral"/);
 	assert.doesNotMatch(scripts, /const coloured = \{[^\n]*"primaryColor"/);
 });
+
+test('names the fonts without quotes, for which Mermaid would discard the whole theme', () => {
+	const [, family] = /"fontFamily":"(.*?)(?<!\\)"/.exec(mermaidScripts('file:///m.js', 9))!;
+	assert.match(family, /Segoe UI/);
+	assert.doesNotMatch(family, /["'\\]/);
+});

@@ -4,7 +4,7 @@ import * as vscode from 'vscode';
 import { csvKind, csvTable, hasHeader, parseCsv, sniffDelimiter } from './csv';
 import { rainbowCsv } from './csvSource';
 import { diffRows, diffTable } from './diff';
-import { footerCss, printDate } from './footer';
+import { bothFiles, footerCss, printDate } from './footer';
 import { IMAGE_SCRIPT, imageBody } from './image';
 import { dataUrl, imageType, inlineImages } from './images';
 import { FIT_SCRIPT, hasMath, katexStylesheet, mathStyles } from './katex';
@@ -18,6 +18,7 @@ import { codeTable, highlightLines, renderCode, renderMarkdown } from './render'
 import { splitHighlightedLines } from './lines';
 import { closeOpenTags, FILES_SCRIPT, pageName, PrintPart, TEXT_SIZE, togetherBody, togetherTitle, TURN_SCRIPT } from './together';
 import { diffColorsCss, highlightCss, loadTheme, mermaidThemeVariables } from './theme';
+import { capitalDrive, plainDrive } from './windows';
 
 /** What is to be printed: a document, and optionally one range of it. */
 interface Target {
@@ -47,6 +48,8 @@ interface NotebookTarget {
 interface DiffSection {
 	uri: vscode.Uri;
 	file: string;
+	/** The file on the left, when it is another one and not an earlier version. */
+	comparedWith?: string;
 	status?: 'added' | 'deleted';
 	html: string;
 	tabSize: number;
@@ -445,7 +448,7 @@ async function documentPart(
 	const csvFile = csvKind(doc.uri.path, doc.languageId);
 	const csv = asSource ? undefined : csvFile;
 	const source = range ? doc.getText(range) : doc.getText();
-	const label = doc.isUntitled ? doc.uri.path : vscode.workspace.asRelativePath(doc.uri, false);
+	const label = doc.isUntitled ? doc.uri.path : pathLabel(doc.uri);
 	const part = {
 		title: path.basename(doc.uri.path),
 		baseHref: baseHrefFor(doc.uri),
@@ -518,7 +521,7 @@ async function documentPart(
  */
 async function notebookPart(context: vscode.ExtensionContext, { notebook, cells }: NotebookTarget, asSource: boolean): Promise<PrintPart> {
 	const config = vscode.workspace.getConfiguration('basicprint');
-	const label = notebook.isUntitled ? notebook.uri.path : vscode.workspace.asRelativePath(notebook.uri, false);
+	const label = notebook.isUntitled ? notebook.uri.path : pathLabel(notebook.uri);
 	const code = notebook.getCells().find(cell => cell.kind === vscode.NotebookCellKind.Code);
 	const tabSize = configuredTabSize({ uri: notebook.uri, languageId: code?.document.languageId ?? 'markdown' });
 	const lineNumbers = vscode.workspace.getConfiguration('notebook', notebook.uri).get<string>('lineNumbers', 'off') === 'on';
@@ -545,8 +548,8 @@ async function notebookPart(context: vscode.ExtensionContext, { notebook, cells 
 		title: path.basename(notebook.uri.path),
 		baseHref: baseHrefFor(notebook.uri),
 		file: label,
-		heading: heading(config, label + (asSource ? '  ·  without outputs' : ''),
-			cells && `${cells.length} of ${notebook.cellCount} cells`),
+		heading: heading(config, label, [asSource ? 'without outputs' : '', cells ? `${cells.length} of ${notebook.cellCount} cells` : '']
+			.filter(Boolean).join('  ·  ') || undefined),
 		body: isLocal(notebook.uri) ? page.html : await inlineImages(page.html, src => readImage(notebook.uri, src)),
 		styles: [readMedia(context, 'code.css'), readMedia(context, 'notebook.css'), codeLineGap(config)],
 		variables: { '--md-tab-size': String(tabSize), ...markdownSizes(config) },
@@ -575,7 +578,7 @@ function katexCssUrl(): string | undefined {
 	try {
 		const stylesheet = katexStylesheet(JSON.parse(fs.readFileSync(path.join(folder, 'package.json'), 'utf8')));
 		const file = stylesheet && path.join(folder, stylesheet);
-		return file && fs.existsSync(file) ? vscode.Uri.file(file).toString() : undefined;
+		return file && fs.existsSync(file) ? urlOf(vscode.Uri.file(file)) : undefined;
 	} catch {
 		return undefined;
 	}
@@ -583,7 +586,7 @@ function katexCssUrl(): string | undefined {
 
 /** Mermaid is 5 MB: linked from the extension, not copied into every printout. */
 function mermaidPageScripts(context: vscode.ExtensionContext, textSize: number, colors?: Record<string, string> | 'monochrome'): string {
-	return mermaidScripts(vscode.Uri.file(path.join(context.extensionPath, 'media', 'mermaid.min.js')).toString(),
+	return mermaidScripts(urlOf(vscode.Uri.file(path.join(context.extensionPath, 'media', 'mermaid.min.js'))),
 		textSize * 0.85, colors);
 }
 
@@ -611,32 +614,38 @@ async function printDiff(context: vscode.ExtensionContext, { files, label, multi
 	}
 	const colors = printColors(context, config);
 	// Each section sets its own tab size.
-	const styles = [...await pageStyles(context, config, colors.css, false, [{ file: multi ? label : sections[0].file }]),
+	const { file, comparedWith } = sections[0];
+	const footerFile = multi ? label : comparedWith ? bothFiles(comparedWith, file) : file;
+	const styles = [...await pageStyles(context, config, colors.css, false, [{ file: footerFile }]),
 		readMedia(context, 'code.css'), `:root { --md-size-code: ${codeSize(config)}; }`, codeLineGap(config), readMedia(context, 'diff.css')];
-	const withHeading = config.get<boolean>('filePathHeading', true);
 
 	let title: string;
-	let heading: string;
+	let top: string | undefined;
 	let body: string;
 	if (multi) {
 		title = label;
-		heading = label;
+		top = label;
 		body = sections.map(section => `<h2 class="basicprint-diff-file">${escapeHtml(section.file)}`
 			+ `${section.status ? ` <span>${section.status}</span>` : ''}</h2>\n${section.html}`).join('\n');
+	} else if (comparedWith) {
+		// The label names both files, `a.md ↔ b.md`, without their folders.
+		title = `${path.basename(comparedWith)} ↔ ${path.basename(file)}`;
+		top = `changes ${config.get<boolean>('filePathHeading', false) ? `${comparedWith} ↔ ${file}` : label}`;
+		body = sections[0].html;
 	} else {
 		// The tab's label is the file name and what is compared, `extension.ts (Working Tree)`.
 		const [section] = sections;
 		title = path.basename(section.uri.path);
 		const versions = label.startsWith(title) ? label.slice(title.length).trim() : label;
-		heading = `${section.file}  ·  changes${versions ? ` ${versions}` : ''}`;
+		top = heading(config, section.file, `changes${versions ? ` ${versions}` : ''}`);
 		body = section.html;
 	}
 	const folder = vscode.workspace.workspaceFolders?.[0]?.uri;
 	const html = buildDocument({
 		title,
-		baseHref: folder ? `${folder.toString()}/` : 'file:///',
+		baseHref: folder ? `${urlOf(folder)}/` : 'file:///',
 		styles,
-		heading: withHeading ? heading : undefined,
+		heading: top,
 		body,
 		autoPrint: config.get<boolean>('autoPrint', false),
 	});
@@ -649,7 +658,8 @@ async function diffSection(
 	editor: vscode.TextEditor | undefined,
 ): Promise<DiffSection> {
 	const uri = (modified ?? original)!;
-	const file = uri.scheme === 'untitled' ? uri.path : vscode.workspace.asRelativePath(fileOf(uri), false);
+	const file = fileLabel(uri);
+	const comparedWith = original && modified && otherFile(original, modified) ? fileLabel(original) : undefined;
 	const status = !original ? 'added' : !modified ? 'deleted' : undefined;
 	let oldDoc: vscode.TextDocument | undefined;
 	let newDoc: vscode.TextDocument | undefined;
@@ -658,7 +668,7 @@ async function diffSection(
 	} catch (error) {
 		// An image, a PDF: VS Code will not open a binary file as text.
 		const reason = error instanceof Error ? error.message : String(error);
-		return { uri, file, status, tabSize: 4, html: `<p class="basicprint-diff-note">Not shown: ${escapeHtml(reason)}</p>` };
+		return { uri, file, comparedWith, status, tabSize: 4, html: `<p class="basicprint-diff-note">Not shown: ${escapeHtml(reason)}</p>` };
 	}
 	const doc = (newDoc ?? oldDoc)!;
 	const tabSize = editor ? tabSizeOf(editor) : configuredTabSize(doc);
@@ -697,7 +707,7 @@ async function diffSection(
 		html = diffTable(rows, oldHtml, newHtml, config.get<boolean>('lineNumbers', true), tabSize);
 	}
 	// Files in one printout may be indented differently.
-	return { uri, file, status, tabSize, html: `<div style="--md-tab-size: ${tabSize}">${html}</div>` };
+	return { uri, file, comparedWith, status, tabSize, html: `<div style="--md-tab-size: ${tabSize}">${html}</div>` };
 }
 
 /** The lines of a text, without the empty one a final line break would add. */
@@ -714,7 +724,7 @@ async function pageStyles(
 	pages: { file: string; name?: string }[],
 ): Promise<string[]> {
 	// The footer first, so that a custom stylesheet can restyle it.
-	const footer = config.get<string>('footer', 'pageNumber');
+	const footer = config.get<string>('footer', 'full');
 	const styles: string[] = [];
 	if (footer !== 'none') {
 		const date = footer === 'full' ? await printDate() : '';
@@ -800,13 +810,14 @@ function activePdf(): vscode.Uri | undefined {
 }
 
 /**
- * The line at the top of the page: the file's path, and what part of the file
- * a selection is. With `basicprint.filePathHeading` off, a whole file has none,
- * but a selection still says what part it is, so that the page is not taken
- * for the whole file.
+ * The line at the top of the page: the file's path, and what of the file is
+ * printed when it is not the whole of it as it stands: the part a selection is,
+ * the versions a diff compares, a notebook without its outputs. With
+ * `basicprint.filePathHeading` off, only the latter, so that the page is not
+ * taken for the whole file.
  */
 function heading(config: vscode.WorkspaceConfiguration, file: string, part: string | undefined): string | undefined {
-	if (config.get<boolean>('filePathHeading', true)) {
+	if (config.get<boolean>('filePathHeading', false)) {
 		return part ? `${file}  ·  ${part}` : file;
 	}
 	return part;
@@ -847,7 +858,7 @@ function activeImage(): vscode.Uri | undefined {
 async function imagePart(context: vscode.ExtensionContext, uri: vscode.Uri): Promise<PrintPart> {
 	const config = vscode.workspace.getConfiguration('basicprint');
 	const name = path.basename(uri.path);
-	const label = vscode.workspace.asRelativePath(uri, false);
+	const label = pathLabel(uri);
 	const src = dataUrl(imageType(uri.path) ?? 'image/png', await vscode.workspace.fs.readFile(uri));
 	return {
 		title: name,
@@ -962,6 +973,21 @@ function fileOf(uri: vscode.Uri): vscode.Uri {
 	return folder ? folder.with({ path: uri.path, query: '', fragment: '' }) : vscode.Uri.file(uri.path);
 }
 
+/** A side of a diff by its file's path, whichever version of it it is. */
+function fileLabel(uri: vscode.Uri): string {
+	return uri.scheme === 'untitled' ? uri.path : pathLabel(fileOf(uri));
+}
+
+/**
+ * Whether the sides of a diff are two files, and not two versions of one. An
+ * extension's version of a file may have a path of its own: only another name
+ * tells then.
+ */
+function otherFile(original: vscode.Uri, modified: vscode.Uri): boolean {
+	const [a, b] = [fileOf(original), fileOf(modified)];
+	return a.scheme === b.scheme ? a.path !== b.path : path.basename(a.path) !== path.basename(b.path);
+}
+
 /** Whether the browser can read the document's folder: a file on this computer, or none at all. */
 function isLocal(uri: vscode.Uri): boolean {
 	return uri.scheme === 'file' || uri.scheme === 'untitled';
@@ -988,8 +1014,17 @@ function baseHrefFor(uri: vscode.Uri): string {
 	const folder = uri.scheme === 'file'
 		? vscode.Uri.file(path.dirname(uri.fsPath))
 		: vscode.workspace.workspaceFolders?.[0]?.uri;
-	// Uri.toString() percent-encodes the path, which folder names with spaces need.
-	return folder ? `${folder.toString()}/` : 'file:///';
+	return folder ? `${urlOf(folder)}/` : 'file:///';
+}
+
+/** The URL the browser gets: percent-encoded, which folder names with spaces need, and with the drive, on Windows, as it wants it. */
+function urlOf(uri: vscode.Uri): string {
+	return plainDrive(uri.toString());
+}
+
+/** A file's path as printed: from the workspace folder, or the whole of it outside. */
+function pathLabel(uri: vscode.Uri): string {
+	return capitalDrive(vscode.workspace.asRelativePath(uri, false));
 }
 
 function readStylesheet(

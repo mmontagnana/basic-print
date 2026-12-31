@@ -69,7 +69,8 @@ const C4_GREYS = Object.fromEntries(([
 ])));
 
 export function mermaidScripts(scriptUrl: string, fontSize: number, colors?: Record<string, string> | 'monochrome'): string {
-	const font = { fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif', fontSize: `${fontSize}pt` };
+	// No quotes: Mermaid discards every theme variable when one holds a quote.
+	const font = { fontFamily: '-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif', fontSize: `${fontSize}pt` };
 	const common = { startOnLoad: false, look: 'classic', flowchart: { subGraphTitleMargin: { top: 8, bottom: 8 } } };
 	const theme = colors === 'monochrome' ? 'neutral' : colors ? 'base' : 'default';
 	const variables = typeof colors === 'object' ? colors : {};

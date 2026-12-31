@@ -45,6 +45,8 @@ jobs:
           mkdir dist
           npx vsce package --target darwin-arm64 --out dist/
           npx vsce package --target darwin-x64 --out dist/
+          npx vsce package --target win32-x64 --out dist/
+          npx vsce package --target win32-arm64 --out dist/
           # After the packages, or it would be in them.
           node tools/release-notes.js > dist/notes.md
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

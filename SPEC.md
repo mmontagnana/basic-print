@@ -32,7 +32,7 @@ while that extension is installed — but the printout would lose them silently
 the day it is not. This extension therefore produces the alert markup itself
 (see *Alerts*, below) rather than depending on another extension.
 
-Target platform: macOS only, at first; what Windows and Linux need is in
+Target platforms: macOS, and Windows from 1.3.0; what Linux needs is in
 [`TODO.md`](TODO.md). Written for the Marketplace from 1.0.0.
 
 ## Architecture
@@ -42,7 +42,7 @@ Three steps, for every kind of document:
 1. Produce an HTML fragment.
 2. Wrap it in a standalone HTML document with a print stylesheet and a `<base>` tag.
 3. Write it to a temp file and open it in an external browser, where the user
-   presses Cmd+P.
+   presses Cmd+P, or Ctrl+P.
 
 There is **no** embedded web server and **no** webview. Printing from a webview
 is not possible in VS Code — `window.print()` does not open a print dialog — so
@@ -106,6 +106,15 @@ unit-tested: all five kinds, marker alone in its own paragraph, ordinary
 blockquote untouched, already-transformed markup untouched, alerts and quotes
 nested inside each other.
 
+### Task lists
+
+`- [ ]` and `- [x]` come back as text: VS Code's renderer has no task lists
+(1.151), and its preview shows the brackets. The boxes come from Markdown All
+in One, as the alerts did, and `taskLists.ts`, pure and unit-tested, makes them
+here for the same reason, in the markup that extension writes, not `disabled`,
+which would print them grey. So without it the printout has boxes where the
+preview has brackets.
+
 The returned HTML is a **body fragment only**. None of the preview's own styling
 comes with it. That is intentional: screen styling is not print styling.
 
@@ -128,7 +137,8 @@ ships as dozens of chunks with hashed names that change between releases.
 
 The diagrams are drawn on `load`, once fonts are in, since Mermaid measures its
 labels. The drawing sets `window.basicprintReady`, and the automatic print
-waits on it. Labels are set in the system font at 0.85 of the text size, as
+waits on it. Labels are set in the system font (Segoe UI on
+Windows) at 0.85 of the text size, as
 tables are, instead of Mermaid's Trebuchet at 16 px; the font list carries no
 quotes, because Mermaid discards all theme variables when one holds a quote.
 The Mermaid version follows the one VS Code's preview bundles (12.2.0 in VS
@@ -168,7 +178,7 @@ The page links KaTeX's stylesheet from VS Code's own `markdown-math`, the
 paper and preview are drawn by the same KaTeX, as diagrams by the same Mermaid.
 Linked with an `@import`, not copied: with its fonts it is 370 kB. Only a page
 with formulas gets it, and `media/katex.css` after it. The local copy serves
-remote windows too: the extension runs on the Mac, and the server is the same
+remote windows too: the extension runs on the user's computer, and the server is the same
 VS Code version. Without the file the browser draws the MathML on its own,
 `.katex-html` hidden: worse (no equation numbers, no `\boxed`, no `\mathbb`),
 but once.
@@ -381,19 +391,32 @@ file `openTextDocument` refuses, a binary one, prints a line saying so.
 Each section carries its own tab size; the page heading is the tab's label,
 `923a40b - message`.
 
+The footer and the title name the file on the right, the newer version. When
+the left is another file, by *Compare with Selected* or a rename, they name
+both, `markdown.md ↔ math.md`, each path cut so that the footer has room for the
+two. The sides count as one file when an extension serves one of them, under a
+scheme of its own, and the name is the same.
+
 `diff.ts`, pure and unit-tested, does the rest:
 
 - **Lines.** Myers' shortest edit script, the default of `git diff`, after the
   common head and tail are set aside. VS Code's own diff algorithm is not exposed
-  to extensions, so results can differ on heavily rewritten blocks. With
+  to extensions; of its rules one is followed, the one that shows (`joinNearChanges`,
+  read in monaco-editor 0.58): two changes with four characters or fewer shared
+  between them, blanks aside, are one when either is of more than five lines.
+  Without it a stretch written anew was cut at every blank line, `markdown.md`
+  against `math.md` into 24 changes, where VS Code shows 2; now 1. What still
+  differs is mostly which of two equal lines counts as the added one: on this
+  repo's history, 388 changed files, 252 come out block for block as VS Code's. With
   `diffEditor.ignoreTrimWhitespace` (default on) lines are compared trimmed, as
   on screen; a shared line prints as in the new version.
 - **Blocks.** In each run of changes every removed line comes before every added
   one, as in VS Code's inline view. Old and new lines are paired for their word
   highlights by similarity, not position: the pairs, in order, sharing the most
   words, a pair needing a third of its words in common — so a line kept below an
-  inserted one still finds its counterpart. A block over 2,500 pairs, or over
-  2 million characters to compare, is paired in order.
+  inserted one still finds its counterpart. Blank lines are no pair. A block over
+  20,000 pairs, or over 2 million characters to compare, is paired in order,
+  the lines too unlike left out.
 - **Words.** Tokens are words, runs of blanks and single characters, diffed with
   the same algorithm; ranges a blank or one character apart are joined. Two lines
   sharing no word get none: the line's colour says it. So do two more than
@@ -416,9 +439,13 @@ Each section carries its own tab size; the page heading is the tab's label,
 `diff.css` colours the rows from custom properties, falling back to GitHub's
 palette. With `basicprint.colors: editor`, `diffColorsCss` sets them from the
 theme's `diffEditor.inserted/removedLine/TextBackground`, or VS Code's defaults
-for light themes where the theme has none; translucent colours stay translucent,
-so a word's shade lies over its line's as on screen. The heading is the file's
-path and the tab's label without the file name: `changes (Working Tree)`.
+for light themes where the theme has none. Translucent colours are made solid, a
+word's laid on its line's as on screen and the line's on white: Edge's print
+preview overlaps the cells by a pixel, and drew a grid of darker lines on a
+screen of ordinary density (Edge 159). The heading is the file's
+path and the tab's label without the file name: `changes (Working Tree)`. With
+`basicprint.filePathHeading` off the latter stays, alone, the footer naming the
+file: without it the page would not say what is compared.
 
 ### Notebook path
 
@@ -481,7 +508,7 @@ the selected cells, even one, and `Print Selection Source` without outputs.
 
 This is the hardest part of the extension, and one of the main reasons for it.
 Requirement: a line numbered 1145 in
-the printout is line 1145 in the editor, so the user can hit Cmd+G and land on
+the printout is line 1145 in the editor, so the user can hit Ctrl+G and land on
 it. This holds for selections too — a selection starting at editor line 200 is
 numbered from 200, not from 1.
 
@@ -631,8 +658,14 @@ Write to `path.join(os.tmpdir(), <basename>-<timestamp>.html)`.
 Then open it:
 
 - If `basicprint.browserPath` is set: `child_process.execFile('open', ['-a',
-  browserPath, tempFile])`. It always wins.
-- If it is empty, and Safari opens web pages: in the first Chromium-based
+  browserPath, tempFile])` on a Mac. On Windows, which has no `open -a`, the
+  browser's own program, started detached and not waited for (`browserProgram`
+  in `windows.ts`): the path given, quotes of Explorer's *Copy as path*
+  dropped, or a known browser's name, macOS's names included since the setting
+  travels with Settings Sync, looked for in `%ProgramFiles%`,
+  `%ProgramFiles(x86)%` and `%LOCALAPPDATA%`. One not found is an error saying
+  what to write. The setting always wins.
+- If it is empty, on a Mac, and Safari opens web pages: in the first Chromium-based
   browser installed, by `open -b <bundle id>`, which fails for one that is
   not; the list and its order are in `browser.ts`, Chrome and Edge first.
   Which app would open the page is asked of macOS at every printout, for
@@ -644,8 +677,21 @@ Then open it:
   page goes to Safari, and another notification, once, says what to expect.
   Both remembered in `globalState`, which the Agents window keeps apart, in a
   profile of its own: so once there too.
-- Otherwise: `vscode.env.openExternal(...)` on a `vscode.Uri.file(...)` of
-  the temp file.
+- Otherwise, on a Mac: `vscode.env.openExternal(...)` on a
+  `vscode.Uri.file(...)` of the temp file. On Windows, a PowerShell script
+  (`OPEN_SCRIPT` in `windows.ts`), the path in an environment variable: there
+  `openExternal` opens nothing when the path has an accent, a user's name being
+  in that of the temp folder, and answers `true` all the same (VS Code 1.151.1).
+  The script starts the program of the default browser, the one web addresses
+  open in, by the registry. Not the application of `.html` files: Windows 11
+  asks which one that is once a new program can open them, VS Code included, and
+  another answer would send every printout there. With no program found, as for
+  a browser from the Microsoft Store, and for a PDF, `Invoke-Item` opens the
+  file by its kind.
+
+`file:` URLs in the page have a Windows drive as browsers write it,
+`file:///C:/`: `Uri.toString()` gives `file:///c%3A/`, no drive to a URL
+parser, and a picture at `/images/a.png` would lose it.
 
 Why not Safari, as printed from Safari 27.2 (2026-12-16): it leaves out the
 footer, having no `@page` margin boxes; it splits Mermaid diagrams across
@@ -653,9 +699,9 @@ pages, and leaves their headings alone at the foot of one; it numbers every
 equation (1), and cuts display formulas wider than the page. Markdown, code,
 tables, callouts, pictures and page breaks print right, KaTeX's fonts
 included. Firefox prints all but the footer, and is left alone. PDFs go to
-the app macOS opens them with, as before.
+the app the system opens them with, as before.
 
-Not writing the setting itself: it would travel with Settings Sync to Macs
+Not writing the setting itself: it would travel with Settings Sync to computers
 without that browser, and outlive a change of default browser.
 
 Do not delete the temp file immediately; the browser may still be loading it.
@@ -691,7 +737,7 @@ A PDF goes to the browser as from its preview, a picture prints as from its
 preview (see Pictures). A folder in the selection is passed over; a file
 VS Code will not open as text (an archive) is reported by name, with VS Code's reason less the URI it repeats, and the
 others print. Past ten files a modal asks first, each being a browser tab.
-The selection comes in the order of the clicks when made with Cmd, whichever
+The selection comes in the order of the clicks when made with Cmd, or Ctrl, whichever
 file the menu is opened on, and from the top down with Shift; with the two
 mixed, a file can come twice, so repeats are dropped (undocumented; verified on
 VS Code 1.151). `basicprint.printFilesTogether` makes one printout of it: see
@@ -823,7 +869,7 @@ Configuration:
 | key | type | default | description |
 | --- | ---- | ------- | ----------- |
 | `basicprint.stylesheetPath` | string | `""` | Absolute path to a CSS file used for printing Markdown and notebooks, and the files printed together with them. Empty means the bundled default. |
-| `basicprint.browserPath` | string | `""` | macOS application name or path used to open the print preview. Empty means the system default browser, or, when that is Safari, the first Chromium-based browser installed (see Step 3). |
+| `basicprint.browserPath` | string | `""` | Browser used to open the print preview, by name or path. Empty means the system default browser, or, when that is Safari, the first Chromium-based browser installed (see Step 3). |
 | `basicprint.autoPrint` | boolean | `false` | Open the browser's print dialog as soon as the page has loaded, diagrams drawn (`basicprintReady`). |
 | `basicprint.lineNumbers` | boolean | `true` | Show line numbers when printing source code. Notebook cells follow `notebook.lineNumbers`. |
 | `basicprint.lineSpacing` | string | `normal` | Room to write below each line of printed code: `normal`, `double` (one empty line, 1.45em), `triple` (two), as `--md-code-line-gap`, a padding below each row of the code table, or below each line of plain code, which `codeTable` writes as a block per line for it (a line with no text, a comment's empty span included, keeping its height). The line height stays: a wrapped line's rows stay together, room below the line only. Rendered Markdown, CSV tables and notebook outputs keep theirs. |
@@ -831,8 +877,8 @@ Configuration:
 | `basicprint.markdownFontSize` | number | `11` | Point size for printed Markdown text, and notebooks. Code in it is printed two points smaller. Written as `:root` variables after the stylesheet. |
 | `basicprint.colors` | string | `github` | Colours of code and diagrams: `github`, or `editor` for those of `workbench.preferredLightColorTheme`, or `monochrome`, black and white for the whole page (see Colours). |
 | `basicprint.csvRainbow` | string | `auto` | Colour the columns of CSV source as Rainbow CSV does: `auto` (when Rainbow CSV is installed), `on`, `off`. |
-| `basicprint.filePathHeading` | boolean | `true` | Print the file path as a heading at the top of the document. A selection's part, `lines 1–10 of 345`, `3 of 17 cells`, is printed there even with the setting off. |
-| `basicprint.footer` | string | `pageNumber` | The bottom margin of every page: `pageNumber` (`3 / 12` in the middle), `full` (the file left, the date and page number right), `none` (nothing, and Edge's custom margins work). See Stylesheets. |
+| `basicprint.filePathHeading` | boolean | `false` | Print the file path as a heading at the top of the document. What is printed when it is not the whole file as it stands, `lines 1–10 of 345`, `3 of 17 cells`, `without outputs`, a diff's `changes (Working Tree)`, is there even with the setting off. Off by default since 1.3.0, as the footer names the file. |
+| `basicprint.footer` | string | `full` | The bottom margin of every page: `pageNumber` (`3 / 12` in the middle), `full` (the file left, the date and page number right), `none` (nothing, and Edge's custom margins work). See Stylesheets. |
 
 `activationEvents`: rely on `onCommand` inference; do not use `*`.
 
@@ -870,7 +916,7 @@ support them:
 - Codespaces in a web browser, or any window with no computer of the user's
   behind it to write the page on and open the browser. Remote windows of the
   desktop app are supported: see Remote windows.
-- Windows and Linux, for now: see TODO.md.
+- Linux, for now: see TODO.md.
 - Dark colours. Printing is on white paper: the highlighting theme is a light
   one, always, the editor's too with `basicprint.colors` set to `editor`.
 - Telemetry or analytics.
@@ -895,11 +941,12 @@ copy of KaTeX of its own, and no other math renderer (MathJax).
 - Keep it small and flat: `extension.ts` (commands and wiring), `render.ts` (the
   renderer, for Markdown and highlighting), `html.ts` (step 2, tested), `open.ts` (step
   3, and the temp files), and beside them, each pure and tested unless noted:
-  `lines.ts` (the splitter), `alerts.ts` (the alert rewrite), `mermaid.ts` (the
+  `lines.ts` (the splitter), `alerts.ts` (the alert rewrite), `taskLists.ts` (the tick boxes), `mermaid.ts` (the
   diagram blocks and their script), `katex.ts` (formulas: the stylesheet and the
   fitting script), `markdownSource.ts` (Markdown printed as source),
   `mathSource.ts` (formulas in it), `image.ts` (a picture's page), `browser.ts`
   (the default browser, and the Chromium ones to use instead of Safari),
+  `windows.ts` (browsers, paths and the regional format on Windows),
   `csv.ts` (the CSV parser and table), `csvSource.ts` (CSV source in Rainbow
   CSV's colours), `diff.ts` (the line and word diff and its table), `git.ts`
   (the files a multi-file diff leaves out; not tested, it asks Git),
@@ -937,6 +984,7 @@ window:
   without the files added or deleted that VS Code leaves out. Rainbow CSV
   installed only there is not seen by `csvRainbow: auto`.
 
+## Stylesheets
 
 Ship `media/print.css`:
 
@@ -952,12 +1000,29 @@ Ship `media/print.css`:
   their `content`, the file as a CSS string, cut at the start to 70
   characters (`…/docs/guida.md`), and the date as the Mac's region writes it,
   read from `defaults read -g AppleLocale` (`en_US@rg=itzzzz` is English with
-  Italian dates, 10/12/2026), since Node sees only the language. The right
+  Italian dates, 10/12/2026), since Node sees only the language; on
+  Windows, as the *Regional format* does, `LocaleName` under `HKCU\Control
+  Panel\International`. The right
   box does not wrap; the file does, on narrow paper. Both go before the
   stylesheet, so a custom one can restyle them, and nothing at all with
   `none`: any margin box, even an empty one, makes Edge's dialog keep custom
   right and bottom margins at zero and leave the footer out of the preview
   (verified on Edge, 2026-12).
+  With a footer goes an empty `@top-center`: with the dialog's *Headers and
+  footers* on, the browser prints its header, the date and the title, unless the
+  page has a margin box at the top, and its footer, the temp file's URL, unless
+  it has one at the bottom (Edge 159). So neither ever prints beside ours, and
+  the dialog, with nothing to add, does not show the option (Edge 159 on macOS,
+  Edge and Chrome on Windows 11). With *Minimum* margins it does, ticked, and
+  still adds nothing.
+  The boxes are aligned to the top of the margin: in its middle, where Chromium
+  puts them, the line was 8 to 18 pt from the edge of the paper with the
+  dialog's default margins, and a printer that stops at 12.5 pt cut it in half
+  (Samsung M2020, 2026-12-30). With it goes `padding: 5mm 0` on `@page`, for
+  room between text and footer, and as much at the top: unlike a `margin`, it
+  adds to the dialog's own, *Default* or *Minimum*, which in Edge differ at the
+  sides more than at the top and bottom (9.8 and 3.9 mm against 10 and 9; Edge
+  159). `100vh` leaves the padding out, so what is fitted to a page still fits.
   Chromium prints margin boxes (verified on Edge 154); Safari and Firefox
   ignore them, which leaves pages unnumbered, not broken. `var()` resolves
   inside the margin box, so it shares the sheet's muted colour and mono font.
@@ -968,8 +1033,12 @@ Ship `media/print.css`:
   `tr`, never on `table`, which must break between rows (criterion 3), and the
   line-number table is one long table.
 - `break-after: avoid` on `h1`–`h4`, so a heading never ends a page.
-- On paper every `h1` but the first starts a page, and so does
-  `<div class="page-break"></div>`, on a line of its own in the Markdown: the
+- Every `h1` but a file's first starts a page, and all print at the same height,
+  1.5em below the margin, the first included: a first element is otherwise set
+  at the very top. Mermaid's extension puts a hidden `<span>` before it, which
+  had the same effect, but only while it is there.
+- `<div class="page-break"></div>`, on a line of its own in the Markdown,
+  starts a page too: the
   convention other Markdown printers follow, so
   documents written for them break where they meant to. An empty `div` shows
   nothing in the preview nor on GitHub, where a marker such as `\newpage`
@@ -1040,7 +1109,14 @@ A theme that cannot be found or read prints in `github`, with a warning.
   `chart.line`, `editorWidget.border`, `focusBorder`; pie slices: the six
   `charts.*` colours). The preview reads the colours VS Code has already
   completed with its defaults; a theme file lacks those, and Mermaid derives
-  what is missing from the rest. Translucent colours are laid on white.
+  what is missing from the rest. Translucent colours are laid on white. Two
+  departures from the preview. Lines, borders and arrows too pale for paper are
+  darkened to 3:1: with Light 2026, VS Code's default, borders are `#e4e5e6` and
+  boxes `#fafafd`, and on paper nothing but the text was left. A Gantt chart's
+  active task takes the same border, where Mermaid gives it the boxes' own
+  colour. And the text on the `charts.*` colours, in a mindmap or a timeline, is
+  white where that reads better than the theme's: on Light 2026's red, `#ad0707`,
+  its near black has a contrast of 2.2:1, white 7.5:1.
 
 Colour alone is not enough on a monochrome printer: in both modes comments are
 italic, keywords and function names bold, so the distinctions survive greyscale.
@@ -1054,8 +1130,10 @@ after `print.css`.
   and fences grey. Terminal colours in a notebook's outputs are dropped, their
   bold and italics kept.
 - **Page.** The alert colours and the link colour are the root variables'
-  greys; diffs take two greys apart, the changed words bold, the signs saying
-  which is which.
+  greys; diffs take two greys apart, the changed words bold, the signs, black,
+  saying which is which. The paler is `#e9e9e9`: `#f3f3f3` all but vanished on a
+  laser printer. Comments and line numbers are darker there than elsewhere, to
+  stay readable on the four greys.
 - **Diagrams** in Mermaid's `neutral` theme. Two kinds ignore themes: C4 takes
   its element colours from its own `c4` settings, given greys dark enough for
   its white labels; Sankey colours nodes and flows from a palette of its own,
@@ -1074,7 +1152,8 @@ preview:
 
 1. All five GitHub alert types render as styled boxes, not plain blockquotes,
    and none is split across a page break.
-2. An image referenced by a relative path (`images/foo.png`) loads.
+2. An image referenced by a relative path (`images/foo.png`) loads. The list at
+   the end has tick boxes, with Markdown All in One disabled too.
 3. A table longer than a page breaks between rows.
 4. A heading immediately before a page break moves to the next page with its
    paragraph. The section after `<div class="page-break"></div>` starts a new
@@ -1141,7 +1220,7 @@ preview:
     upright at its own size, one from the Desktop with no request for access; an archive gives an error naming it, and the others print.
     With several files selected, `Print Together` is there too, below `Print`:
     `markdown.md`, a wide CSV, a screenshot, `math.md`, `code.ts` and a PDF,
-    clicked with Cmd in another order than the Explorer's, open one tab, in
+    clicked with Cmd, or Ctrl, in another order than the Explorer's, open one tab, in
     the order of the clicks, and the PDF on its own, a notification saying so.
     In the print dialog each file starts a page under its path, nothing is
     squeezed, the CSV's pages are turned to the left whole and the screenshot
@@ -1171,14 +1250,15 @@ preview:
     preview — custom margins only with `basicprint.footer` set to `none` — and
     a wide CSV table stays landscape whatever Layout says.
 20. `basicprint.footer`: `pageNumber` prints `3 / 12` in the middle; `full`
-    the file on the left, the date as the Mac's region writes it and the page
-    on the right; `none` nothing.
+    the file on the left, the date as the system's region writes it and the page
+    on the right; `none` nothing. The dialog has *Headers and footers* with
+    `none`, or with *Minimum* margins, where it adds nothing.
 
 **Where it runs**
 
 21. In the Agents window, printing works as in an ordinary window, with no
     `extensions.supportAgentsWindow` in the settings.
-22. In a remote window over SSH, with the extension installed on the Mac only:
+22. In a remote window over SSH, with the extension installed on this computer only:
     source, Markdown with a picture and a diagram, CSV, a diff, a notebook and
     a PDF on the remote machine all print.
 23. Safari as the default browser (System Settings > Desktop & Dock), and
@@ -1186,6 +1266,10 @@ preview:
     the notification naming it shows the first time only. With
     `basicprint.browserPath` set to `Safari`, it opens in Safari, with no
     notification.
+    On Windows, `browserPath` empty opens the default browser, `Microsoft
+    Edge` Edge, and the path of an `.exe` that browser; a name that is not a
+    browser's is an error that says what to write. A WSL window prints as an
+    SSH one does (22).
 
 **Black and white**
 

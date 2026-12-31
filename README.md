@@ -1,7 +1,7 @@
 # Basic Print
 
 Prints from VS Code, through your browser's print dialog: Markdown, Jupyter
-notebooks, CSV, source code, diffs, pictures and PDFs. On macOS.
+notebooks, CSV, source code, diffs, pictures and PDFs. On macOS and Windows.
 
 - **Markdown as the preview shows it**, rendered by VS Code's own Markdown
   engine: GitHub alerts, Mermaid diagrams, formulas, footnotes, and whatever a
@@ -16,7 +16,7 @@ notebooks, CSV, source code, diffs, pictures and PDFs. On macOS.
 
 <p>
 <img src="images/markdown.png" width="49%" alt="A printed Markdown page: a heading, an Important callout, a Mermaid flowchart, a table, a formula and a Warning callout">
-<img src="images/source.png" width="49%" alt="A printed selection of TypeScript, lines 257 to 299 of 367, highlighted, with its line numbers">
+<img src="images/source.png" width="49%" alt="A printed selection of TypeScript, lines 272 to 317 of 385, highlighted, with its line numbers">
 </p>
 <p>
 <img src="images/diff.png" width="49%" alt="A printed diff: removed lines in red, added lines in green, the changed words darker, both line numbers on the left">
@@ -24,12 +24,13 @@ notebooks, CSV, source code, diffs, pictures and PDFs. On macOS.
 </p>
 
 *Markdown, a selection of source code, a diff and a CSV file, as printed on A4
-paper, with `basicprint.footer` set to `full`.*
+paper.*
 
 ## Printing
 
 Click the printer button next to the tabs, or right-click and choose `Print`.
-The page opens in your browser: print it from there, with `Cmd+P`.
+The page opens in your browser: print it from there, with `Cmd+P`, or `Ctrl+P`
+on Windows.
 
 | Command | What it prints |
 | --- | --- |
@@ -42,28 +43,29 @@ The button is there only on what it can print: text files, Markdown previews,
 notebooks, diffs, pictures and PDFs. The right-click menu and the Command
 Palette show `Print Selection` when something is selected, `Print` when nothing
 is; on Markdown, CSV and notebooks, `Print Selection Source` and `Print Source`
-too. A diff and a Markdown preview always print whole. In the Explorer, right-click a file, or
-a selection of several, and choose `Print`: each prints in a browser tab of its
-own, without being opened in VS Code; past ten files at once, it asks first.
+too. A diff and a Markdown preview always print whole. In the Explorer,
+right-click a file, or a selection of several, and choose `Print`: each prints
+in a browser tab of its own, without being opened in VS Code; past ten files at
+once, it asks first.
 
 `Print Together`, in the same menu when several files are selected, makes one
-printout of them: each file starts on a new page, under its path, and the page
-numbers run on to the end. Files print in the order you `Cmd`-click them, or
-from the top down when you select them with `Shift`. Markdown, CSV, source
-code, notebooks and pictures go together; PDFs open on their own. Among
-portrait pages, a wide table or picture prints sideways, so that every sheet
-stays portrait.
+printout of them: each file starts on a new page, its path at the foot, and the
+page numbers run on to the end. Files print in the order you `Cmd`-click them
+(`Ctrl`-click on Windows), or from the top down when you select them with
+`Shift`. Markdown, CSV, source code, notebooks and pictures go together; PDFs
+open on their own. Among portrait pages, a wide table or picture prints
+sideways, so that every sheet stays portrait.
 
 On a folder, `Print Together` prints the files in it, in the Explorer's order,
 but not those in the folders inside it. PDFs and files that cannot be printed
 are left out, and a notification names them. Past ten files, in a folder or
 selected, it asks first.
 
-Pages open in the default browser, unless it is Safari: then in the first
-Chromium-based browser installed (Chrome, Edge, Brave, Arc, Dia, Vivaldi,
-Opera, Comet or Chromium), and a notification says so once. Safari leaves out
-the footer, can split diagrams across pages, and numbers every equation (1).
-`basicprint.browserPath` chooses the browser.
+Pages open in the default browser. When that is Safari, on a Mac, they open in
+the first Chromium-based browser installed instead (Chrome, Edge, Brave, Arc,
+Dia, Vivaldi, Opera, Comet or Chromium), and a notification says so once.
+Safari leaves out the footer, can split diagrams across pages, and numbers
+every equation (1). `basicprint.browserPath` chooses the browser.
 
 ## What it prints
 
@@ -74,6 +76,8 @@ preview itself, with what Markdown extensions add to it.
 
 - **GitHub alerts**: `> [!NOTE]`, `> [!TIP]`, `> [!IMPORTANT]`, `> [!WARNING]`
   and `> [!CAUTION]` print as callouts, icon included, with no extension
+  needed.
+- **Task lists**: `- [ ]` and `- [x]` print as tick boxes, with no extension
   needed.
 - **Mermaid diagrams**, from a ` ```mermaid ` or a `::: mermaid` block, drawn
   in the same font as the text, and never cut in two by a page break: one too
@@ -126,7 +130,8 @@ CSV colours them when that extension is installed (`basicprint.csvRainbow`).
 The changes of a file in Source Control, of a commit, of a pull request, print
 inline however the editor shows them: removed lines in red and marked `-`,
 added lines in green and marked `+`, the changed words darker, and each line
-with its number in the old version and in the new. Only the changes print,
+with its number in the old version and in the new. Two files compared with
+*Compare with Selected* print the same way. Only the changes print,
 with the lines around them, as the diff editor's own settings say
 (`diffEditor.hideUnchangedRegions`, `diffEditor.ignoreTrimWhitespace`).
 
@@ -158,18 +163,21 @@ large as the page allows but never enlarged, and on landscape paper when it
 prints larger that way.
 
 A PDF, in VS Code's preview or in another extension's, opens in the browser of
-`basicprint.browserPath` as it is, ready for `Cmd+P`; with the setting empty,
-in the app that opens PDFs on the Mac, usually Preview.
+`basicprint.browserPath` as it is, ready to print; with the setting empty,
+in the app that opens PDFs on your computer: usually Preview on a Mac, Edge on
+Windows.
 
 ## Paper, margins and footer
 
 Paper size, orientation and margins are chosen in the browser's print dialog.
-Every page carries its number at the bottom, `3 / 12`; with
-`basicprint.footer` set to `full`, the file on the left and the date and the
-page number on the right, so that loose pages still say where they come from.
-The dialog's own *Headers and footers* can stay off: they show the address of a
-temporary file. Edge and Chrome print the footer; Safari and Firefox leave it
-out.
+At the bottom, every page has the file on the left and the date and the page
+number, `3 / 12`, on the right, so that loose pages still say where they come
+from; with `basicprint.footer` set to `pageNumber`, the number only. They take
+the place of the browser's own, so the dialog does not offer *Headers and
+footers*; if it does, with *Minimum* margins, it adds nothing. With the setting
+at `none`, it is there and works. With a footer, pages get 5 mm more room at the
+top and at the bottom than the dialog's margins give them. Edge and Chrome print
+the footer; Safari and Firefox leave it out.
 
 Edge's *Custom* margins need `basicprint.footer` set to `none`: with a footer,
 Edge keeps the right and bottom margins at zero.
@@ -178,8 +186,9 @@ Edge keeps the right and bottom margins at zero.
 
 Each with its default, in brackets.
 
-- **`basicprint.browserPath`** (empty): the app to print in, by name or path,
-  e.g. `Google Chrome`. Empty: the default browser, unless it is Safari (see
+- **`basicprint.browserPath`** (empty): the browser to print in, by name, e.g.
+  `Google Chrome`, `Microsoft Edge` or `Firefox`, or by path: on Windows, that
+  of its `.exe` file. Empty: the default browser, unless it is Safari (see
   Printing).
 - **`basicprint.autoPrint`** (`false`): open the print dialog as soon as the
   page has loaded, diagrams drawn. Off, the page is there to look at first.
@@ -187,12 +196,11 @@ Each with its default, in brackets.
   `editor`, those of your colour theme, or of
   `workbench.preferredLightColorTheme` when it is a dark one; `monochrome`,
   black and greys for the whole page but its pictures.
-- **`basicprint.footer`** (`pageNumber`): the bottom of every page:
-  `pageNumber`, `3 / 12`; `full`, the file, the date and the page number;
-  `none`.
-- **`basicprint.filePathHeading`** (`true`): the file's path at the top of the
-  printout. A selection says which part of the file it is, `lines 1–10 of
-  345`, either way.
+- **`basicprint.footer`** (`full`): the bottom of every page: `full`, the file,
+  the date and the page number; `pageNumber`, `3 / 12`; `none`.
+- **`basicprint.filePathHeading`** (`false`): the file's path at the top of
+  the printout too. A selection says which part of the file it is, `lines 1–10
+  of 345`, and a diff what it compares, either way.
 - **`basicprint.lineNumbers`** (`true`): line numbers on source code. Notebook
   cells follow `notebook.lineNumbers`, as on screen.
 - **`basicprint.lineSpacing`** (`normal`): room below each line of code for
@@ -209,24 +217,23 @@ Each with its default, in brackets.
 
 ## Remote windows and the Agents window
 
-In a remote window, over SSH, in a container or in WSL, Basic Print runs on the
-Mac and prints from there, with nothing to install on the remote machine. It
-runs in VS Code's Agents window too, as in any other.
+In a remote window, over SSH, in a container or in WSL, Basic Print runs on
+your computer and prints from there, with nothing to install on the remote
+machine. It runs in VS Code's Agents window too, as in any other.
 
 ## Privacy
 
 Basic Print makes no network requests, and collects nothing. Mermaid is
 bundled, so diagrams are drawn offline. The page it prints is an HTML file in
-the macOS temporary folder, deleted once it is an hour old, the next time the
-extension starts. The browser, though, fetches whatever the page links to: the pictures
-a Markdown file shows from the web.
+your temporary folder, deleted once it is an hour old, the next time the
+extension starts. The browser, though, fetches whatever the page links to: the
+pictures a Markdown file shows from the web.
 
 ## Not supported
 
-Windows and Linux, for now. Printing the folders inside a folder. PDFs in one
-printout with other files. Diagrams other than Mermaid, such as PlantUML.
-Running notebooks, or drawing their interactive outputs. Codespaces in a web
-browser. Dark colours:
+Linux, for now. Printing the folders inside a folder. PDFs in one printout with
+other files. Diagrams other than Mermaid, such as PlantUML. Running notebooks,
+or drawing their interactive outputs. Codespaces in a web browser. Dark colours:
 paper is white, so printouts follow a light colour theme even when the editor
 shows a dark one.
 

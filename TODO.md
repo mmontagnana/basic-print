@@ -55,28 +55,21 @@ Not worth it:
   (`page.pdf` with `outline`), but its print dialog has no such option (Edge
   159), and the dialog is where the PDF is made.
 
-## Later: Windows and Linux
+## Windows
 
-Looked at again on 2026-12-20, 1.0.0: a day or two of code, the rest is
-checking by eye on each system.
+Checked by hand on Windows 11 on 2026-12-29 and 30, in Chrome and Edge, from a
+WSL window too. Not tried: Windows 10, a PC with an ARM processor, and paper.
 
-- Opening a browser: `open -a` is macOS only. Keep one `basicprint.browserPath`;
-  elsewhere launch the executable itself.
-- The Safari check (`osascript`, `open -b` in `open.ts`) is macOS only: skip it
-  elsewhere, there is no Safari.
-- The footer's date reads the Mac's region (`defaults read -g AppleLocale` in
-  `footer.ts`): elsewhere `LC_TIME` or `LANG` on Linux, the region's format on
-  Windows.
-- Windows: `Uri.toString()` encodes `C:` as `c%3A` in the `<base>` href; check
-  that relative images still show.
-- Linux: Firefox as a snap (Ubuntu's default) and Flatpak browsers have a
-  private `/tmp` and cannot see the printout, nor hidden folders in the home.
-  Write it to a visible folder in the home instead.
+## Later: Linux
+
+- Opening a browser: `open -a` is macOS only. Launch the executable itself, as
+  on Windows.
+- The footer's date: `LC_TIME` or `LANG`.
+- Firefox as a snap (Ubuntu's default) and Flatpak browsers have a private
+  `/tmp` and cannot see the printout, nor hidden folders in the home. Write it
+  to a visible folder in the home instead.
 - One package for every system then: no native dependencies. The font stacks
-  in `print.css` already name Segoe UI, Noto Sans and Consolas.
-- Texts saying macOS or `Cmd+P`: README, SPEC, the `basicprint.browserPath`
-  description, the `macos` keyword.
-- Checking needs real systems. Windows: a colleague's PC with the `.vsix`.
-  Linux: a virtual machine with a desktop, UTM with Ubuntu ARM and its Firefox
-  snap. An OrbStack machine has no desktop: good for `npm test` and Playwright
-  on Linux, not for the browser and the print dialog.
+  in `print.css` already name Noto Sans.
+- Checking needs a virtual machine with a desktop, UTM with Ubuntu ARM and its
+  Firefox snap. An OrbStack machine has no desktop: good for `npm test` and
+  Playwright on Linux, not for the browser and the print dialog.

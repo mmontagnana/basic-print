@@ -47,7 +47,7 @@ A change to `package.json` (menus, settings) needs the reload too.
 
 ## Checking a printout
 
-Every printout is an HTML file in the macOS temp directory,
+Every printout is an HTML file in the system's temp directory,
 `$(node -e 'console.log(require("os").tmpdir())')/basicprint-<file>-<time>.html`
 (PDFs from a remote machine: `.pdf`). Whatever is open in the browser can be
 read from there.
@@ -70,6 +70,11 @@ Playwright with a window, `--remote-debugging-port` and without its
 What comes out of a printer, VS Code's menus and notifications, and remote windows
 can only be checked by hand. The manual checks are in SPEC, Acceptance
 criteria; `samples/` holds the files they use.
+
+On Windows, the *Windows* workflow, on every push to `main` and on every pull
+request, runs the tests, then installs the package in a VS Code of its own,
+prints the samples with `tools/windows/`, and keeps the pages, their PDFs and
+the package as the run's artifacts.
 
 ## Tests
 
@@ -129,17 +134,19 @@ bundle includes.
 
 ## Publishing a version
 
-Basic Print is published for macOS only, one package per kind of Mac, so the
-Marketplace offers it nowhere else. GitHub Actions does it, from a tag:
+Basic Print is published for macOS and Windows, a package for each kind of
+processor, so the Marketplace offers it nowhere else. GitHub Actions does it,
+from a tag:
 
 1. The version's commit is on `main`, with its CHANGELOG entry, and the *Test*
-   run on it is green.
+   and *Windows* runs on it are green.
 2. Tag it and push the tag:
    `git tag -a v<version> -m "Basic Print <version>"`, `git push origin v<version>`.
 3. The *Publish* run (`.github/workflows/publish.yml`) checks that the tag is
    `package.json`'s version and on `main`, runs the tests and makes the
-   packages, `darwin-arm64` and `darwin-x64`. Then it waits: **Review
-   deployments > Approve**, on the run's page.
+   packages, `darwin-arm64`, `darwin-x64`, `win32-x64` and `win32-arm64`: the
+   same files in each, the last never tried on such a PC. Then it waits:
+   **Review deployments > Approve**, on the run's page.
 4. Once approved it publishes the packages one at a time, each waited for until
    the Marketplace has verified it (`tools/publish.js`), then creates the
    GitHub Release, its notes the CHANGELOG entry (`tools/release-notes.js`),
@@ -153,8 +160,8 @@ the repo's settings, holds the approval, and takes `v*` tags only. A run that
 failed can be run again: a package already published is passed over.
 
 By hand, if need be: `npx vsce package --target darwin-arm64`, the same with
-`darwin-x64`, and **⋮ > Update** next to Basic Print on the publisher's page, the
-second package only once the first is no longer *Verifying*: before then the
+the other three, and **⋮ > Update** next to Basic Print on the publisher's page,
+each package only once the one before is no longer *Verifying*: before then the
 Marketplace answers that the extension does not exist (2026-12-21).
 
 The Marketplace shows the README as its page, in a column narrower than

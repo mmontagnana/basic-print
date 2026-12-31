@@ -33,7 +33,7 @@ table.basicprint-diff .diff-ins {
 }
 
 table.basicprint-diff .diff-del {
-  background: var(--diff-removed-text, #ff818266);
+  background: var(--diff-removed-text, #ffc1c0);
 }
 
 /* A stretch of unchanged lines left out. */

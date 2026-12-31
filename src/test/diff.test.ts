@@ -41,6 +41,28 @@ test('the edit is the shortest: a line moved is one removal and one addition', (
 	assert.equal(rows.filter(r => r.kind !== 'equal').length, 2);
 });
 
+test('changes with only a blank line or a brace between them are one, when either is large', () => {
+	const a = ['same', 'a1', 'a2', 'a3', '', 'a4', '}', 'a5', 'the end'];
+	const b = ['same', 'b1', 'b2', 'b3', '', 'b4', '}', 'b5', 'the end'];
+	assert.deepEqual(unified(diffRows(a, b, ALL), a, b), [' same',
+		'-a1', '-a2', '-a3', '-', '-a4', '-}', '-a5',
+		'+b1', '+b2', '+b3', '+', '+b4', '+}', '+b5', ' the end']);
+});
+
+test('a large change takes in the small ones before it too', () => {
+	const a = ['a1', '', 'a2', '', 'a3', 'a4', 'a5'];
+	const b = ['b1', '', 'b2', '', 'b3', 'b4', 'b5'];
+	const kinds = diffRows(a, b, ALL).map(r => r.kind);
+	assert.deepEqual(kinds, [...Array(7).fill('delete'), ...Array(7).fill('insert')]);
+});
+
+test('small changes stay apart, and so do large ones with a real line between them', () => {
+	const small = diffRows(['a1', '', 'a2'], ['b1', '', 'b2'], ALL);
+	assert.deepEqual(small.map(r => r.kind), ['delete', 'insert', 'equal', 'delete', 'insert']);
+	const large = diffRows(['a1', 'a2', 'a3', 'break', 'a4'], ['b1', 'b2', 'b3', 'break', 'b4'], ALL);
+	assert.equal(large.filter(r => r.kind === 'equal').length, 1);
+});
+
 test('blanks at the ends of a line count or not, as the diff editor is set', () => {
 	const a = ['if (x) {', 'f();', '}'];
 	const b = ['if (x) {', '    f();', '}'];
@@ -114,6 +136,18 @@ test('an old line is paired with the new line most like it, not the one in its p
 test('pairs keep their order, and unlike lines stay unpaired', () => {
 	assert.deepEqual(pairLines(['a = 1', 'b = 2', 'nothing alike'], ['a = 10', 'b = 20']), [0, 1, undefined]);
 	assert.deepEqual(pairLines(['alpha beta gamma'], ['one two three']), [undefined]);
+});
+
+test('blank lines are no pair, whatever they would keep apart', () => {
+	assert.deepEqual(pairLines(['', 'one two three'], ['one two four', '']), [undefined, 0]);
+});
+
+test('a block too large to weigh is paired in order, unlike lines left out', () => {
+	const old = Array.from({ length: 200 }, (_, i) => `const a${i} = call(${i});`);
+	const neu = old.map((line, i) => i === 7 ? 'nothing alike' : line.replace('call', 'run'));
+	const partner = pairLines(old, neu);
+	assert.equal(partner[7], undefined);
+	assert.equal(partner.filter((j, i) => j === i).length, 199);
 });
 
 test('an added line with no counterpart has no words', () => {

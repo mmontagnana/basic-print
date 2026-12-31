@@ -21,11 +21,15 @@ exports.run = async function () {
 	await open('orders.csv');
 	await print('basicprint.print');
 	const editor = await open('src/diff.ts');
-	// Lines 272–317, the function myers().
-	editor.selection = new vscode.Selection(271, 0, 316, editor.document.lineAt(316).text.length);
+	// The function myers().
+	const source = editor.document.getText();
+	const start = source.indexOf('function myers(');
+	editor.selection = new vscode.Selection(editor.document.positionAt(start), editor.document.positionAt(source.indexOf('\n}', start) + 2));
 	await print('basicprint.printSelection');
-	await vscode.commands.executeCommand('vscode.diff', vscode.Uri.file(process.env.BP_OLD),
-		vscode.Uri.joinPath(folder, 'src/open.ts'), 'open.ts (0.19.0 ↔ 0.19.1)');
+	const changed = vscode.Uri.joinPath(folder, 'src/open.ts');
+	const git = (await vscode.extensions.getExtension('vscode.git').activate()).getAPI(1);
+	await git.openRepository(folder);
+	await vscode.commands.executeCommand('vscode.diff', git.toGitUri(changed, 'HEAD'), changed, 'open.ts (0.19.0 ↔ 0.19.1)');
 	await wait(2000);
 	await print('basicprint.print');
 };

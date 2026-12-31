@@ -237,7 +237,13 @@ function firstColor(theme: ColorTheme, scopes: string[]): string | undefined {
  * `base` theme: each variable takes the first colour of its list the theme
  * defines. The preview gets VS Code's defaults for the colours a theme leaves
  * out; a theme file alone does not have them, and Mermaid derives what is
- * missing from the rest. Translucent colours are laid on white, the paper.
+ * missing from the rest. Translucent colours are laid on white, the paper, and
+ * the lines, borders and arrows, darkened to 3:1, what WCAG asks of graphics:
+ * Light 2026's borders, `#e4e5e6`, all but vanish on it. Two more variables
+ * the preview leaves to Mermaid: the border of a Gantt chart's active task,
+ * which Mermaid makes as pale as the boxes, and the text on the series'
+ * colours, in a mindmap or a timeline, white where it reads better than the
+ * theme's own.
  */
 export function mermaidThemeVariables(colors: Record<string, string>): Record<string, string> {
 	const fg = ['charts.foreground', 'editor.foreground', 'foreground'];
@@ -251,6 +257,7 @@ export function mermaidThemeVariables(colors: Record<string, string>): Record<st
 		['primaryBorderColor', line],
 		['mainBkg', ['editorWidget.background']],
 		['nodeBorder', line],
+		['activeTaskBorderColor', line],
 		['secondaryColor', ['input.background', 'editorWidget.background']],
 		['secondaryTextColor', ['input.foreground', 'foreground']],
 		['secondaryBorderColor', ['input.border', 'editorWidget.border']],
@@ -275,11 +282,19 @@ export function mermaidThemeVariables(colors: Record<string, string>): Record<st
 		for (const key of keys) {
 			const rgb = parseColor(colors[key]);
 			if (rgb) {
-				variables[name] = toHex(rgb);
+				variables[name] = toHex(/^line|Border/.test(name) ? darkened(rgb, 3) : rgb);
 				break;
 			}
 		}
 	}
+	const text = contrastOnWhite(parseColor(variables.textColor) ?? [0, 0, 0]);
+	series.forEach((key, i) => {
+		const rgb = parseColor(colors[key]);
+		// Of two colours, the contrast is the ratio of their contrasts on white.
+		if (rgb && contrastOnWhite(rgb) > text / contrastOnWhite(rgb)) {
+			variables[`cScaleLabel${i}`] = '#ffffff';
+		}
+	});
 	return variables;
 }
 
@@ -287,30 +302,34 @@ export function mermaidThemeVariables(colors: Record<string, string>): Record<st
  * The backgrounds of a diff in a theme's colours, as custom properties for
  * diff.css: changed lines, and the words changed in them on top. A theme that
  * leaves them out gets VS Code's own defaults for light themes, as on screen.
+ * Solid, the words' colour laid on the line's and that on white: translucent
+ * cells overlap by a pixel in Edge's print preview, which drew a grid of darker
+ * lines over the diff on a screen of ordinary density (Edge 159).
  */
 export function diffColorsCss(colors: Record<string, string>): string {
-	const map: [string, string, string][] = [
-		['--diff-inserted-line', 'diffEditor.insertedLineBackground', '#9bb95533'],
-		['--diff-removed-line', 'diffEditor.removedLineBackground', '#ff000033'],
-		['--diff-inserted-text', 'diffEditor.insertedTextBackground', '#9ccc2c40'],
-		['--diff-removed-text', 'diffEditor.removedTextBackground', '#ff000033'],
+	const sides: ['inserted' | 'removed', string, string][] = [
+		['inserted', '#9bb95533', '#9ccc2c40'],
+		['removed', '#ff000033', '#ff000033'],
 	];
-	const declarations = map.map(([property, key, fallback]) =>
-		`${property}: ${parseColor(colors[key]) ? colors[key].trim() : fallback};`);
+	const declarations = sides.flatMap(([side, line, text]) => {
+		const under = parseColor(colors[`diffEditor.${side}LineBackground`]) ?? parseColor(line)!;
+		const over = parseColor(colors[`diffEditor.${side}TextBackground`], under) ?? parseColor(text, under)!;
+		return [`--diff-${side}-line: ${toHex(under)};`, `--diff-${side}-text: ${toHex(over)};`];
+	});
 	return `:root { ${declarations.join(' ')} }`;
 }
 
 type Rgb = [number, number, number];
 
-/** `#rgb`, `#rgba`, `#rrggbb` or `#rrggbbaa`, laid on white; anything else is not a colour here. */
-export function parseColor(value: string | undefined): Rgb | undefined {
+/** `#rgb`, `#rgba`, `#rrggbb` or `#rrggbbaa`, laid on white or on another colour; anything else is not a colour here. */
+export function parseColor(value: string | undefined, under: Rgb = [255, 255, 255]): Rgb | undefined {
 	const m = value?.trim().match(/^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i);
 	if (!m) { return undefined; }
 	let hex = m[1];
 	if (hex.length <= 4) { hex = [...hex].map(c => c + c).join(''); }
 	const channel = (i: number) => parseInt(hex.slice(i * 2, i * 2 + 2), 16);
 	const alpha = hex.length === 8 ? channel(3) / 255 : 1;
-	return [0, 1, 2].map(i => Math.round(channel(i) * alpha + 255 * (1 - alpha))) as Rgb;
+	return [0, 1, 2].map(i => Math.round(channel(i) * alpha + under[i] * (1 - alpha))) as Rgb;
 }
 
 function toHex(rgb: Rgb): string {
@@ -328,10 +347,13 @@ export function contrastOnWhite(rgb: Rgb): number {
 
 /** A colour as printed: on white, and darkened towards black until it reads at 4.5:1. */
 export function onPaper(value: string): string | undefined {
-	let rgb = parseColor(value);
-	if (!rgb) { return undefined; }
-	while (contrastOnWhite(rgb) < 4.5) {
+	const rgb = parseColor(value);
+	return rgb && toHex(darkened(rgb, 4.5));
+}
+
+function darkened(rgb: Rgb, contrast: number): Rgb {
+	while (contrastOnWhite(rgb) < contrast) {
 		rgb = rgb.map(c => Math.floor(c * 0.95)) as Rgb;
 	}
-	return toHex(rgb);
+	return rgb;
 }

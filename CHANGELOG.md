@@ -1,5 +1,31 @@
 # Changelog
 
+## 1.3.0
+
+### New
+
+- Basic Print works on Windows too. `basicprint.browserPath` takes a browser's name, such as `Google Chrome` or `Microsoft Edge`, or the path of its `.exe` file; the footer's date follows Windows' regional format.
+- `- [ ]` and `- [x]` in Markdown print as tick boxes. Before, they did only with an extension such as Markdown All in One installed, and printed as text without.
+
+### Changed
+
+- `basicprint.footer` is `full` by default: the file on the left, the date and the page number on the right. It was `pageNumber`, the page number only.
+- `basicprint.filePathHeading` is off by default, the footer naming the file on every page. It was on. With it off, a diff still says at the top what it compares, `changes (Working Tree)`, and a notebook printed with `Print Source` that it is `without outputs`: before, neither did.
+- The browser's own header, the date and the file's name, no longer prints above the page, as it did with *Headers and footers* on in its print dialog. Its footer already gave way to the extension's. With both gone, the dialog no longer shows *Headers and footers*, but with *Minimum* margins, where it changes nothing, or with `basicprint.footer` set to `none`.
+- In a diff, a stretch written anew prints as one change, the removed lines and then the added ones, much as VS Code shows it. It was cut into many small ones, at every blank line the two versions had in common.
+- With `basicprint.colors` set to `monochrome`, ticked boxes print in grey. They printed in blue.
+- With `basicprint.colors` set to `monochrome`, the greys of a diff are a little darker, and so are the comments, line numbers and signs on them. The added lines' grey was so pale that it hardly showed on paper.
+- With `basicprint.colors` set to `editor`, the borders and arrows of diagrams are darkened when too pale for paper. With VS Code's `Light 2026` theme they all but vanished.
+- With `basicprint.colors` set to `editor`, the text on the coloured boxes of a mindmap or a timeline is white where that reads better. It was in the theme's text colour everywhere, hard to read on dark red.
+- With a footer, pages have 5 mm more room at the top and at the bottom, on top of the margins chosen in the print dialog.
+
+### Fixed
+
+- The footer was too close to the edge of the paper for some printers, which cut it in half. It is now about 3 mm higher.
+- A diff of two different files had only the second one's name in the footer, in the browser tab and in the PDF's name. Now it has both, `markdown.md ↔ math.md`.
+- With `basicprint.colors` set to `editor`, the print dialog's preview drew a grid of thin lines over the coloured lines of a diff, on some screens.
+- In a Markdown file with Windows' line ends, printed with `Print Source`, some formulas lost part of their colours.
+
 ## 1.2.0
 
 ### New

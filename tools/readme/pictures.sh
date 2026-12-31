@@ -13,11 +13,15 @@ python=${1:-python3}
 work=$(mktemp -d /tmp/basicprint-pictures.XXXX)
 tmp=$(node -e 'console.log(require("os").tmpdir())')
 
-mkdir -p "$work/ws/src" "$work/old" "$work/user/User" "$work/out"
+mkdir -p "$work/ws/src" "$work/user/User" "$work/out"
 cp "$repo/tools/readme/order-pipeline.md" "$repo/tools/readme/orders.csv" "$work/ws/"
 cp "$repo/src/diff.ts" "$work/ws/src/"
+# A change under Git, or the two sides would be two files, both named at the foot.
+git -C "$repo" show 9b09f7e^:src/open.ts > "$work/ws/src/open.ts"
+git -C "$work/ws" init -q
+git -C "$work/ws" add src/open.ts
+git -C "$work/ws" -c user.name=pictures -c user.email=pictures@example.invalid commit -qm start
 git -C "$repo" show 9b09f7e:src/open.ts > "$work/ws/src/open.ts"
-git -C "$repo" show 9b09f7e^:src/open.ts > "$work/old/open.ts"
 # A browser that does not exist: the printout is written, and nothing opens.
 cat > "$work/user/User/settings.json" <<'JSON'
 {
@@ -30,7 +34,7 @@ JSON
 
 (cd "$repo" && npm run compile >/dev/null)
 touch "$work/start"
-BP_OLD="$work/old/open.ts" code --user-data-dir "$work/user" --extensions-dir "$work/extensions" \
+code --user-data-dir "$work/user" --extensions-dir "$work/extensions" \
 	--disable-extensions --extensionDevelopmentPath="$repo" \
 	--extensionTestsPath="$repo/tools/readme/print.js" "$work/ws" --wait >/dev/null 2>&1
 

@@ -48,7 +48,7 @@ export function diffRows(oldLines: string[], newLines: string[], options: DiffOp
 		}
 		return n;
 	};
-	const edits = diffSequences(oldLines.map(id), newLines.map(id));
+	const edits = joinNearChanges(diffSequences(oldLines.map(id), newLines.map(id)), oldLines);
 
 	// Rows of changed lines, each block's deletions before its insertions.
 	const rows: DiffRow[] = [];
@@ -82,23 +82,88 @@ export function diffRows(oldLines: string[], newLines: string[], options: DiffOp
 }
 
 /**
+ * The pairs of lines of a changed block past which they are not all weighed:
+ * some 140 lines against as many, 0.1 to 0.2 s.
+ */
+const MAX_PAIRS = 20_000;
+
+/**
+ * Two changes with next to nothing shared between them, four characters at
+ * most, blanks aside, become one when either is of more than five lines, old
+ * and new together: what they share is then removed and added again. It is VS
+ * Code's own rule (`removeVeryShortMatchingLinesBetweenDiffs`, monaco-editor
+ * 0.58): without it, a stretch written anew is cut to pieces at every blank
+ * line and closing brace the two versions happen to have in common.
+ */
+function joinNearChanges(edits: Edit[], oldLines: string[]): Edit[] {
+	// Changes and the shared stretches between them, in turn.
+	let runs: Edit[][] = [];
+	for (const edit of edits) {
+		const last = runs[runs.length - 1];
+		if (last && (last[0].kind === 'equal') === (edit.kind === 'equal')) {
+			last.push(edit);
+		} else {
+			runs.push([edit]);
+		}
+	}
+	const shared = (run: Edit[]) => run[0].kind === 'equal';
+	const large = (run: Edit[]) => run.length > 5;
+	const short = (run: Edit[]) => {
+		let characters = 0;
+		for (const e of run) {
+			characters += e.kind === 'equal' ? oldLines[e.old].replace(/\s/g, '').length : 0;
+			if (characters > 4) {
+				return false;
+			}
+		}
+		return true;
+	};
+	// A change made larger by a join can take in the one before it, on the next
+	// round. VS Code stops after eleven, and so must this to give the same blocks.
+	let joined = true;
+	for (let round = 0; joined && round < 11; round++) {
+		joined = false;
+		const out: Edit[][] = [];
+		for (let i = 0; i < runs.length; i++) {
+			const before = out[out.length - 1];
+			const after = runs[i + 1];
+			if (before && after && shared(runs[i]) && (large(before) || large(after)) && short(runs[i])) {
+				for (const e of runs[i]) {
+					if (e.kind === 'equal') {
+						before.push({ kind: 'delete', old: e.old }, { kind: 'insert', new: e.new });
+					}
+				}
+				for (const e of after) { before.push(e); }
+				i++;
+				joined = true;
+			} else {
+				out.push(runs[i]);
+			}
+		}
+		runs = out;
+	}
+	return runs.flat();
+}
+
+/**
  * Which new line, if any, each old line of a changed block became: the pairs,
  * in order, that share the most words, as VS Code pairs them for its word
  * highlights. Two lines sharing less than a third of their words are not a
  * pair. A block too large to weigh every pair, by its lines or by their length,
- * is paired in order.
+ * is paired in order, unlike lines still left out.
  */
 export function pairLines(oldLines: string[], newLines: string[]): (number | undefined)[] {
 	const n = oldLines.length;
 	const m = newLines.length;
 	const length = (lines: string[]) => lines.reduce((sum, line) => sum + line.length, 0);
-	if (n * m > 2500 || n * m > 1 && m * length(oldLines) + n * length(newLines) > 2_000_000) {
-		return oldLines.map((_, i) => i < m ? i : undefined);
-	}
-	const score = oldLines.map(a => newLines.map(b => {
+	const alike = (a: string, b: string) => {
 		const s = similarity(a, b);
 		return s >= 1 / 3 ? s : 0;
-	}));
+	};
+	if (n * m > MAX_PAIRS || n * m > 1 && m * length(oldLines) + n * length(newLines) > 2_000_000) {
+		return oldLines.map((line, i) => i < m && alike(line, newLines[i]) > 0 ? i : undefined);
+	}
+	const score = oldLines.map(a => newLines.map(b => alike(a, b)));
 	// best[i][j]: the most similarity the old lines from i and the new from j can pair up.
 	const best = Array.from({ length: n + 1 }, () => new Array<number>(m + 1).fill(0));
 	for (let i = n - 1; i >= 0; i--) {
@@ -119,13 +184,13 @@ export function pairLines(oldLines: string[], newLines: string[]): (number | und
 	return partner;
 }
 
-/** The share of their words, blanks aside, two lines have in common, from 0 to 1. */
+/** The share of their words, blanks aside, two lines have in common, from 0 to 1; a blank line is like no other. */
 function similarity(a: string, b: string): number {
 	const words = (line: string) => [...line.matchAll(TOKEN)].map(m => m[0]).filter(t => /\S/.test(t));
 	const x = words(a);
 	const y = words(b);
-	if (x.length + y.length === 0) {
-		return 1;
+	if (x.length === 0 || y.length === 0) {
+		return 0;
 	}
 	const ids = new Map<string, number>();
 	const id = (token: string) => ids.get(token) ?? (ids.set(token, ids.size), ids.size - 1);

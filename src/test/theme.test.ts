@@ -21,7 +21,7 @@ test('follows include, the including file winning', () => {
 			"tokenColors": [{ "scope": "keyword", "settings": { "foreground": "#0000ff" } }] }`,
 		[path.join('/t', 'light_vs.json')]: '{ "tokenColors": [{ "scope": "comment", "settings": { "foreground": "#008000" } }] }',
 	};
-	const theme = loadTheme('/t/light_modern.json', f => files[f]);
+	const theme = loadTheme(path.join('/t', 'light_modern.json'), f => files[f]);
 	assert.deepEqual(theme.colors, { 'editor.background': '#ffffff', 'editor.foreground': '#000000' });
 	assert.equal(colorOfScope(theme, 'comment.line'), '#008000');
 	assert.equal(colorOfScope(theme, 'keyword.control'), '#0000ff');
@@ -32,7 +32,7 @@ test('reads tokenColors from the JSON file a theme names', () => {
 		[path.join('/t', 'theme.json')]: '{ "tokenColors": "./tokens.json" }',
 		[path.join('/t', 'tokens.json')]: '{ "tokenColors": [{ "scope": "string", "settings": { "foreground": "#a31515" } }] }',
 	};
-	assert.equal(colorOfScope(loadTheme('/t/theme.json', f => files[f]), 'string.quoted'), '#a31515');
+	assert.equal(colorOfScope(loadTheme(path.join('/t', 'theme.json'), f => files[f]), 'string.quoted'), '#a31515');
 });
 
 test('matches scopes as TextMate does', () => {
@@ -116,17 +116,31 @@ test('maps workbench colours onto Mermaid as the preview does', () => {
 	assert.equal(variables.primaryColor, '#ffffff');
 	assert.equal(variables.primaryBorderColor, '#c6613f', 'chart.line comes before the widget border');
 	assert.equal(variables.lineColor, '#c6613f');
-	assert.equal(variables.clusterBorder, '#e1e0d9');
+	assert.equal(variables.clusterBorder, '#91918d', 'too pale for paper: darkened to 3:1');
 	assert.equal(variables.noteBkgColor, '#eae9e4');
 	assert.equal(variables.tertiaryTextColor, undefined, 'no colour of its list is set');
 	assert.equal(variables.pie1, '#256abf');
 	assert.equal(variables.cScale0, '#256abf');
 	assert.equal(variables.pie2, undefined);
+	assert.equal(variables.activeTaskBorderColor, '#c6613f', 'Mermaid would take the pale fill of the boxes');
+});
+
+test('writes in white on the series\' colours where it reads better than the text', () => {
+	const variables = mermaidThemeVariables({
+		'editor.foreground': '#202020',
+		'charts.green': '#388a34',
+		'charts.orange': '#d18616',
+		'charts.red': '#ad0707',
+	});
+	assert.equal(variables.cScaleLabel0, undefined, 'the theme has no blue');
+	assert.equal(variables.cScaleLabel1, '#ffffff');
+	assert.equal(variables.cScaleLabel2, undefined, 'the text reads better on orange');
+	assert.equal(variables.cScaleLabel3, '#ffffff');
 });
 
 test('falls back along the list, and lays translucent lines on white', () => {
 	const variables = mermaidThemeVariables({ 'charts.lines': '#0b0b0b66', foreground: '#333333' });
-	assert.equal(variables.lineColor, '#9d9d9d');
+	assert.equal(variables.lineColor, '#8d8d8d', '#9d9d9d on white, darkened to 3:1');
 	assert.equal(variables.textColor, '#333333');
 });
 
@@ -148,8 +162,8 @@ test('colours CSV columns on Rainbow CSV\'s scopes, in the theme\'s own style', 
 
 test('diff colours: the theme\'s, else VS Code\'s defaults for light themes', () => {
 	const css = diffColorsCss({ 'diffEditor.insertedLineBackground': '#00ff0020', 'diffEditor.removedTextBackground': 'red' });
-	assert.match(css, /--diff-inserted-line: #00ff0020;/);
-	assert.match(css, /--diff-removed-line: #ff000033;/);
-	assert.match(css, /--diff-inserted-text: #9ccc2c40;/);
-	assert.match(css, /--diff-removed-text: #ff000033;/);
+	assert.match(css, /--diff-inserted-line: #dfffdf;/, 'solid: translucent cells show where they overlap');
+	assert.match(css, /--diff-removed-line: #ffcccc;/);
+	assert.match(css, /--diff-inserted-text: #cef2b2;/, 'laid on its line');
+	assert.match(css, /--diff-removed-text: #ffa3a3;/);
 });

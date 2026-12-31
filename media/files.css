@@ -26,7 +26,7 @@
   page-break-before: always;
 }
 
-.basicprint-file > :first-child { margin-top: 0; }
+.basicprint-file > :first-child:not(h1) { margin-top: 0; }
 
 /* Each file numbers its equations from (1). */
 .basicprint-file > :first-child { counter-reset: katexEqnNo mmlEqnNo; }
