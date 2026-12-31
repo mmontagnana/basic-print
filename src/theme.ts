@@ -302,30 +302,34 @@ export function mermaidThemeVariables(colors: Record<string, string>): Record<st
  * The backgrounds of a diff in a theme's colours, as custom properties for
  * diff.css: changed lines, and the words changed in them on top. A theme that
  * leaves them out gets VS Code's own defaults for light themes, as on screen.
+ * Solid, the words' colour laid on the line's and that on white: translucent
+ * cells overlap by a pixel in Edge's print preview, which drew a grid of darker
+ * lines over the diff on a screen of ordinary density (Edge 159).
  */
 export function diffColorsCss(colors: Record<string, string>): string {
-	const map: [string, string, string][] = [
-		['--diff-inserted-line', 'diffEditor.insertedLineBackground', '#9bb95533'],
-		['--diff-removed-line', 'diffEditor.removedLineBackground', '#ff000033'],
-		['--diff-inserted-text', 'diffEditor.insertedTextBackground', '#9ccc2c40'],
-		['--diff-removed-text', 'diffEditor.removedTextBackground', '#ff000033'],
+	const sides: ['inserted' | 'removed', string, string][] = [
+		['inserted', '#9bb95533', '#9ccc2c40'],
+		['removed', '#ff000033', '#ff000033'],
 	];
-	const declarations = map.map(([property, key, fallback]) =>
-		`${property}: ${parseColor(colors[key]) ? colors[key].trim() : fallback};`);
+	const declarations = sides.flatMap(([side, line, text]) => {
+		const under = parseColor(colors[`diffEditor.${side}LineBackground`]) ?? parseColor(line)!;
+		const over = parseColor(colors[`diffEditor.${side}TextBackground`], under) ?? parseColor(text, under)!;
+		return [`--diff-${side}-line: ${toHex(under)};`, `--diff-${side}-text: ${toHex(over)};`];
+	});
 	return `:root { ${declarations.join(' ')} }`;
 }
 
 type Rgb = [number, number, number];
 
-/** `#rgb`, `#rgba`, `#rrggbb` or `#rrggbbaa`, laid on white; anything else is not a colour here. */
-export function parseColor(value: string | undefined): Rgb | undefined {
+/** `#rgb`, `#rgba`, `#rrggbb` or `#rrggbbaa`, laid on white or on another colour; anything else is not a colour here. */
+export function parseColor(value: string | undefined, under: Rgb = [255, 255, 255]): Rgb | undefined {
 	const m = value?.trim().match(/^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i);
 	if (!m) { return undefined; }
 	let hex = m[1];
 	if (hex.length <= 4) { hex = [...hex].map(c => c + c).join(''); }
 	const channel = (i: number) => parseInt(hex.slice(i * 2, i * 2 + 2), 16);
 	const alpha = hex.length === 8 ? channel(3) / 255 : 1;
-	return [0, 1, 2].map(i => Math.round(channel(i) * alpha + 255 * (1 - alpha))) as Rgb;
+	return [0, 1, 2].map(i => Math.round(channel(i) * alpha + under[i] * (1 - alpha))) as Rgb;
 }
 
 function toHex(rgb: Rgb): string {

@@ -439,8 +439,10 @@ scheme of its own, and the name is the same.
 `diff.css` colours the rows from custom properties, falling back to GitHub's
 palette. With `basicprint.colors: editor`, `diffColorsCss` sets them from the
 theme's `diffEditor.inserted/removedLine/TextBackground`, or VS Code's defaults
-for light themes where the theme has none; translucent colours stay translucent,
-so a word's shade lies over its line's as on screen. The heading is the file's
+for light themes where the theme has none. Translucent colours are made solid, a
+word's laid on its line's as on screen and the line's on white: Edge's print
+preview overlaps the cells by a pixel, and drew a grid of darker lines on a
+screen of ordinary density (Edge 159). The heading is the file's
 path and the tab's label without the file name: `changes (Working Tree)`. With
 `basicprint.filePathHeading` off the latter stays, alone, the footer naming the
 file: without it the page would not say what is compared.
@@ -1008,7 +1010,9 @@ Ship `media/print.css`:
   footers* on, the browser prints its header, the date and the title, unless the
   page has a margin box at the top, and its footer, the temp file's URL, unless
   it has one at the bottom (Edge 159). So neither ever prints beside ours, and
-  the dialog, with nothing to add, does not show the option (Edge 159, macOS).
+  the dialog, with nothing to add, does not show the option (Edge 159 on macOS,
+  Edge and Chrome on Windows 11). With *Minimum* margins it does, ticked, and
+  still adds nothing.
   The boxes are aligned to the top of the margin: in its middle, where Chromium
   puts them, the line was 8 to 18 pt from the edge of the paper with the
   dialog's default margins, and a printer that stops at 12.5 pt cut it in half
@@ -1245,8 +1249,8 @@ preview:
     a wide CSV table stays landscape whatever Layout says.
 20. `basicprint.footer`: `pageNumber` prints `3 / 12` in the middle; `full`
     the file on the left, the date as the system's region writes it and the page
-    on the right; `none` nothing. Edge's dialog has *Headers and footers* with
-    `none` only.
+    on the right; `none` nothing. The dialog has *Headers and footers* with
+    `none`, or with *Minimum* margins, where it adds nothing.
 
 **Where it runs**
 

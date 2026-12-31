@@ -11,7 +11,7 @@
 
 - `basicprint.footer` is `full` by default: the file on the left, the date and the page number on the right. It was `pageNumber`, the page number only.
 - `basicprint.filePathHeading` is off by default, the footer naming the file on every page. It was on. With it off, a diff still says at the top what it compares, `changes (Working Tree)`, and a notebook printed with `Print Source` that it is `without outputs`: before, neither did.
-- The browser's own header, the date and the file's name, no longer prints above the page, as it did with *Headers and footers* on in its print dialog. Its footer already gave way to the extension's. With both gone, Edge's dialog offers *Headers and footers* only when `basicprint.footer` is `none`.
+- The browser's own header, the date and the file's name, no longer prints above the page, as it did with *Headers and footers* on in its print dialog. Its footer already gave way to the extension's. With both gone, the dialog no longer shows *Headers and footers*, but with *Minimum* margins, where it changes nothing, or with `basicprint.footer` set to `none`.
 - In a diff, a stretch written anew prints as one change, the removed lines and then the added ones, much as VS Code shows it. It was cut into many small ones, at every blank line the two versions had in common.
 - With `basicprint.colors` set to `monochrome`, ticked boxes print in grey. They printed in blue.
 - With `basicprint.colors` set to `monochrome`, the greys of a diff are a little darker, and so are the comments, line numbers and signs on them. The added lines' grey was so pale that it hardly showed on paper.
@@ -23,6 +23,7 @@
 
 - The footer was too close to the edge of the paper for some printers, which cut it in half. It is now about 3 mm higher.
 - A diff of two different files had only the second one's name in the footer, in the browser tab and in the PDF's name. Now it has both, `markdown.md ↔ math.md`.
+- With `basicprint.colors` set to `editor`, the print dialog's preview drew a grid of thin lines over the coloured lines of a diff, on some screens.
 - In a Markdown file with Windows' line ends, printed with `Print Source`, some formulas lost part of their colours.
 
 ## 1.2.0

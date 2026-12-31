@@ -58,21 +58,15 @@ Not worth it:
 ## Windows
 
 The port is on the `windows` branch, checked by its *Windows* workflow
-(`tools/windows/`). Left to do before it is merged:
+(`tools/windows/`). Checked by hand on
+Windows 11 on 2026-12-29 and 30, in Chrome and Edge, from a WSL window too; not
+on paper. Left to do before it is merged:
 
-- By hand, on a real PC: a page on paper, and the default browser once more,
-  now started directly, with no question from Windows about `.html` files. The
-  rest was checked on Windows 11 on 2026-12-29, a WSL window included.
-- By hand, in both Chrome and Edge on that PC: whether the print dialog hides
-  *Headers and footers* beside the extension's footer. Seen only in Edge on a
-  Mac so far; if Chrome or Windows differs, correct the CHANGELOG (1.3.0), the
-  README (Paper, margins and footer) and SPEC.
 - Decide the packages: `win32-x64` and `win32-arm64` beside the Macs' two in
   `publish.yml`, and the texts that name them (CONTRIBUTING, Publishing a
   version; `tools/release-notes.js`).
 - Keep or drop the *Windows* workflow, which runs on this branch only; at least
   `npm test` on Windows in `test.yml`.
-
 - Last, read README and SPEC through for what is still written for the Mac
   only, and settle "10 and 11" in the CHANGELOG: Windows 10 is untried.
 

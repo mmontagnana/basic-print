@@ -171,8 +171,9 @@ Paper size, orientation and margins are chosen in the browser's print dialog.
 At the bottom, every page has the file on the left and the date and the page
 number, `3 / 12`, on the right, so that loose pages still say where they come
 from; with `basicprint.footer` set to `pageNumber`, the number only. They take
-the place of the browser's own: Edge's dialog offers *Headers and footers* only
-with the setting at `none`. With a footer, pages get 5 mm more room at the top
+the place of the browser's own, so the dialog does not offer *Headers and
+footers*; if it does, with *Minimum* margins, it adds nothing. With the setting
+at `none`, it is there and works. With a footer, pages get 5 mm more room at the top
 and at the bottom than the dialog's margins give them. Edge and Chrome print the
 footer; Safari and Firefox leave it out.
 

@@ -19,7 +19,8 @@ const PAGE = 'counter(page) " / " counter(pages)';
  * and footers" on in its dialog, it leaves out the one of the two that has a
  * margin box of the page's in its place, even an empty one (Edge 159). So the
  * footer needs nothing for its own; and with both left out, Edge's dialog does
- * not show the option at all (seen by hand on Edge 159, macOS).
+ * not show the option at all, but with Minimum margins, where it adds nothing
+ * (seen by hand on Edge 159, macOS and Windows).
  */
 const NO_BROWSER_HEADER = '@top-center { content: ""; }';
 

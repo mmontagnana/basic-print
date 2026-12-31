@@ -162,8 +162,8 @@ test('colours CSV columns on Rainbow CSV\'s scopes, in the theme\'s own style', 
 
 test('diff colours: the theme\'s, else VS Code\'s defaults for light themes', () => {
 	const css = diffColorsCss({ 'diffEditor.insertedLineBackground': '#00ff0020', 'diffEditor.removedTextBackground': 'red' });
-	assert.match(css, /--diff-inserted-line: #00ff0020;/);
-	assert.match(css, /--diff-removed-line: #ff000033;/);
-	assert.match(css, /--diff-inserted-text: #9ccc2c40;/);
-	assert.match(css, /--diff-removed-text: #ff000033;/);
+	assert.match(css, /--diff-inserted-line: #dfffdf;/, 'solid: translucent cells show where they overlap');
+	assert.match(css, /--diff-removed-line: #ffcccc;/);
+	assert.match(css, /--diff-inserted-text: #cef2b2;/, 'laid on its line');
+	assert.match(css, /--diff-removed-text: #ffa3a3;/);
 });
